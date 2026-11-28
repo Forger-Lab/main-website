@@ -44,7 +44,7 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
         title={c.title}
         lede={c.summary}
         aside={
-          <div className="logo-stage glass card-accent">
+          <div className="logo-stage glass">
             <ClientLogo logo={c.logo} scale={1.35} />
             <div className="logo-stage-meta">
               <Flags market={c.market} size={20} />
@@ -60,7 +60,7 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
         <div className="container case-top">
           <Reveal><CaseVisual visual={c.visual} market={c.market} /></Reveal>
           <Reveal>
-            <aside className="facts glass card-accent">
+            <aside className="facts glass">
               <h2>At a glance</h2>
               <dl>
                 <div><dt>Client</dt><dd>{c.name}</dd></div>

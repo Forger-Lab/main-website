@@ -1,6 +1,6 @@
 import { CASES, type Case } from "./cases";
 import { FAQS, SERVICES, type Service } from "./services";
-import { AUDIT_EMAIL, LINKEDIN, SITE_DESCRIPTION, SITE_LOGO_PATH, SITE_NAME, SITE_URL } from "./site";
+import { AUDIT_EMAIL, CONTACT_PHONE_TEL, LINKEDIN, SITE_DESCRIPTION, SITE_LOGO_PATH, SITE_NAME, SITE_URL } from "./site";
 
 const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -64,6 +64,7 @@ export function organizationGraph() {
         contactPoint: {
           "@type": "ContactPoint",
           email: AUDIT_EMAIL,
+          telephone: CONTACT_PHONE_TEL,
           contactType: "sales",
           availableLanguage: ["English"],
         },

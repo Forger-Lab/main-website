@@ -14,6 +14,8 @@ import { GetFoundLogoBand } from "./GetFoundLogos";
 import { AutomateShowcase } from "./AutomateShowcase";
 import { initMappyExperience } from "./engine";
 import { AUDIT_EMAIL, LINKEDIN } from "@/lib/site";
+import SuccessCheck from "@/components/SuccessCheck";
+import TurnstileWidget, { type TurnstileWidgetHandle } from "@/components/TurnstileWidget";
 
 const WEBSITE_CTA_PREFIX = "But does your ";
 const WEBSITE_CTA_HIGHLIGHT = "website";
@@ -395,61 +397,125 @@ function LeadDeck() {
   );
 }
 
-function AuditInlineForm({ variant = "default" }: { variant?: "default" | "pill" }) {
+function AuditInlineForm({
+  variant = "default",
+  source = "Homepage — Free Audit CTA",
+}: {
+  variant?: "default" | "pill";
+  source?: string;
+}) {
   const [email, setEmail] = useState("");
-  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
   const pillClass = variant === "pill" ? " is-pill" : "";
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
+
     const cleaned = email.trim();
     if (!cleaned) return;
-    const subject = encodeURIComponent("Free Site & Workflow Audit request");
-    const body = encodeURIComponent(
-      `Work email: ${cleaned}\nRequested from: solvolab.com\n\nPlease review our site, search visibility, lead handling, and internal bottlenecks.`
-    );
-    window.location.href = `mailto:${AUDIT_EMAIL}?subject=${subject}&body=${body}`;
-    setSubmittedEmail(cleaned);
+
+    if (!turnstileToken) {
+      setError("Please complete the security check below before submitting.");
+      return;
+    }
+
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-turnstile-token": turnstileToken,
+        },
+        body: JSON.stringify({
+          formType: "inline-audit",
+          sourcePage: source,
+          email: cleaned,
+        }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+
+      if (!response.ok) {
+        setSubmitting(false);
+        setTurnstileToken("");
+        turnstileRef.current?.reset();
+        setError(data.error || "Something went wrong. Please try again.");
+        return;
+      }
+
+      setSubmitting(false);
+      setSubmitted(true);
+      setEmail("");
+      setTurnstileToken("");
+    } catch {
+      setSubmitting(false);
+      setTurnstileToken("");
+      turnstileRef.current?.reset();
+      setError("Network error while sending your request. Please try again.");
+    }
   };
 
-  if (submittedEmail) {
+  if (submitted) {
     return (
       <div className={`audit-inline-done${pillClass}`} role="status" aria-live="polite">
-        <p>
-          Audit request prepared for <strong>{submittedEmail}</strong> — or email us directly at{" "}
-          <a href={`mailto:${AUDIT_EMAIL}`}>{AUDIT_EMAIL}</a>.
-        </p>
-        <button
-          type="button"
-          className="audit-inline-reset"
-          onClick={() => {
-            setSubmittedEmail(null);
-            setEmail("");
-          }}
-        >
-          Use another email
-        </button>
+        <SuccessCheck size={34} />
+        <p>Keep an eye out for our email!!</p>
       </div>
     );
   }
 
   return (
-    <form className={`audit-inline-form${pillClass}`} onSubmit={onSubmit}>
-      <input
-        type="email"
-        name="email"
-        required
-        autoComplete="email"
-        placeholder="you@company.com"
-        aria-label="Work email for free audit"
-        className="audit-inline-input"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
+    <div className={`audit-inline-wrap${pillClass}`}>
+      <form className={`audit-inline-form${pillClass}`} onSubmit={onSubmit}>
+        <input
+          type="email"
+          name="email"
+          required
+          autoComplete="email"
+          placeholder="you@company.com"
+          aria-label="Work email for free audit"
+          className="audit-inline-input"
+          disabled={submitting}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <button type="submit" className="audit-inline-submit" disabled={submitting}>
+          {submitting ? "Sending…" : "Get your free audit"}
+        </button>
+      </form>
+      <TurnstileWidget
+        ref={turnstileRef}
+        className={`audit-inline-turnstile${pillClass}`}
+        theme="light"
+        appearance={variant === "pill" ? "interaction-only" : "always"}
+        action={variant === "pill" ? "home_website_audit" : "home_start_audit"}
+        onVerify={(token) => {
+          setTurnstileToken(token);
+          setError(null);
+        }}
+        onExpire={() => {
+          setTurnstileToken("");
+        }}
+        onError={() => {
+          setTurnstileToken("");
+          setError("Security check failed to load or verify. Please refresh and try again.");
+        }}
       />
-      <button type="submit" className="audit-inline-submit">
-        Get your free audit
-      </button>
-    </form>
+      {error ? (
+        <p className="audit-inline-error" role="alert">
+          {error} Or email{" "}
+          <a href={`mailto:${AUDIT_EMAIL}`}>{AUDIT_EMAIL}</a>.
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -718,7 +784,7 @@ export default function MappyExperience() {
                 </div>
 
                 <div className="story-beat" data-beat="website-cta-card">
-                  <AuditInlineForm variant="pill" />
+                  <AuditInlineForm variant="pill" source="Homepage — Website Audit" />
                 </div>
               </div>
             </div>
@@ -883,7 +949,7 @@ export default function MappyExperience() {
                       Drop your work email below. We&apos;ll review your search visibility, lead handling, and
                       internal bottlenecks and send back what we&apos;d fix first — within 1 business day.
                     </p>
-                    <AuditInlineForm />
+                    <AuditInlineForm source="Homepage — Free Audit CTA" />
                     <div className="clients-strip-row" aria-label="Clients we have grown">
                       {CLIENT_LOGO_ITEMS.map((item) => (
                         <Link key={item.slug} href={`/work/${item.slug}`} title={`${item.name} (${item.market})`}>

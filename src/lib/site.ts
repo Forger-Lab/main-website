@@ -1,6 +1,7 @@
-// PLACEHOLDER: replace with a real form endpoint / CRM webhook before launch.
-// Until then the audit form opens the visitor's mail app with everything prefilled.
 export const AUDIT_EMAIL = "saboor@solvolab.com";
+export const CONTACT_PHONE_DISPLAY = "+1 (307) 443-5744";
+export const CONTACT_PHONE_TEL = "+13074435744";
+export const WHATSAPP_URL = "https://wa.me/13074435744";
 export const LINKEDIN = "https://www.linkedin.com/company/110093159";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.solvolab.com").replace(/\/+$/, "");

@@ -27,7 +27,7 @@ export default function Privacy() {
       />
       <section className="section tight">
         <div className="container narrow">
-          <div className="glass card-accent legal legal-box">
+          <div className="glass legal legal-box">
             <p>
               SolvoLab (&ldquo;SolvoLab,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;) is a business growth and technology consultancy delivering web development, SEO, paid social acquisition, CRM capture, and AI workflow automation for growing companies. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit solvolab.com (the &ldquo;Site&rdquo;), contact us, or engage our services (collectively, the &ldquo;Services&rdquo;).
             </p>

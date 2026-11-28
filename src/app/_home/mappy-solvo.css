@@ -2566,7 +2566,6 @@ html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-panel {
   border-radius: 28px;
   background: #FFFFFF;
   border: 1.5px solid rgba(201, 46, 174, 0.65);
-  border-left: 5px solid #C92EAE;
   box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.58);
 }
 
@@ -2746,11 +2745,53 @@ html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .legal-cta:not(.is-primar
   background: var(--surface-soft);
 }
 
+.mappy-solvo-root .audit-inline-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: clamp(16px, 2vh, 22px);
+}
+
+.mappy-solvo-root .audit-inline-wrap.is-pill {
+  max-width: 580px;
+  margin-top: 0;
+}
+
 .mappy-solvo-root .audit-inline-form {
   display: flex;
   align-items: stretch;
   gap: 10px;
-  margin-top: clamp(16px, 2vh, 22px);
+  margin-top: 0;
+}
+
+.mappy-solvo-root .audit-inline-turnstile {
+  min-height: 0;
+}
+
+.mappy-solvo-root .audit-inline-turnstile.is-pill {
+  padding-left: 6px;
+}
+
+.mappy-solvo-root .audit-inline-wrap .turnstile-notice,
+.mappy-solvo-root .audit-inline-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.mappy-solvo-root .audit-inline-error {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 46, 174, 0.42);
+  background: rgba(201, 46, 174, 0.08);
+}
+
+.mappy-solvo-root .audit-inline-error a {
+  color: var(--signal);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .mappy-solvo-root .audit-inline-input {
@@ -2802,17 +2843,28 @@ html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .legal-cta:not(.is-primar
   outline-offset: 3px;
 }
 
+.mappy-solvo-root .audit-inline-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.mappy-solvo-root .audit-inline-submit:disabled:hover {
+  background: #140B1E;
+  border-color: #140B1E;
+  color: #F7F3EE;
+}
+
 .mappy-solvo-root .audit-inline-done {
   margin-top: clamp(16px, 2vh, 22px);
-  padding: 14px 16px;
-  border: 1px solid var(--line-strong);
+  padding: 14px 18px;
+  border: 1px solid rgba(22, 163, 74, 0.35);
   border-radius: 14px;
-  background: var(--surface-soft);
+  background: var(--surface);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
 }
 
 html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .audit-inline-done p,
@@ -2820,8 +2872,8 @@ html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .audit-inline-done p,
   margin: 0;
   max-width: none;
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 700;
   line-height: 1.45;
 }
 
@@ -2897,13 +2949,14 @@ html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .audit-inline-done p,
 }
 
 .mappy-solvo-root .audit-inline-done.is-pill {
+  width: 100%;
   max-width: 580px;
   margin-top: 0;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid rgba(201, 46, 174, 0.32);
+  border: 1.5px solid rgba(22, 163, 74, 0.35);
 }
 
 .mappy-solvo-root .audit-panel-foot {
@@ -3531,7 +3584,6 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .price-panel {
   border-radius: 24px;
   background: var(--surface);
   border: 1.5px solid rgba(201, 46, 174, 0.65);
-  border-left: 5px solid #C92EAE;
   color: var(--ink);
   box-shadow: 0 24px 54px -38px rgba(0, 0, 0, 0.55);
 }

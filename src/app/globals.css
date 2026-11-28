@@ -50,7 +50,7 @@ body {
 
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2.5px solid var(--signal); outline-offset: 3px; border-radius: 6px; }
 
 h1, h2, h3 {
@@ -97,9 +97,6 @@ p { margin: 0; }
   border: 1.5px solid var(--line);
   border-radius: 18px;
   box-shadow: var(--shadow-card);
-}
-.card-accent {
-  border-left: 5px solid var(--accent);
 }
 
 .chip {
@@ -151,6 +148,17 @@ p { margin: 0; }
   transform: translateY(-1px);
 }
 .btn:active { transform: scale(0.985); }
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn:disabled:hover {
+  background: var(--hero-dark);
+  border-color: var(--hero-dark);
+  color: var(--canvas);
+  transform: none;
+}
 .btn .roll { display: block; position: relative; overflow: hidden; height: 1.15em; line-height: 1.15; }
 .btn .roll span { display: block; transition: transform 0.36s var(--ease); }
 .btn .roll span + span { position: absolute; left: 0; top: 100%; }
@@ -244,6 +252,61 @@ p { margin: 0; }
   border: 0;
 }
 
+/* ---------- animated success checkmark ---------- */
+.success-check {
+  display: block;
+  flex: none;
+  animation: success-check-pop 420ms var(--ease) both;
+}
+
+.success-check-bg {
+  fill: rgba(22, 163, 74, 0.12);
+}
+
+.success-check-ring {
+  fill: none;
+  stroke: #16A34A;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 145;
+  stroke-dashoffset: 145;
+  animation: success-check-draw 460ms var(--ease) forwards;
+}
+
+.success-check-tick {
+  fill: none;
+  stroke: #16A34A;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: success-check-draw 320ms var(--ease) 220ms forwards;
+}
+
+@keyframes success-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes success-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
+  .success-check { animation: none; }
+  .success-check-ring,
+  .success-check-tick {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }

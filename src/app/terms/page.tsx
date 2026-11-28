@@ -27,7 +27,7 @@ export default function Terms() {
       />
       <section className="section tight">
         <div className="container narrow">
-          <div className="glass card-accent legal legal-box">
+          <div className="glass legal legal-box">
             <p>
               These Terms of Service (&ldquo;Terms&rdquo;) govern your use of solvolab.com (the &ldquo;Site&rdquo;) and the consultancy and implementation services provided by SolvoLab (&ldquo;SolvoLab,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;), including web development, SEO, social media acquisition, CRM architecture, workflow automation, and custom AI systems (collectively, the &ldquo;Services&rdquo;). By using the Site or engaging the Services, you agree to these Terms.
             </p>

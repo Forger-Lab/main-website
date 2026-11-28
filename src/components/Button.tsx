@@ -6,6 +6,7 @@ type Props = {
   href?: string;
   type?: "button" | "submit";
   ghost?: boolean;
+  disabled?: boolean;
   onClick?: MouseEventHandler<HTMLElement>;
 };
 
@@ -16,7 +17,7 @@ const Arrow = () => (
 );
 
 /** Crisp button with label-roll hover. Label is duplicated visually, read once by screen readers. */
-export default function Button({ children, href, type = "button", ghost, onClick }: Props) {
+export default function Button({ children, href, type = "button", ghost, disabled, onClick }: Props) {
   const label = (
     <>
       <span className="roll" aria-hidden="true"><span>{children}</span><span>{children}</span></span>
@@ -26,7 +27,7 @@ export default function Button({ children, href, type = "button", ghost, onClick
   );
   const cls = `btn${ghost ? " ghost" : ""}`;
   if (!href) {
-    return <button className={cls} type={type} onClick={onClick}>{label}</button>;
+    return <button className={cls} type={type} disabled={disabled} onClick={onClick}>{label}</button>;
   }
   if (href.startsWith("/") && !href.startsWith("//")) {
     return <Link className={cls} href={href} onClick={onClick}>{label}</Link>;
