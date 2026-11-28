@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 50 780 710" role="img" aria-label="SolvoLab mark">
+  <defs>
+    <radialGradient id="orb" cx="42%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#CFEAE0"/>
+      <stop offset="1" stop-color="#5B91A3"/>
+    </radialGradient>
+    <!-- one arm; fills come from CSS custom props c1 face, c2 highlight, c3 bevel -->
+    <g id="arm">
+      <path fill="var(--c3)" d="M460,82 L387,188 L416,280 L487,244 L487,215 C487,185 520,160 548,178 C520,130 490,100 460,82 Z"/>
+      <path fill="var(--c1)" d="M460,82 C490,100 520,130 548,178 C600,250 650,420 668,520 A27,27 0 0 0 722,520 C738,420 720,200 608,75 Z"/>
+      <path fill="var(--c2)" opacity=".55" d="M470,88 C500,106 528,138 556,184 C606,258 654,418 672,512 C660,420 626,270 560,196 C534,160 500,118 470,88 Z"/>
+    </g>
+  </defs>
+  <use href="#arm" style="--c1:#2F4A63;--c2:#5B91A3;--c3:#131B2B"/>
+  <use href="#arm" transform="rotate(120 532 447)" style="--c1:#5B91A3;--c2:#CFEAE0;--c3:#2F4A63"/>
+  <use href="#arm" transform="rotate(240 532 447)" style="--c1:#8DBFB3;--c2:#ffffff;--c3:#5B91A3"/>
+  <circle cx="305" cy="322" r="28" fill="#5B91A3"/>
+  <circle cx="777" cy="322" r="28" fill="#2F4A63"/>
+  <circle cx="529" cy="707" r="28" fill="#8DBFB3"/>
+  <circle cx="532" cy="447" r="57" fill="url(#orb)"/>
+</svg>

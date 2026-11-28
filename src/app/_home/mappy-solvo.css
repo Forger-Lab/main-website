@@ -1,0 +1,3672 @@
+/* SolvoLab Master Brand Guidelines stylesheet, scoped exclusively for /mappy-solvo */
+
+html.mappy-solvo-page,
+html:has(.mappy-solvo-root) {
+  color-scheme: light;
+  --canvas: #F7F3EE;
+  --surface: #FFFFFF;
+  --surface-soft: #ECE6E0;
+  --surface-press: #E2DAD2;
+  --ink: #1A1328;
+  --ink-hover: #2A1D42;
+  --ink-press: #0E0716;
+  --ink-2: #4E455C;
+  --ink-3: #6B617A;
+  --hero-dark: #140B1E;
+  --accent: #C92EAE;
+  --accent-deep: #A61F8E;
+  --signal: #5E3FD1;
+  --line: rgba(201, 46, 174, 0.32);
+  --line-strong: rgba(201, 46, 174, 0.62);
+  --line-neutral: rgba(26, 19, 40, 0.14);
+  --dot: #D7CEE0;
+  --shadow-card: 0 1px 1px rgba(20, 11, 30, 0.05), 0 14px 36px -28px rgba(20, 11, 30, 0.32);
+  --shadow-pop: 0 6px 18px rgba(20, 11, 30, 0.12), 0 28px 64px -34px rgba(20, 11, 30, 0.3);
+  --shadow-panel: 0 1px 2px rgba(20, 11, 30, 0.05), 0 8px 24px -12px rgba(20, 11, 30, 0.14);
+  --radius-control: 10px;
+  --radius-row: 12px;
+  --radius-card: 18px;
+  --mappy-sans: "Aptos", "Aptos Display", var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --mappy-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  background: var(--canvas) !important;
+  scroll-behavior: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.mappy-solvo-page body,
+html:has(.mappy-solvo-root) body {
+  min-width: 320px;
+  overflow-x: clip;
+  isolation: isolate;
+  background: var(--canvas) !important;
+  color: var(--ink) !important;
+  font-family: var(--mappy-sans) !important;
+  font-size: 14px;
+  line-height: 1.6;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.mappy-solvo-page::-webkit-scrollbar,
+html:has(.mappy-solvo-root)::-webkit-scrollbar,
+html.mappy-solvo-page body::-webkit-scrollbar,
+html:has(.mappy-solvo-root) body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.mappy-solvo-root {
+  background: var(--canvas);
+  min-height: 100%;
+  color: var(--ink);
+  font-family: var(--mappy-sans);
+}
+
+.mappy-solvo-root *,
+.mappy-solvo-root *::before,
+.mappy-solvo-root *::after {
+  box-sizing: border-box;
+}
+
+.mappy-solvo-root main {
+  position: relative;
+  z-index: 0;
+}
+
+:where(.mappy-solvo-root) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(.mappy-solvo-root) button,
+:where(.mappy-solvo-root) input {
+  color: inherit;
+  font: inherit;
+}
+
+:where(.mappy-solvo-root) button {
+  border: 0;
+  background: transparent;
+}
+
+.mappy-solvo-root h1,
+.mappy-solvo-root h2,
+.mappy-solvo-root h3 {
+  font-family: var(--mappy-sans);
+  color: var(--ink);
+  text-wrap: balance;
+  margin: 0;
+}
+
+.mappy-solvo-root h1 {
+  max-width: 11ch;
+  font-size: clamp(40px, 4.6vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+.mappy-solvo-root h2 {
+  max-width: 14ch;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+}
+
+.mappy-solvo-root h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+/* Signature horizontal accent rules under primary chapter headings */
+.mappy-solvo-root [data-story-overlay="solvolab"] h1::after,
+.mappy-solvo-root [data-beat="attract-a1"] h2::after,
+.mappy-solvo-root [data-beat="attract-b1"] h2::after,
+.mappy-solvo-root [data-beat="website-cta-1"] h2::after,
+.mappy-solvo-root [data-beat="clients-1"] h2::after,
+.mappy-solvo-root [data-beat="start-1"] h2::after {
+  content: "";
+  display: block;
+  width: 112px;
+  height: 2px;
+  margin-top: clamp(12px, 1.6vh, 20px);
+  background: #C92EAE;
+}
+
+.mappy-solvo-root [data-beat="leads-intro-1"] h2::after,
+.mappy-solvo-root [data-beat="leads-1"] h2::after,
+.mappy-solvo-root [data-beat="automate-1"] h2::after {
+  content: "";
+  display: block;
+  width: 112px;
+  height: 2px;
+  margin-top: clamp(12px, 1.6vh, 20px);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+/* Skip link */
+.mappy-solvo-root .skip-link {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  z-index: 100;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  font-weight: 600;
+  transform: translate(-50%, -160%);
+  transition: transform 0.18s var(--mappy-ease);
+}
+
+.mappy-solvo-root .skip-link:focus {
+  transform: translate(-50%);
+}
+
+/* Top Navbar (shared Header component on /) */
+html.mappy-solvo-page .header,
+html:has(.mappy-solvo-root) .header {
+  --ink: #1A1328;
+  z-index: 80;
+  font-family: var(--mappy-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+html.mappy-solvo-page .header .bar.glass,
+html:has(.mappy-solvo-root) .header .bar.glass {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(201, 46, 174, 0.28);
+  box-shadow: 0 2px 14px rgba(20, 11, 30, 0.10);
+}
+
+/* ---------- Primary CTA Button ---------- */
+.mappy-solvo-root .get-mappy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 56px;
+  padding: 0 32px;
+  border: 1.5px solid var(--hero-dark);
+  border-radius: 14px;
+  background: var(--hero-dark);
+  color: #F7F3EE;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s var(--mappy-ease), border-color 0.14s var(--mappy-ease), transform 0.16s var(--mappy-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mappy-solvo-root .get-mappy-button:hover {
+    background: #27183B;
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+}
+
+.mappy-solvo-root .get-mappy-button:active {
+  background: var(--ink-press);
+  color: #FFFFFF;
+  transform: scale(0.98);
+}
+
+.mappy-solvo-root .get-mappy-button-card {
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 16px;
+  font-size: 15px;
+  flex: 0 0 auto;
+  box-shadow: 0 12px 28px -14px rgba(20, 11, 30, 0.45);
+}
+
+.mappy-solvo-root .get-mappy-button-card[data-next-step="true"] {
+  outline: 2.5px solid #5E3FD1;
+  outline-offset: 3px;
+}
+
+.mappy-solvo-root .get-mappy-button-card:focus-visible {
+  outline: 3px solid #5E3FD1;
+  outline-offset: 3px;
+}
+
+.mappy-solvo-root .get-mappy-button-story {
+  min-width: 220px;
+  min-height: 58px;
+  margin-top: 0;
+}
+
+/* ---------- Fallback Base Layout (before JS initializes or non-cinematic) ---------- */
+.mappy-solvo-root .map-experience,
+.mappy-solvo-root .map-viewport,
+.mappy-solvo-root .map-camera,
+.mappy-solvo-root .map-world {
+  position: relative;
+}
+
+.mappy-solvo-root .canvas-grid,
+.mappy-solvo-root .map-edges,
+.mappy-solvo-root .chapter-overview-label,
+.mappy-solvo-root .story-overlay {
+  display: none;
+}
+
+.mappy-solvo-root .map-chapter {
+  width: min(1120px, calc(100% - 32px));
+  margin: 52px auto;
+  padding: 0;
+  scroll-margin-top: 96px;
+  border-radius: var(--radius-card);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---------- Desktop Cinematic Mode ---------- */
+html.mappy-solvo-page.cinematic-mode {
+  scroll-behavior: auto;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .map-experience {
+  height: calc(100dvh + var(--story-distance, 0px));
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .map-viewport {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .canvas-grid {
+  position: absolute;
+  inset: -6px;
+  z-index: 0;
+  display: block;
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+/* ---------- Story Overlays & Beats (Desktop) ---------- */
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  background: var(--tone);
+  color: var(--tone-ink);
+  will-change: clip-path;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-overlay[hidden] {
+  display: none !important;
+}
+
+/* Brand 6px left edge stripes on chapter overlays */
+.mappy-solvo-root [data-story-overlay="solvolab"],
+.mappy-solvo-root [data-story-overlay="automate"],
+.mappy-solvo-root [data-story-overlay="start"] {
+  box-shadow: inset 6px 0 0 #C92EAE;
+}
+
+.mappy-solvo-root [data-story-overlay="website"] {
+  box-shadow: inset 6px 0 0 #5E3FD1;
+}
+
+.mappy-solvo-root [data-story-overlay="leads"] {
+  box-shadow: inset 6px 0 0 #140B1E;
+}
+
+.mappy-solvo-root [data-story-overlay="clients"] {
+  box-shadow: inset 6px 0 0 #9D86E3;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat {
+  position: absolute;
+  left: clamp(32px, 7vw, 120px);
+  right: clamp(32px, 7vw, 120px);
+  z-index: 1;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat h1,
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat h2,
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat p {
+  max-width: none;
+  color: var(--tone-ink);
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat h2 {
+  text-wrap: initial;
+  font-kerning: none;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat h1,
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat h2 {
+  max-width: 14ch;
+  font-size: min(clamp(46px, 4.8vw, 86px), 7.8vh);
+  font-weight: 700;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat p {
+  max-width: 26ch;
+  font-size: min(clamp(36px, 3.8vw, 70px), 6vh);
+  font-weight: 500;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat .story-sub {
+  max-width: 38ch;
+  margin-top: clamp(14px, 1.8vh, 28px);
+  color: var(--ink-2);
+  opacity: 1;
+  font-size: clamp(20px, 1.9vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.32;
+}
+
+/* Chapter 1: SolvoLab Default Hub + Top-to-Bottom Flowchart Card */
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] {
+  z-index: 1;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 470px);
+  align-items: center;
+  max-width: 1240px;
+  margin-inline: auto;
+  gap: clamp(32px, 4vw, 64px);
+  padding: 6vh clamp(32px, 6vw, 88px);
+  will-change: transform;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat.solvolab-copy {
+  position: static;
+  inset: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.2vh, 26px);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat.solvolab-copy h1 {
+  max-width: 14ch;
+  font-size: min(clamp(38px, 4vw, 68px), 6.5vh);
+}
+
+.mappy-solvo-root .solvolab-hero-accent {
+  color: var(--accent);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
+  max-width: 34ch;
+  color: #D8D0E3;
+  font-size: min(clamp(18px, 1.75vw, 26px), 2.9vh);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: wrap;
+}
+
+.mappy-solvo-root .solvolab-lede {
+  align-self: flex-start;
+}
+
+.mappy-solvo-root .solvolab-lede-highlight {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.mappy-solvo-root .solvolab-lede-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: flex-start;
+  gap: clamp(16px, 2.2vh, 26px);
+  max-width: 100%;
+}
+
+.mappy-solvo-root .solvolab-chips {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.mappy-solvo-root .solvolab-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mappy-solvo-root .solvolab-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(26, 19, 40, 0.55);
+  border: 1.5px solid rgba(244, 136, 225, 0.72);
+  color: rgba(247, 243, 238, 0.92);
+  font-size: clamp(13px, 0.95vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.mappy-solvo-root a.solvolab-chip:hover {
+  transform: translateY(-1px);
+}
+
+.mappy-solvo-root .solvolab-chip[data-chip="seo"] {
+  background: rgba(201, 46, 174, 0.22);
+  border-color: rgba(244, 136, 225, 0.78);
+  color: #FCEAF8;
+}
+
+.mappy-solvo-root .solvolab-chip[data-chip="digital-marketing"] {
+  background: rgba(94, 63, 209, 0.24);
+  border-color: rgba(167, 147, 250, 0.78);
+  color: #EAE4FF;
+}
+
+.mappy-solvo-root .solvolab-chip[data-chip="social-media"] {
+  background: rgba(236, 226, 250, 0.15);
+  border-color: rgba(241, 232, 255, 0.72);
+  color: #ECE2FA;
+}
+
+.mappy-solvo-root .solvolab-chip[data-chip="crm"] {
+  background: rgba(234, 227, 220, 0.14);
+  border-color: rgba(243, 236, 229, 0.7);
+  color: #EAE3DC;
+}
+
+.mappy-solvo-root .solvolab-chip[data-chip="autonomous-agents"] {
+  background: rgba(166, 31, 142, 0.22);
+  border-color: rgba(242, 126, 222, 0.76);
+  color: #F7F3EE;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(12px, 2.2vh, 26px);
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 6px 14px 2px;
+  border: 0;
+  background: transparent;
+  color: rgba(247, 243, 238, 0.82);
+  cursor: pointer;
+  opacity: 1;
+  animation: mappy-solvo-chevron-bounce 3.6s ease-in-out 1.4s infinite;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  margin-bottom: -4px;
+  color: rgba(247, 243, 238, 0.82);
+  opacity: 1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
+  width: 82px;
+  height: 42px;
+  fill: none;
+  stroke: rgba(247, 243, 238, 0.82);
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.25));
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:hover span,
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible span {
+  color: #FFFFFF;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:hover svg,
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible svg {
+  stroke: #FFFFFF;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible {
+  outline: 2px solid #C92EAE;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+@keyframes mappy-solvo-chevron-bounce {
+
+  0%,
+  58%,
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+
+  68% {
+    translate: 0 10px;
+    opacity: 1;
+  }
+
+  76% {
+    translate: 0 0;
+    opacity: 1;
+  }
+
+  83% {
+    translate: 0 6px;
+    opacity: 1;
+  }
+
+  90% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue,
+  html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
+    animation: none;
+  }
+}
+
+.mappy-solvo-root .solvo-flowchart-card {
+  width: 100%;
+  padding: clamp(18px, 2.2vh, 24px);
+  border-radius: 28px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(201, 46, 174, 0.55);
+  color: var(--ink);
+  box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mappy-solvo-root .solvo-flow-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mappy-solvo-root .solvo-flow-head img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.mappy-solvo-root .solvo-flow-head span {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.mappy-solvo-root .solvo-flow-canvas {
+  padding: clamp(16px, 2vh, 22px);
+  border-radius: 20px;
+  border: 1px solid rgba(26, 19, 40, 0.08);
+  background-color: #F7F3EE;
+  background-image: radial-gradient(circle, #D7CEE0 1px, transparent 1px);
+  background-size: 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.mappy-solvo-root .solvo-flow-bubble {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: var(--bubble-bg, var(--tone));
+  border: 1px solid var(--bubble-border, transparent);
+  color: var(--bubble-ink, var(--ink));
+  font-size: clamp(14px, 1.08vw, 16px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -14px rgba(20, 11, 30, 0.28);
+  transition: transform 0.16s var(--mappy-ease), box-shadow 0.16s var(--mappy-ease);
+}
+
+.mappy-solvo-root .solvo-flow-bubble:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -16px rgba(20, 11, 30, 0.34);
+}
+
+.mappy-solvo-root .solvo-flow-bubble[data-next-step="true"] {
+  outline: 2.5px solid #1A1328;
+  outline-offset: 3px;
+  box-shadow: 0 16px 32px -14px rgba(20, 11, 30, 0.34);
+}
+
+.mappy-solvo-root .solvo-flow-bubble:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.mappy-solvo-root .solvo-flow-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+}
+
+.mappy-solvo-root .solvo-flow-connector svg {
+  width: 20px;
+  height: 24px;
+  fill: none;
+  stroke: #8A7C9E;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mappy-solvo-root .solvo-flow-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 12px;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mappy-solvo-root .solvo-flow-divider::before,
+.mappy-solvo-root .solvo-flow-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(201, 46, 174, 0.32);
+}
+
+.mappy-solvo-root .solvo-flow-bubble.is-compact {
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+/* Chapter 2: Websites That Stand Out */
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-website-view="intro"] .story-beat:is([data-beat="website-cta-1"], [data-beat="website-cta-card"]),
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-website-view="cta"] .story-beat:is([data-beat="attract-a1"], [data-beat="attract-a2"], [data-beat="attract-papers"]) {
+  display: none;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-website-view] .story-beat>* {
+  animation: mappy-solvo-website-enter 360ms var(--mappy-ease) both;
+}
+
+@keyframes mappy-solvo-website-enter {
+  from {
+    translate: 0 12px;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
+  display: grid;
+  max-width: min(1560px, 92vw);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: start;
+  column-gap: clamp(28px, 3.5vw, 60px);
+  row-gap: clamp(18px, 2.4vh, 28px);
+  padding: calc(64px + clamp(20px, 3vh, 38px)) clamp(24px, 3vw, 48px) clamp(24px, 3.5vh, 44px);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: min(1100px, 90vw);
+  margin-inline: auto;
+  gap: clamp(20px, 2.8vh, 34px);
+  padding: calc(64px + clamp(24px, 3.5vh, 44px)) clamp(24px, 4vw, 56px) clamp(28px, 4vh, 48px);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="website"] .story-beat {
+  position: static;
+  min-height: 0;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"] .story-beat[data-beat="attract-a1"] {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="website-cta-1"] h2 {
+  max-width: 34ch;
+  font-size: min(clamp(30px, 3.5vw, 56px), 6vh);
+  line-height: 1.24;
+  color: var(--ink);
+}
+
+.mappy-solvo-root .website-solid-highlight {
+  display: inline-block;
+  padding: 0.03em 0.24em 0.07em;
+  border-radius: 0.16em;
+  background: var(--accent);
+  color: #FFFFFF;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.mappy-solvo-root .website-type-line {
+  display: inline-grid;
+}
+
+.mappy-solvo-root .website-type-ghost {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+.mappy-solvo-root .website-type-live {
+  grid-area: 1 / 1;
+}
+
+.mappy-solvo-root .website-type-caret {
+  display: inline-block;
+  width: 0.065em;
+  height: 0.9em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.mappy-solvo-root .website-type-caret[data-state="idle"],
+.mappy-solvo-root .website-type-caret[data-state="done"] {
+  opacity: 0;
+}
+
+.mappy-solvo-root .website-type-caret[data-state="typing"] {
+  opacity: 1;
+}
+
+.mappy-solvo-root .website-type-caret[data-state="blinking"] {
+  animation: mappy-solvo-caret-blink 0.52s steps(1, end) 2 forwards;
+}
+
+@keyframes mappy-solvo-caret-blink {
+
+  0%,
+  48% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat .website-cta-sub {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 48ch;
+  margin-top: clamp(14px, 2vh, 22px);
+  color: var(--ink-2);
+  font-size: clamp(18px, 1.6vw, 24px);
+  font-weight: 500;
+  line-height: 1.42;
+}
+
+.mappy-solvo-root .website-cta-arrow {
+  width: clamp(58px, 5vw, 84px);
+  height: auto;
+  margin-top: 0.28em;
+  flex-shrink: 0;
+  color: var(--accent);
+  overflow: visible;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="attract-a1"] h2 {
+  max-width: 20ch;
+  font-size: min(clamp(36px, 3.6vw, 62px), 6.4vh);
+  line-height: 1.08;
+}
+
+.mappy-solvo-root .website-heading-accent {
+  color: var(--accent);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="attract-b1"] h2 {
+  max-width: 34ch;
+  font-size: min(clamp(36px, 3.8vw, 66px), 6.4vh);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="growth-1"] h2 {
+  max-width: 26ch;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="attract-a2"] {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="attract-a2"] p {
+  max-width: 36ch;
+  color: var(--ink-2);
+  font-size: clamp(19px, 1.65vw, 27px);
+  font-weight: 500;
+  line-height: 1.38;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="attract-papers"] {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.mappy-solvo-root .website-problem-media {
+  width: min(100%, 860px, calc(min(74vh, 620px) * 800 / 540));
+  max-width: 100%;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.mappy-solvo-root .website-problem-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mappy-solvo-root .attract-paper-card {
+  width: var(--paper);
+  aspect-ratio: 0.84;
+  padding: clamp(14px, 1.5vw, 20px);
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(201, 46, 174, 0.55);
+  box-shadow: 0 20px 44px -22px rgba(26, 19, 40, 0.22);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--ink);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="attract-papers"] .attract-paper-card:nth-child(1) {
+  rotate: -5deg;
+  width: calc(var(--paper) * 1.04);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="attract-papers"] .attract-paper-card:nth-child(2) {
+  rotate: 3deg;
+  margin-top: -22px;
+  margin-left: -1vw;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="attract-papers"] .attract-paper-card:nth-child(3) {
+  rotate: -3deg;
+  width: calc(var(--paper) * 1.06);
+  margin-top: -18px;
+  margin-left: -0.8vw;
+}
+
+.mappy-solvo-root .attract-paper-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+}
+
+.mappy-solvo-root .attract-paper-stat strong {
+  display: block;
+  font-size: clamp(26px, 2.5vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.mappy-solvo-root .attract-paper-stat span {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.mappy-solvo-root .attract-paper-foot {
+  border-top: 1px solid rgba(201, 46, 174, 0.22);
+  padding-top: 8px;
+}
+
+.mappy-solvo-root .attract-paper-foot b {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.mappy-solvo-root .attract-paper-foot small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: clamp(18px, 1.8vw, 28px);
+  background-color: #FFFFFF;
+  background-image: radial-gradient(circle, #DDD4E6 1px, transparent 1px);
+  background-size: 28px 28px;
+  border: 1.5px solid rgba(201, 46, 174, 0.45);
+  box-shadow: 0 18px 44px -20px rgba(26, 19, 40, 0.16);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-map path {
+  fill: none;
+  stroke: rgba(94, 63, 209, 0.45);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.mappy-solvo-root .thought-node {
+  position: absolute;
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-map .thought-node {
+  padding: clamp(10px, 1.1vw, 16px) clamp(16px, 1.7vw, 26px);
+  font-size: clamp(13px, 1.2vw, 19px);
+  font-weight: 600;
+  box-shadow: 0 10px 26px -14px rgba(20, 11, 30, 0.38);
+}
+
+.mappy-solvo-root .thought-node.root {
+  left: 17%;
+  top: 50%;
+  background: #140B1E;
+  color: #F7F3EE;
+  border: 1.5px solid #C92EAE;
+}
+
+.mappy-solvo-root .thought-node.branch.one {
+  left: 50%;
+  top: 26%;
+  background: #5E3FD1;
+  color: #FFFFFF;
+}
+
+.mappy-solvo-root .thought-node.branch.two {
+  left: 50%;
+  top: 74%;
+  background: #C92EAE;
+  color: #FFFFFF;
+}
+
+.mappy-solvo-root .thought-node.leaf.one {
+  left: 83%;
+  top: 14%;
+  background: #5E3FD1;
+  color: #FFFFFF;
+}
+
+.mappy-solvo-root .thought-node.leaf.two {
+  left: 83%;
+  top: 39%;
+  background: #5E3FD1;
+  color: #FFFFFF;
+}
+
+.mappy-solvo-root .thought-node.leaf.three {
+  left: 83%;
+  top: 61%;
+  background: #C92EAE;
+  color: #FFFFFF;
+}
+
+.mappy-solvo-root .thought-node.leaf.four {
+  left: 83%;
+  top: 86%;
+  background: #C92EAE;
+  color: #FFFFFF;
+}
+
+/* ---------- Chapter 3: Get Found Intro & Lead quality cards ---------- */
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-leads-view="intro"] .story-beat:is([data-beat="leads-1"], [data-beat="leads-cards"]),
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-leads-view="deck"] .story-beat:is([data-beat="leads-intro-1"], [data-beat="leads-intro-2"], [data-beat="leads-intro-media"], [data-beat="leads-intro-logos-top"], [data-beat="leads-intro-logos-bottom"]) {
+  display: none;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-leads-view] .story-beat:not([data-beat="leads-intro-logos-top"]):not([data-beat="leads-intro-logos-bottom"])>* {
+  animation: mappy-solvo-website-enter 360ms var(--mappy-ease) both;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
+  display: grid;
+  max-width: min(1560px, 92vw);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: start;
+  column-gap: clamp(28px, 3.5vw, 60px);
+  row-gap: clamp(18px, 2.4vh, 28px);
+  padding: calc(64px + clamp(20px, 3vh, 38px)) clamp(24px, 3vw, 48px) clamp(24px, 3.5vh, 44px);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat {
+  position: static;
+  max-width: none;
+  margin-inline: 0;
+  min-height: 0;
+  z-index: 3;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat:is([data-beat="leads-intro-logos-top"], [data-beat="leads-intro-logos-bottom"]) {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.mappy-solvo-root .leads-platform-band {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: none;
+}
+
+.mappy-solvo-root .leads-platform-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px 8px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: #1A1328;
+  font-size: clamp(12px, 0.95vw, 14px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 12px 28px -12px rgba(20, 11, 30, 0.42), 0 2px 6px -2px rgba(20, 11, 30, 0.16);
+  user-select: none;
+}
+
+.mappy-solvo-root .leads-platform-chip svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.mappy-solvo-root .leads-platform-band[data-visible="false"] .leads-platform-chip {
+  opacity: 0;
+  scale: 0.25;
+  translate: 0 14px;
+  animation: none;
+}
+
+.mappy-solvo-root .leads-platform-band[data-visible="true"] .leads-platform-chip {
+  animation:
+    mappy-solvo-logo-pop 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--pop-delay, 0ms) both,
+    mappy-solvo-logo-float 4.8s ease-in-out calc(var(--pop-delay, 0ms) + 480ms) infinite;
+}
+
+@keyframes mappy-solvo-logo-pop {
+  0% {
+    opacity: 0;
+    scale: 0.25;
+    translate: 0 14px;
+  }
+
+  65% {
+    opacity: 1;
+    scale: 1.12;
+    translate: 0 -3px;
+  }
+
+  85% {
+    opacity: 1;
+    scale: 0.96;
+    translate: 0 1px;
+  }
+
+  100% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes mappy-solvo-logo-float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .leads-platform-chip {
+  position: absolute;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .leads-platform-chip.is-top-1 {
+  left: 4%;
+  top: calc(64px + clamp(36px, 8.2vh, 96px));
+  rotate: -5deg;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .leads-platform-chip.is-top-2 {
+  left: 28%;
+  top: calc(64px + clamp(24px, 6.2vh, 74px));
+  rotate: 4deg;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .leads-platform-chip.is-top-3 {
+  left: 58%;
+  top: calc(64px + clamp(40px, 9vh, 106px));
+  rotate: -4deg;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .leads-platform-chip.is-top-4 {
+  right: 4%;
+  top: calc(64px + clamp(28px, 6.8vh, 80px));
+  rotate: 6deg;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .leads-platform-chip.is-bot-1 {
+  left: 3%;
+  bottom: clamp(44px, 10.5vh, 118px);
+  rotate: 5deg;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .leads-platform-chip.is-bot-2 {
+  left: 24%;
+  bottom: clamp(32px, 7.6vh, 88px);
+  rotate: -5deg;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .leads-platform-chip.is-bot-3 {
+  left: 46%;
+  bottom: clamp(48px, 11.2vh, 126px);
+  rotate: 3.5deg;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .leads-platform-chip.is-bot-4 {
+  left: 67%;
+  bottom: clamp(34px, 8vh, 92px);
+  rotate: -4.5deg;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .leads-platform-chip.is-bot-5 {
+  right: 3%;
+  bottom: clamp(46px, 10.2vh, 114px);
+  rotate: 5.5deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mappy-solvo-root .leads-platform-band[data-visible] .leads-platform-chip {
+    opacity: 1;
+    scale: 1;
+    translate: none;
+    transition: none;
+    animation: none;
+  }
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="leads-intro-1"] {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="leads-intro-1"] h2 {
+  max-width: 20ch;
+  font-size: min(clamp(36px, 3.6vw, 62px), 6.4vh);
+  line-height: 1.08;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] p {
+  max-width: 36ch;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(19px, 1.65vw, 27px);
+  font-weight: 500;
+  line-height: 1.38;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="leads-intro-media"] {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.mappy-solvo-root .leads-intro-media {
+  width: min(100%, 860px, calc(min(74vh, 620px) * 1152 / 566));
+  max-width: 100%;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.mappy-solvo-root .leads-intro-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"] .story-beat {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="leads-1"] {
+  top: clamp(78px, 13.5vh, 145px);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="leads-1"] h2 {
+  max-width: 30ch;
+  font-size: min(clamp(36px, 3.8vw, 64px), 6.2vh);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="leads-cards"] {
+  top: 29%;
+  bottom: 4%;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .feature-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(20px, 3.5vh, 34px);
+  border-radius: 36px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(201, 46, 174, 0.5);
+  box-shadow: 0 24px 52px -18px rgba(20, 11, 30, 0.42);
+  user-select: none;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .feature-card h3 {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-size: clamp(24px, 2.4vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .feature-card>p {
+  flex: 0 0 auto;
+  max-width: 48ch;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: clamp(14px, 1.2vw, 18px);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.45;
+}
+
+.mappy-solvo-root .feature-shot {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-height: clamp(160px, 16vw, 240px);
+  margin: clamp(14px, 1.5vw, 20px) 0 0;
+  overflow: hidden;
+  border: 1px solid rgba(201, 46, 174, 0.28);
+  border-radius: 18px;
+  background-color: #F7F3EE;
+  background-image: radial-gradient(circle, #D7CEE0 1px, transparent 1px);
+  background-size: 24px 24px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.85), 0 18px 50px -34px rgba(20, 11, 30, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(14px, 1.6vw, 22px);
+}
+
+.mappy-solvo-root .lead-shot-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.mappy-solvo-root .lead-shot-avatar {
+  width: clamp(54px, 5vw, 72px);
+  height: clamp(54px, 5vw, 72px);
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1px solid rgba(94, 63, 209, 0.25);
+  padding: 6px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-panel);
+}
+
+.mappy-solvo-root .lead-shot-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mappy-solvo-root .lead-shot-avatar.is-service-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: linear-gradient(135deg, #F3EDFC 0%, #FCEBF8 100%);
+  border-color: rgba(201, 46, 174, 0.34);
+}
+
+.mappy-solvo-root .lead-shot-avatar.is-service-badge svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mappy-solvo-root .lead-shot-meta {
+  display: grid;
+  gap: 4px;
+}
+
+.mappy-solvo-root .lead-shot-stage {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #A61F8E;
+}
+
+.mappy-solvo-root .lead-shot-metric {
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1.05;
+}
+
+.mappy-solvo-root .lead-shot-client {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.mappy-solvo-root .lead-shot-pillflow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.mappy-solvo-root .lead-shot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #FFFFFF;
+  border: 1px solid rgba(201, 46, 174, 0.48);
+  color: var(--ink);
+  box-shadow: var(--shadow-panel);
+  white-space: nowrap;
+}
+
+.mappy-solvo-root .lead-shot-pill.is-accent {
+  background: #140B1E;
+  border-color: #C92EAE;
+  color: #F7F3EE;
+}
+
+.mappy-solvo-root a.lead-shot-pill {
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.16s var(--mappy-ease),
+    border-color 0.16s var(--mappy-ease),
+    color 0.16s var(--mappy-ease),
+    transform 0.16s var(--mappy-ease),
+    box-shadow 0.16s var(--mappy-ease);
+}
+
+.mappy-solvo-root .lead-shot-pill-arrow {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  transition: transform 0.16s var(--mappy-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mappy-solvo-root a.lead-shot-pill:hover {
+    background: #F3EDFC;
+    border-color: var(--accent);
+    color: var(--accent-deep);
+    transform: translateY(-1px);
+  }
+
+  .mappy-solvo-root a.lead-shot-pill.is-accent:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .mappy-solvo-root a.lead-shot-pill:hover .lead-shot-pill-arrow {
+    transform: translateX(2px);
+  }
+}
+
+.mappy-solvo-root a.lead-shot-pill:focus-visible {
+  outline: 2.5px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.mappy-solvo-root .lead-deck {
+  width: min(100%, 700px);
+}
+
+.mappy-solvo-root .lead-deck-track {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  transform: translateX(var(--drag-offset, 0px));
+  transition: transform 220ms ease-out;
+}
+
+.mappy-solvo-root .lead-deck-track[data-dragging] {
+  transition: none;
+}
+
+.mappy-solvo-root .lead-deck [data-feature-card] {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 1;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(72px) scale(0.96);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 420ms;
+}
+
+.mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="active"] {
+  opacity: 1;
+  visibility: inherit;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="past"] {
+  opacity: 1;
+  visibility: inherit;
+  pointer-events: none;
+  transform: translateY(calc(var(--stack-depth, 1) * -14px)) scale(calc(1 - var(--stack-depth, 1) * 0.035));
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.mappy-solvo-root .lead-deck .feature-shot {
+  min-height: clamp(120px, 21vh, 200px);
+}
+
+.mappy-solvo-root .lead-deck-controls {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+  color: #F7F3EE;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+@media (max-width: 540px) {
+  .mappy-solvo-root .lead-deck .feature-shot {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mappy-solvo-root .lead-deck .lead-shot-pillflow {
+    flex-flow: row wrap;
+  }
+
+  .mappy-solvo-root .lead-deck .lead-shot-pill {
+    padding: 4px 10px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .mappy-solvo-root .lead-deck .lead-shot-pill-arrow {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .mappy-solvo-root .lead-deck-track,
+  .mappy-solvo-root .lead-deck [data-feature-card],
+  .mappy-solvo-root a.lead-shot-pill,
+  .mappy-solvo-root .lead-shot-pill-arrow {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Chapter 4: Deliver Faster (Todo GIF + Noon Bento Showcase) ---------- */
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-automate-view="intro"] .story-beat[data-beat="automate-showcase"],
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-automate-view="showcase"] .story-beat:is([data-beat="automate-1"], [data-beat="automate-stage"]) {
+  display: none;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-automate-view] .story-beat>* {
+  animation: mappy-solvo-website-enter 360ms var(--mappy-ease) both;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="intro"]>.story-inner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-width: 1240px;
+  margin-inline: auto;
+  gap: clamp(14px, 2.2vh, 26px);
+  padding: calc(64px + clamp(24px, 3.6vh, 46px)) clamp(32px, 6vw, 88px) clamp(24px, 3.6vh, 44px);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="showcase"]>.story-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: min(1360px, 92vw);
+  margin-inline: auto;
+  padding: calc(64px + clamp(16px, 2.4vh, 34px)) clamp(24px, 3.5vw, 56px) clamp(18px, 2.6vh, 36px);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="automate-showcase"] {
+  position: static;
+  width: 100%;
+  min-height: 0;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="automate-1"] {
+  position: static;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="automate-1"] h2 {
+  max-width: 44ch;
+  font-size: min(clamp(28px, 2.8vw, 46px), 4.8vh);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="automate-stage"] {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="automate"] .story-beat .story-sub {
+  max-width: 60ch;
+  margin-top: clamp(12px, 1.5vh, 20px);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(16px, 1.35vw, 22px);
+  line-height: 1.4;
+}
+
+.mappy-solvo-root .automate-todo-media {
+  width: 100%;
+  height: 100%;
+  max-width: 920px;
+  max-height: 100%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mappy-solvo-root .automate-todo-media img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Part 2: Noon Spotlight + Operational Bento Showcase */
+.mappy-solvo-root .automate-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2vh, 22px);
+  width: 100%;
+}
+
+.mappy-solvo-root .automate-showcase-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mappy-solvo-root .automate-showcase-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #F7F3EE;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-showcase-head h2,
+.mappy-solvo-root .automate-showcase-head h2 {
+  max-width: 30ch;
+  color: #FFFFFF;
+  font-size: min(clamp(24px, 2.5vw, 40px), 4.4vh);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.mappy-solvo-root .automate-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(14px, 1.8vw, 22px);
+  align-items: stretch;
+}
+
+.mappy-solvo-root .automate-noon-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(16px, 2.2vh, 24px);
+  padding: clamp(20px, 2.6vh, 30px);
+  border-radius: 24px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  box-shadow: 0 24px 56px -22px rgba(20, 11, 30, 0.45);
+}
+
+.mappy-solvo-root .automate-noon-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mappy-solvo-root .automate-noon-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mappy-solvo-root .automate-noon-logo {
+  height: 22px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.mappy-solvo-root .automate-noon-meta {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.mappy-solvo-root .automate-noon-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #F3EDFC;
+  color: #5E3FD1;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 0.14s var(--mappy-ease), color 0.14s var(--mappy-ease);
+}
+
+.mappy-solvo-root .automate-noon-link:hover {
+  background: #5E3FD1;
+  color: #FFFFFF;
+}
+
+.mappy-solvo-root .automate-noon-copy h3 {
+  color: var(--ink);
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-noon-summary,
+.mappy-solvo-root .automate-noon-summary {
+  max-width: 44ch;
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: clamp(13.5px, 1.05vw, 15px);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.mappy-solvo-root .automate-noon-scale {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 2.8vh, 30px);
+  padding: clamp(18px, 2.4vh, 26px);
+  border-radius: 18px;
+  background-color: #140B1E;
+  background-image: radial-gradient(circle, rgba(247, 243, 238, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F7F3EE;
+}
+
+.mappy-solvo-root .automate-noon-scale-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mappy-solvo-root .automate-noon-scale-hero strong {
+  color: #FFFFFF;
+  font-size: clamp(34px, 3.4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.mappy-solvo-root .automate-noon-scale-hero span {
+  color: rgba(247, 243, 238, 0.78);
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.mappy-solvo-root .automate-noon-months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mappy-solvo-root .automate-noon-month {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mappy-solvo-root .automate-noon-month-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.mappy-solvo-root .automate-noon-month-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #72E3B6 0%, #9D86E3 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 520ms var(--mappy-ease) calc(120ms + var(--month-i, 0) * 180ms);
+}
+
+.mappy-solvo-root .automate-showcase[data-active="true"] .automate-noon-month-fill {
+  transform: scaleX(1);
+}
+
+.mappy-solvo-root .automate-noon-month-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(247, 243, 238, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+
+.mappy-solvo-root .automate-pillars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vh, 14px);
+}
+
+.mappy-solvo-root .automate-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: clamp(14px, 1.9vh, 20px);
+  border-radius: 20px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.16) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 16px 34px -22px rgba(20, 11, 30, 0.45);
+  color: #FFFFFF;
+  transition:
+    background-color 160ms var(--mappy-ease),
+    border-color 160ms var(--mappy-ease),
+    transform 160ms var(--mappy-ease);
+}
+
+.mappy-solvo-root .automate-showcase[data-active="false"] .automate-tile {
+  opacity: 0;
+  translate: 20px 14px;
+  scale: 0.94;
+  animation: none;
+}
+
+.mappy-solvo-root .automate-showcase[data-active="true"] .automate-tile {
+  animation: mappy-solvo-pillar-in 480ms cubic-bezier(0.22, 1, 0.36, 1) calc(240ms + var(--tile-i, 0) * 320ms) both;
+}
+
+@keyframes mappy-solvo-pillar-in {
+  0% {
+    opacity: 0;
+    translate: 20px 14px;
+    scale: 0.94;
+  }
+
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+.mappy-solvo-root .automate-tile:hover {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.20) 100%);
+  border-color: rgba(255, 255, 255, 0.48);
+  transform: translateY(-2px);
+}
+
+.mappy-solvo-root .automate-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mappy-solvo-root .automate-tile-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mappy-solvo-root .automate-tile-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
+.mappy-solvo-root .automate-tile-icon svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+
+.mappy-solvo-root .automate-tile-step-num {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(247, 243, 238, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+.mappy-solvo-root .automate-tile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 11, 30, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #F7F3EE;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mappy-solvo-root .automate-tile-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #72E3B6;
+  box-shadow: 0 0 8px rgba(114, 227, 182, 0.85);
+}
+
+.mappy-solvo-root .automate-tile h3 {
+  color: #FFFFFF;
+  font-size: clamp(16px, 1.3vw, 20px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-tile p,
+.mappy-solvo-root .automate-tile p {
+  max-width: none;
+  margin: 4px 0 0;
+  color: rgba(247, 243, 238, 0.92);
+  font-size: clamp(12.5px, 0.96vw, 14px);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+
+.mappy-solvo-root .automate-tile-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(20, 11, 30, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mappy-solvo-root .automate-tile-flow-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #F7F3EE;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.mappy-solvo-root .automate-tile-flow-step:not(:last-child)::after {
+  content: "→";
+  margin-left: 2px;
+  color: rgba(247, 243, 238, 0.56);
+  font-weight: 500;
+}
+
+.mappy-solvo-root .automate-tile-flow-step.is-accent {
+  background: rgba(201, 46, 174, 0.34);
+  border-color: rgba(247, 243, 238, 0.35);
+  color: #FFFFFF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mappy-solvo-root .automate-noon-month-fill {
+    transition: none;
+    transform: scaleX(1);
+  }
+
+  .mappy-solvo-root .automate-tile {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Dark Hero Systems-in-Motion Map (matching Brand Guidelines Page 22) */
+.mappy-solvo-root [data-story-overlay="automate"] .story-map {
+  background-color: #140B1E;
+  background-image: radial-gradient(circle, rgba(247, 243, 238, 0.14) 1px, transparent 1px);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 56px -20px rgba(20, 11, 30, 0.42);
+}
+
+.mappy-solvo-root [data-story-overlay="automate"] .story-map path {
+  stroke: rgba(247, 243, 238, 0.52);
+  stroke-width: 1.75;
+}
+
+.mappy-solvo-root [data-story-overlay="automate"] .thought-node.root {
+  background: #F7F3EE;
+  color: #1A1328;
+  border: 1.5px solid #C92EAE;
+  font-weight: 700;
+}
+
+.mappy-solvo-root [data-story-overlay="automate"] .thought-node.branch.one,
+.mappy-solvo-root [data-story-overlay="automate"] .thought-node.leaf.one,
+.mappy-solvo-root [data-story-overlay="automate"] .thought-node.leaf.two {
+  background: #5E3FD1;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.mappy-solvo-root [data-story-overlay="automate"] .thought-node.branch.two,
+.mappy-solvo-root [data-story-overlay="automate"] .thought-node.leaf.three,
+.mappy-solvo-root [data-story-overlay="automate"] .thought-node.leaf.four {
+  background: #C92EAE;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat .demo-status {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="automate-stage"] .demo-stage {
+  height: 100%;
+  min-height: 0;
+}
+
+.mappy-solvo-root .demo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 12px;
+}
+
+.mappy-solvo-root .demo-stage {
+  position: relative;
+  min-height: 400px;
+  overflow: hidden;
+  border: 1.5px solid rgba(201, 46, 174, 0.5);
+  border-radius: var(--radius-card);
+  background-color: var(--hero-dark);
+  background-image: radial-gradient(circle, rgba(247, 243, 238, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.mappy-solvo-root .demo-stage:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(201, 46, 174, 0.45);
+}
+
+.mappy-solvo-root .demo-autolayout {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 6;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow-panel);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s var(--mappy-ease), color 0.12s var(--mappy-ease);
+}
+
+.mappy-solvo-root .demo-autolayout:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.mappy-solvo-root .demo-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mappy-solvo-root .demo-links path {
+  fill: none;
+  stroke: rgba(247, 243, 238, 0.48);
+  stroke-width: 2;
+}
+
+.mappy-solvo-root .demo-node {
+  position: absolute;
+  z-index: 2;
+  padding: 10px 24px;
+  border-radius: 999px;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+}
+
+.mappy-solvo-root .demo-node.dragging {
+  cursor: grabbing;
+  z-index: 5;
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.55);
+}
+
+.mappy-solvo-root .demo-node.selected {
+  z-index: 4;
+  box-shadow: 0 0 0 2.5px var(--hero-dark), 0 0 0 4px #F7F3EE, 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+}
+
+.mappy-solvo-root .demo-stage.is-active .demo-node:not(.selected):hover {
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.4);
+}
+
+.mappy-solvo-root .demo-node.editing {
+  cursor: text;
+}
+
+.mappy-solvo-root .demo-node.editing .label::after {
+  content: "|";
+  margin-left: 2px;
+}
+
+.mappy-solvo-root .demo-handle {
+  position: absolute;
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  padding: 0 10px 0 25px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(20, 11, 30, 0.08), 0 8px 18px -12px rgba(20, 11, 30, 0.3);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.mappy-solvo-root .demo-handle::before,
+.mappy-solvo-root .demo-handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+
+.mappy-solvo-root .demo-handle::before {
+  width: 10px;
+  height: 1.75px;
+}
+
+.mappy-solvo-root .demo-handle::after {
+  width: 1.75px;
+  height: 10px;
+}
+
+.mappy-solvo-root .demo-handle:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.mappy-solvo-root .demo-handle[aria-disabled="true"] {
+  color: #A49CB0;
+  border-color: #DCD6E3;
+  background: #F4F0EC;
+  cursor: not-allowed;
+}
+
+.mappy-solvo-root .demo-handle-key {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mappy-solvo-root .demo-handle.add-child {
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+
+.mappy-solvo-root .demo-handle.add-sibling {
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%);
+}
+
+.mappy-solvo-root .demo-status {
+  min-height: 2em;
+  max-width: 64ch;
+  margin: 10px auto 0;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--tone-ink);
+}
+
+/* Demo Props Panel */
+.mappy-solvo-root .demo-props {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1.5px solid rgba(201, 46, 174, 0.45);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+  color: var(--ink);
+}
+
+.mappy-solvo-root .swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mappy-solvo-root .swatch-btn {
+  display: block;
+  height: 20px;
+  width: 20px;
+  cursor: pointer;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgba(20, 11, 30, 0.14);
+  transition: box-shadow 0.14s var(--mappy-ease);
+}
+
+.mappy-solvo-root .swatch-btn.is-selected {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent);
+}
+
+.mappy-solvo-root .mappy-colorful .react-colorful {
+  width: 100%;
+  height: 148px;
+}
+
+.mappy-solvo-root .mappy-colorful .react-colorful__saturation {
+  border-radius: 10px 10px 0 0;
+}
+
+.mappy-solvo-root .mappy-colorful .react-colorful__hue {
+  height: 14px;
+  border-radius: 0 0 10px 10px;
+}
+
+.mappy-solvo-root .mappy-colorful .react-colorful__pointer {
+  width: 15px;
+  height: 15px;
+}
+
+.mappy-solvo-root .hex-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mappy-solvo-root .hex-input {
+  height: 32px;
+  min-width: 0;
+  flex: 1;
+  border-radius: 8px;
+  border: 1px solid var(--line-neutral);
+  background: var(--surface);
+  padding: 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.mappy-solvo-root .hex-save-btn {
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line-neutral);
+  background: var(--surface);
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.mappy-solvo-root .hex-save-btn:hover:not(:disabled) {
+  background: var(--surface-soft);
+}
+
+.mappy-solvo-root .hex-save-btn:disabled {
+  color: #9A92A8;
+  border-color: #E3DCEB;
+  background: #F9F7FA;
+  cursor: default;
+}
+
+.mappy-solvo-root .size-slider {
+  position: relative;
+  height: 42px;
+  cursor: ew-resize;
+  user-select: none;
+  overflow: hidden;
+  border-radius: var(--radius-row);
+  background: var(--surface-soft);
+  touch-action: none;
+}
+
+.mappy-solvo-root .size-slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-row);
+  background: rgba(94, 63, 209, 0.14);
+  pointer-events: none;
+}
+
+.mappy-solvo-root .size-slider-thumb {
+  position: absolute;
+  top: 50%;
+  height: 15px;
+  width: 3px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--signal);
+  pointer-events: none;
+}
+
+.mappy-solvo-root .size-slider-label {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.mappy-solvo-root .size-slider-value {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+/* ---------- Chapter 6: Merged Final Audit CTA ---------- */
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: clamp(32px, 6vh, 72px) clamp(32px, 6vw, 88px) 4vh;
+  row-gap: clamp(8px, 1.4vh, 18px);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .story-beat {
+  position: static;
+  inset: auto;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .story-beat>p {
+  color: #D8D0E3;
+  font-size: clamp(20px, min(2.2vw, 3.4vh), 34px);
+  max-width: 44ch;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat$="-card"] {
+  margin-top: clamp(8px, 1.4vh, 20px);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-inner {
+  display: contents;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-panel {
+  width: min(56vw, 760px);
+  padding: clamp(22px, min(3.5vh, 3vw), 42px);
+  border-radius: 28px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(201, 46, 174, 0.65);
+  border-left: 5px solid #C92EAE;
+  box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.58);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-grid {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.85fr) minmax(250px, 1.15fr);
+  gap: clamp(28px, 3.2vw, 48px);
+  align-items: stretch;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-figure p {
+  order: 1;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: clamp(13px, 1vw, 16px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-figure strong {
+  display: block;
+  order: 2;
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: clamp(44px, 4.6vw, 72px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.mappy-solvo-root .price-reassure {
+  order: 3;
+  margin-top: 12px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-left: clamp(26px, 3vw, 42px);
+  border-left: 1px solid var(--line-neutral);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-list {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: clamp(14px, 1.1vw, 17px);
+  font-weight: 500;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-list li::before {
+  content: "✓";
+  flex: 0 0 auto;
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .price-details .purchase-actions {
+  margin-top: clamp(18px, 2vw, 26px);
+}
+
+/* Chapter 6 Audit / Closing Panel */
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
+  max-width: 24ch;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .legal-panel {
+  width: min(100%, 760px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .legal-panel h3 {
+  color: var(--ink);
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .legal-panel>p {
+  max-width: 48ch;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: clamp(14px, 1.1vw, 17px);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.mappy-solvo-root .clients-strip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(201, 46, 174, 0.25);
+}
+
+.mappy-solvo-root .clients-strip-row a {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.16s var(--mappy-ease);
+}
+
+.mappy-solvo-root .clients-strip-row a:hover {
+  transform: translateY(-2px);
+}
+
+.mappy-solvo-root .clients-strip-row img {
+  max-height: 28px;
+  width: auto;
+  object-fit: contain;
+}
+
+.mappy-solvo-root .clients-strip-wordmark {
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .legal-links {
+  display: flex;
+  gap: 10px;
+  margin-top: clamp(20px, 2vw, 26px);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .legal-cta {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.12s var(--mappy-ease);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .legal-cta.is-primary {
+  background: var(--hero-dark);
+  border-color: var(--hero-dark);
+  color: var(--canvas);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .legal-cta.is-primary:hover {
+  background: var(--signal);
+  border-color: var(--signal);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .legal-cta:not(.is-primary):hover {
+  background: var(--surface-soft);
+}
+
+.mappy-solvo-root .audit-inline-form {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: clamp(16px, 2vh, 22px);
+}
+
+.mappy-solvo-root .audit-inline-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgba(26, 19, 40, 0.22);
+  border-radius: 14px;
+  background: #F7F3EE;
+  color: #1A1328;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.mappy-solvo-root .audit-inline-input::placeholder {
+  color: var(--ink-3);
+}
+
+.mappy-solvo-root .audit-inline-input:focus-visible {
+  outline: 3px solid #5E3FD1;
+  outline-offset: 2px;
+  background: var(--surface);
+}
+
+.mappy-solvo-root .audit-inline-submit {
+  flex: 0 0 auto;
+  height: 52px;
+  padding: 0 22px;
+  border-radius: 14px;
+  border: 1.5px solid #140B1E;
+  background: #140B1E;
+  color: #F7F3EE;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s var(--mappy-ease), border-color 0.14s var(--mappy-ease);
+}
+
+.mappy-solvo-root .audit-inline-submit:hover {
+  background: #5E3FD1;
+  border-color: #5E3FD1;
+  color: #FFFFFF;
+}
+
+.mappy-solvo-root .audit-inline-submit:focus-visible {
+  outline: 3px solid #C92EAE;
+  outline-offset: 3px;
+}
+
+.mappy-solvo-root .audit-inline-done {
+  margin-top: clamp(16px, 2vh, 22px);
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .audit-inline-done p,
+.mappy-solvo-root .audit-inline-done p {
+  margin: 0;
+  max-width: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.mappy-solvo-root .audit-inline-done a {
+  color: var(--signal);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.mappy-solvo-root .audit-inline-reset {
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mappy-solvo-root .audit-inline-form.is-pill {
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 580px;
+  margin-top: 0;
+  padding: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(201, 46, 174, 0.32);
+  box-shadow: 0 18px 40px -16px rgba(26, 19, 40, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: border-color 0.16s var(--mappy-ease), box-shadow 0.16s var(--mappy-ease);
+}
+
+.mappy-solvo-root .audit-inline-form.is-pill:focus-within {
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px rgba(94, 63, 209, 0.18), 0 18px 40px -16px rgba(26, 19, 40, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.mappy-solvo-root .audit-inline-form.is-pill .audit-inline-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  outline: none;
+}
+
+.mappy-solvo-root .audit-inline-form.is-pill .audit-inline-input:focus-visible {
+  outline: none;
+  background: transparent;
+}
+
+.mappy-solvo-root .audit-inline-form.is-pill .audit-inline-submit {
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--hero-dark);
+  border-color: var(--hero-dark);
+  color: #F7F3EE;
+}
+
+.mappy-solvo-root .audit-inline-form.is-pill .audit-inline-submit:hover {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: #FFFFFF;
+}
+
+.mappy-solvo-root .audit-inline-done.is-pill {
+  max-width: 580px;
+  margin-top: 0;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(201, 46, 174, 0.32);
+}
+
+.mappy-solvo-root .audit-panel-foot {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.mappy-solvo-root .audit-panel-foot a {
+  color: #5E3FD1;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .mappy-solvo-root .audit-inline-form {
+    flex-direction: column;
+  }
+
+  .mappy-solvo-root .audit-inline-form.is-pill {
+    border-radius: 22px;
+    padding: 10px;
+    align-items: stretch;
+  }
+
+  .mappy-solvo-root .audit-inline-submit {
+    width: 100%;
+  }
+}
+
+/* ---------- Chapter 5: Matter.js Physics Clients Playground ---------- */
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root [data-story-overlay="clients"]>.story-inner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 2vh;
+  padding: calc(64px + clamp(14px, 2.2vh, 28px)) clamp(24px, 4vw, 64px) clamp(12px, 2vh, 24px);
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="clients-1"] {
+  position: static;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="clients-1"] h2 {
+  max-width: 26ch;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="clients-cards"] {
+  position: relative;
+  inset: auto;
+  min-height: 0;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .faq-playground {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.mappy-solvo-root .physics-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mappy-solvo-root .physics-stage canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.mappy-solvo-root .physics-body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
+  position: static;
+  width: clamp(205px, min(20.5vw, 34vh), 310px);
+  aspect-ratio: auto;
+  padding: clamp(14px, min(1.5vw, 2.2vh), 24px);
+  border-radius: clamp(18px, 2vw, 26px);
+  background: #FFFFFF;
+  border: 1.5px solid rgba(201, 46, 174, 0.6);
+  box-shadow: 0 12px 28px -14px rgba(26, 19, 40, 0.16);
+  transform: none;
+  opacity: 1;
+  visibility: inherit;
+}
+
+.mappy-solvo-root .physics-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mappy-solvo-root .physics-logo-img {
+  height: 22px;
+  width: auto;
+  object-fit: contain;
+}
+
+.mappy-solvo-root .physics-wordmark {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.mappy-solvo-root .physics-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #F7F3EE;
+  border: 1px solid rgba(94, 63, 209, 0.25);
+  color: #5E3FD1;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card h3 {
+  font-size: clamp(15px, min(1.3vw, 2.2vh), 22px);
+  margin-top: 2px;
+}
+
+.mappy-solvo-root .physics-stat {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(12px, min(1.05vw, 1.8vh), 15px);
+  font-weight: 700;
+  color: #A61F8E;
+}
+
+html.mappy-solvo-page.cinematic-mode .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
+  max-width: none;
+  margin-top: 4px;
+  font-size: clamp(11px, min(0.95vw, 1.65vh), 14px);
+  line-height: 1.38;
+  color: var(--ink-2);
+}
+
+.mappy-solvo-root .mobile-faq-list {
+  display: none;
+}
+
+/* ---------- Footer ---------- */
+.mappy-solvo-root .site-footer {
+  position: relative;
+  z-index: 61;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: 60px 24px;
+  border-top: 1.5px solid rgba(201, 46, 174, 0.35);
+  text-align: center;
+  background: #F7F3EE;
+}
+
+.mappy-solvo-root .site-footer img {
+  object-fit: contain;
+}
+
+.mappy-solvo-root .site-footer p {
+  color: var(--ink-2);
+}
+
+.mappy-solvo-root .site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.mappy-solvo-root .site-footer a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  font-weight: 600;
+  transition: background-color 0.12s var(--mappy-ease), color 0.12s var(--mappy-ease);
+}
+
+.mappy-solvo-root .site-footer a:hover {
+  background: rgba(94, 63, 209, 0.08);
+  color: var(--ink);
+}
+
+.mappy-solvo-root .site-footer .footer-guides {
+  max-width: 760px;
+  gap: 2px;
+}
+
+.mappy-solvo-root .site-footer .footer-guides a {
+  min-height: 40px;
+  padding: 0 10px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.mappy-solvo-root .site-footer .footer-guides a:hover {
+  color: var(--ink);
+}
+
+/* ---------- Native flow for compact screens and reduced motion ---------- */
+html.mappy-solvo-page.mobile-cinematic-mode {
+  scroll-behavior: auto;
+  scroll-padding-top: 0;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .map-experience,
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .map-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .map-viewport {
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .canvas-grid,
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .map-camera,
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .map-chapter {
+  display: none;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-overlay {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 4vw, 34px);
+  padding: clamp(44px, 6vw, 72px) clamp(20px, 6vw, 52px);
+  scroll-margin-top: min(92px, 25vh);
+  background: var(--reading-tone);
+  color: var(--tone-ink);
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] {
+  padding-top: clamp(76px, 12vw, 96px);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"] {
+  padding-top: clamp(80px, 10vw, 100px);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat.solvolab-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
+  color: #D8D0E3;
+  font-size: 18px;
+  line-height: 1.45;
+  max-width: 34ch;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 8px auto 0;
+  padding: 6px 14px 2px;
+  border: 0;
+  background: transparent;
+  color: rgba(247, 243, 238, 0.82);
+  cursor: pointer;
+  opacity: 1;
+  animation: mappy-solvo-chevron-bounce 3.6s ease-in-out 1.4s infinite;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  margin-bottom: -4px;
+  color: rgba(247, 243, 238, 0.82);
+  opacity: 1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
+  width: 72px;
+  height: 38px;
+  fill: none;
+  stroke: rgba(247, 243, 238, 0.82);
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.25));
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .solvo-flowchart-card {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat {
+  position: relative;
+  inset: auto;
+  width: min(100%, 760px);
+  margin-inline: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat h1,
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat h2,
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat>p {
+  max-width: none;
+  color: var(--tone-ink);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat h1,
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat h2 {
+  max-width: 14ch;
+  font-size: min(clamp(32px, 9.5vw, 56px), 10.5vh);
+  font-weight: 700;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat>p {
+  max-width: 24ch;
+  font-size: min(clamp(22px, 6.5vw, 38px), 7vh);
+  font-weight: 500;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="attract-a2"]>p,
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"] .story-beat .story-sub {
+  color: var(--ink-2);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="automate"] {
+  padding-top: clamp(80px, 10vw, 100px);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="automate"] .story-beat .story-sub {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .automate-todo-media {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .automate-todo-media img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="automate-showcase"] {
+  margin-top: clamp(20px, 5vw, 34px);
+  padding-top: clamp(24px, 6vw, 36px);
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .automate-showcase-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .automate-bento {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .automate-pillars {
+  grid-template-rows: auto;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat="start-2"]>p {
+  color: #D8D0E3;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat .story-sub,
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat .try-note {
+  max-width: 34ch;
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="attract-a2"] {
+  display: grid;
+  gap: 14px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="attract-papers"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .website-problem-media {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 0;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .website-problem-media img {
+  max-height: none;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="website-cta-1"] {
+  margin-top: clamp(16px, 5vw, 32px);
+  padding-top: clamp(24px, 6vw, 36px);
+  border-top: 1px solid rgba(94, 63, 209, 0.22);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="website-cta-1"] h2 {
+  max-width: none;
+  line-height: 1.24;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat .website-cta-sub {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.48;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-map {
+  position: relative;
+  width: 100%;
+  height: clamp(300px, 82vw, 450px);
+  overflow: hidden;
+  border: 1.5px solid rgba(201, 46, 174, 0.45);
+  border-radius: 24px;
+  background-color: #FFFFFF;
+  background-image: radial-gradient(circle, #DDD4E6 1px, transparent 1px);
+  background-size: 22px 22px;
+  box-shadow: 0 24px 54px -34px rgba(20, 11, 30, 0.3);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="automate"] .story-map {
+  background-color: #140B1E;
+  background-image: radial-gradient(circle, rgba(247, 243, 238, 0.14) 1px, transparent 1px);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 54px -30px rgba(20, 11, 30, 0.45);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-map path {
+  fill: none;
+  stroke: rgba(94, 63, 209, 0.45);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="automate"] .story-map path {
+  stroke: rgba(247, 243, 238, 0.52);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-map .thought-node {
+  max-width: 33%;
+  padding: 7px 10px;
+  font-size: clamp(10px, 2.8vw, 14px);
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  width: 100%;
+  height: auto;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-chip {
+  position: static;
+  padding: 7px 13px 7px 10px;
+  font-size: 13px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-chip.is-top-1 {
+  rotate: -3deg;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-chip.is-top-2 {
+  rotate: 2.5deg;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-chip.is-top-3 {
+  rotate: -2deg;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-chip.is-top-4 {
+  rotate: 3deg;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-chip.is-bot-1 {
+  rotate: 2.5deg;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-chip.is-bot-2 {
+  rotate: -3deg;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-chip.is-bot-3 {
+  rotate: 2deg;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-chip.is-bot-4 {
+  rotate: -2.5deg;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-chip.is-bot-5 {
+  rotate: 3deg;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-intro-2"]>p {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="leads-intro-2"] {
+  display: grid;
+  gap: 14px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="leads-intro-media"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-intro-media {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 0;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-intro-media img {
+  max-height: none;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="leads-1"] {
+  margin-top: clamp(16px, 5vw, 32px);
+  padding-top: clamp(24px, 6vw, 36px);
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="leads-cards"] {
+  display: grid;
+  gap: 14px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .feature-card {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1.5px solid rgba(201, 46, 174, 0.55);
+  box-shadow: 0 24px 54px -38px rgba(20, 11, 30, 0.48);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .feature-card h3 {
+  color: var(--ink);
+  font-size: clamp(20px, 5.8vw, 28px);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .feature-card>p {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .demo-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .demo-stage {
+  min-height: min(400px, 58svh);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .price-panel {
+  width: 100%;
+  padding: clamp(22px, 6vw, 26px);
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1.5px solid rgba(201, 46, 174, 0.65);
+  border-left: 5px solid #C92EAE;
+  color: var(--ink);
+  box-shadow: 0 24px 54px -38px rgba(0, 0, 0, 0.55);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .price-grid {
+  display: grid;
+  gap: 20px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .price-figure strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: clamp(40px, 12vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .price-details {
+  padding-top: 18px;
+  border-top: 1px solid var(--line-neutral);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .price-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .price-list li::before {
+  content: "✓";
+  margin-right: 8px;
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="clients-cards"]> :not(.mobile-faq-list) {
+  display: none;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .mobile-faq-list {
+  display: grid;
+  gap: 10px;
+}
+
+.mappy-solvo-root .mobile-faq-list details {
+  overflow: hidden;
+  border: 1.5px solid rgba(201, 46, 174, 0.55);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 18px 40px -32px rgba(20, 11, 30, 0.35);
+}
+
+.mappy-solvo-root .mobile-faq-list summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.mappy-solvo-root .mobile-faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.mappy-solvo-root .mobile-faq-list summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  color: #C92EAE;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.mappy-solvo-root .mobile-faq-list details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.mappy-solvo-root .mobile-faq-list p {
+  padding: 0 18px 18px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mappy-solvo-root .mobile-client-badge {
+  font-weight: 600;
+  color: #A61F8E;
+}
+
+.mappy-solvo-root .mobile-client-link {
+  font-weight: 600;
+  color: #5E3FD1;
+  text-decoration: underline;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .legal-panel h3 {
+  color: var(--ink);
+  font-size: 24px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .legal-panel>p {
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .legal-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .legal-cta {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .legal-cta.is-primary {
+  background: var(--hero-dark);
+  border-color: var(--hero-dark);
+  color: var(--canvas);
+}

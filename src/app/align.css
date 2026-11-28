@@ -1,0 +1,21 @@
+/* Case cards: identical internal rows so logos, titles, stats and links line up across a row. */
+.ccards { align-items: stretch; }
+.ccards > * { min-width: 0; }
+.ccard { display: flex; flex-direction: column; gap: 0; min-height: 0; padding: 1.65rem 1.65rem 1.45rem; height: 100%; }
+.ccard-top { height: 74px; min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.ccard-top .clogo-box { max-width: 62%; }
+.ccard-meta { min-height: 28px; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem .8rem; margin-bottom: .9rem; }
+.ccard h3 { font-size: 1.35rem; line-height: 1.18; min-height: calc(2 * 1.18em); margin-bottom: .9rem; }
+.ccard-stat { display: flex; align-items: baseline; gap: .6rem; min-height: 2.5rem; margin-bottom: .75rem; flex-wrap: wrap; }
+.ccard-stat b { white-space: nowrap; }
+.ccard p { flex: 1; margin-bottom: 1.1rem; }
+.ccard-link { margin-top: auto; padding-top: .95rem; border-top: 1px solid rgba(26, 19, 40, .10); width: 100%; }
+
+/* Fallback generated wordmark styling */
+.wordmark-logo { color: var(--ink); }
+.wordmark-logo b, .wordmark-logo.serif b { font: 700 1em/1 var(--display); letter-spacing: -.02em; }
+.wordmark-logo small { margin-top: .4em; font: 700 .3em/1 var(--sans); letter-spacing: .3em; color: var(--ink-3); }
+
+/* Narrow text sections: same left edge as the rest of the page, with a readable line length */
+.container.narrow { width: min(100% - 2 * var(--gutter), var(--maxw)); margin-inline: auto; }
+.container.narrow > * { max-width: 52rem; }

@@ -1,0 +1,39 @@
+# SolvoLab
+
+> SolvoLab is a business growth and scaling consultancy powered by technology, AI, and execution. We identify what is holding a business back and build the connected systems—websites, search visibility, paid social, CRM capture, and practical automation—required to move forward.
+
+- Canonical website: https://www.solvolab.com
+- Contact email: saboor@solvolab.com
+- LinkedIn: https://www.linkedin.com/company/110093159
+- Markets served: UK & Ireland, Saudi Arabia, United Arab Emirates (UAE), Pakistan
+- Target clients: Ambitious SMEs and growing companies (10 to 500 people)
+
+## Core Pages
+
+- [Home](https://www.solvolab.com/): Overview of SolvoLab's connected growth system from first search click to internal operations.
+- [Services](https://www.solvolab.com/services): Capabilities overview across Web Development, SEO, Social Media, and AI & Automation.
+- [Case Studies](https://www.solvolab.com/work): Six client engagements across four markets with measurable commercial outcomes.
+- [How We Work](https://www.solvolab.com/process): Five-step method (Diagnose, Prioritize, Build, Connect, Improve) and frequently asked questions.
+- [About](https://www.solvolab.com/about): Positioning ("Not an agency. Not a software house.") and business-first systems philosophy.
+- [Contact & Free System Audit](https://www.solvolab.com/contact): Request a direct review of your website, search visibility, lead handling, and workflows.
+
+## Service Capabilities
+
+- [Web Development](https://www.solvolab.com/services/web-development): Conversion-focused websites, online registration flows, e-commerce storefronts, and direct CRM wiring.
+- [SEO](https://www.solvolab.com/services/seo): Google Business Profile, technical and on-page SEO architecture, authority building, and multi-region reach for Google and AI search.
+- [Social Media](https://www.solvolab.com/services/social-media): Credible brand channels and paid acquisition campaigns wired directly into CRM follow-up.
+- [AI & Automation](https://www.solvolab.com/services/ai-automation): CRM instant follow-up, automated intake and routing, AI auditing and role dashboards, with human-in-the-loop approvals.
+
+## Verified Client Engagements
+
+- [Vigilant Security Services (UK & Ireland)](https://www.solvolab.com/work/vigilant-security): 0 to 5–6 high-ticket commercial leads/month within 4 months via multi-region SEO, plus ~20 guard applications/day (~600/month) automated through a GDPR-safe recruitment pipeline.
+- [Noon Academy (Saudi Arabia)](https://www.solvolab.com/work/noon-academy): Multimodal speech + visual AI auditing pipeline covering 100% of ~2,000 recorded class hours, linked to quiz outcomes and role-based coaching dashboards.
+- [ArchiTech Institute (Pakistan)](https://www.solvolab.com/work/architech-institute): Website with online registration, Meta campaigns, and automated CRM nurture generating ~500 qualified leads in 3 months and $9K+ in online tuition within 6 months.
+- [Allied College / ACET (Pakistan)](https://www.solvolab.com/work/allied-college): Branded social channels, lean paid ads, and instant CRM follow-up generating ~500 leads on under $200 ad spend (~$0.36/lead) without a website.
+- [Disegno (Pakistan)](https://www.solvolab.com/work/disegno): Performance paid social campaigns generating $1.4K+ in direct e-commerce sales within 90 days.
+- [Bukhari Foods (UAE)](https://www.solvolab.com/work/bukhari-foods): UAE consumer-food e-commerce storefront and branded social channels live and warming ahead of paid launch (In Progress).
+
+## Legal
+
+- [Privacy Policy](https://www.solvolab.com/privacy)
+- [Terms of Service](https://www.solvolab.com/terms)

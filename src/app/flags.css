@@ -1,0 +1,9 @@
+/* small flag icons used in place of market names */
+.flags { display: inline-flex; align-items: center; gap: .3rem; vertical-align: middle; }
+.flag { border-radius: 4px; box-shadow: 0 0 0 1px rgba(26, 19, 40, .14), 0 3px 8px -3px rgba(20, 11, 30, .28); flex: none; display: block; }
+.flagrow { display: flex; flex-wrap: wrap; gap: .8rem 1rem; margin-top: .8rem; }
+.filters button { display: inline-flex; align-items: center; gap: .45rem; min-height: 38px; }
+.metric .who { display: inline-flex; align-items: center; gap: .5rem; }
+.sys-stat small { display: inline-flex; align-items: center; gap: .4rem; }
+.ccard-meta { gap: .6rem .8rem; }
+.viz-count .flag { box-shadow: 0 0 0 1px rgba(26, 19, 40, .14); }
