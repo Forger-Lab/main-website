@@ -3,6 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  allowedDevOrigins: ["http://localhost:3000", "192.168.1.23"],
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+  experimental: {
+    inlineCss: true,
+  },
   env: {
     NEXT_PUBLIC_TURNSTILE_SITE_KEY:
       process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || "",

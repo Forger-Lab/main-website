@@ -41,6 +41,7 @@ type Props = {
   onVerify: (token: string) => void;
   onExpire?: () => void;
   onError?: (code?: string) => void;
+  enabled?: boolean;
   theme?: TurnstileTheme;
   appearance?: TurnstileAppearance;
   size?: TurnstileSize;
@@ -121,6 +122,7 @@ export default function TurnstileWidget({
   onVerify,
   onExpire,
   onError,
+  enabled = true,
   theme = "light",
   appearance = "always",
   size = "normal",
@@ -155,7 +157,7 @@ export default function TurnstileWidget({
   );
 
   useEffect(() => {
-    if (!siteKey) return;
+    if (!siteKey || !enabled) return;
 
     let cancelled = false;
 
@@ -202,7 +204,7 @@ export default function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey, theme, appearance, size, action]);
+  }, [siteKey, enabled, theme, appearance, size, action]);
 
   if (!siteKey) {
     return (

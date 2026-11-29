@@ -1,8 +1,17 @@
-/* eslint-disable @next/next/no-img-element */
+import Image from "next/image";
+
 export default function BrandLogo() {
   return (
     <>
-      <img className="brand-orig-mark" src="/brand/original/mark.png" alt="" />
+      <Image
+        className="brand-orig-mark"
+        src="/brand/original/mark.png"
+        alt=""
+        width={30}
+        height={28}
+        sizes="30px"
+        priority
+      />
       <span className="wordmark">SOLVOLAB</span>
     </>
   );

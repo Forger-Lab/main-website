@@ -12,9 +12,9 @@ export default function Analytics() {
         <>
           <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
-          <Script id="ga-init" strategy="afterInteractive">
+          <Script id="ga-init" strategy="lazyOnload">
             {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
@@ -28,7 +28,7 @@ export default function Analytics() {
         <Script
           src="https://analytics.ahrefs.com/analytics.js"
           data-key={AHREFS_ANALYTICS_KEY}
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
       ) : null}
     </>

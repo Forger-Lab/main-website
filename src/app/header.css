@@ -1,0 +1,239 @@
+/* Header, dropdown, burger & mobile menu — shared across all routes */
+.header .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+}
+
+.header .logo img.brand-orig-mark {
+  height: 28px;
+  width: auto;
+}
+
+.header .logo .wordmark {
+  font-size: 1.02rem;
+}
+
+.header nav {
+  display: flex;
+  gap: .15rem;
+  align-items: center;
+}
+
+.nav-item {
+  position: relative;
+}
+
+.nav-item>a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .48rem .85rem;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: .92rem;
+  color: var(--ink-2);
+  transition: background-color .2s var(--ease), color .2s var(--ease);
+}
+
+.nav-item>a i {
+  font-style: normal;
+  font-size: .65rem;
+  opacity: .65;
+}
+
+.nav-item>a:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.nav-item>a.on {
+  background: var(--surface-tint);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + .55rem);
+  left: 0;
+  min-width: 16rem;
+  padding: .5rem;
+  border-radius: 16px;
+  display: grid;
+  gap: .15rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity .22s var(--ease), transform .22s var(--ease), visibility .22s;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow-pop);
+}
+
+.has-menu:hover .dropdown,
+.has-menu:focus-within .dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.dropdown a {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .55rem .7rem;
+  border-radius: 12px;
+  color: var(--ink);
+  transition: background-color .18s var(--ease);
+}
+
+.dropdown a:hover {
+  background: var(--canvas);
+}
+
+.dropdown .dd-ico {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--signal);
+  border: 1px solid rgba(94, 63, 209, 0.24);
+  transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+
+.dropdown .dd-ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dropdown a:hover .dd-ico {
+  background: var(--hero-dark);
+  color: var(--canvas);
+  border-color: var(--hero-dark);
+}
+
+.dropdown b {
+  display: block;
+  font: 600 .94rem/1.15 var(--display);
+  color: var(--ink);
+}
+
+.dropdown small {
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+.burger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--hero-dark);
+  position: relative;
+  cursor: pointer;
+}
+
+.burger i {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  height: 2px;
+  background: var(--canvas);
+  border-radius: 2px;
+  transition: transform .28s var(--ease), top .28s var(--ease);
+}
+
+.burger i:nth-child(1) {
+  top: 15px;
+}
+
+.burger i:nth-child(2) {
+  top: 23px;
+}
+
+.burger.open i:nth-child(1) {
+  top: 19px;
+  transform: rotate(45deg);
+}
+
+.burger.open i:nth-child(2) {
+  top: 19px;
+  transform: rotate(-45deg);
+}
+
+.mmenu {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  padding: 6.2rem var(--gutter) 2.5rem;
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+  box-shadow: inset 6px 0 0 var(--accent);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .28s var(--ease), visibility .28s;
+  overflow-y: auto;
+}
+
+.mmenu.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mmenu nav {
+  display: grid;
+  gap: .25rem;
+}
+
+.mmenu nav>a:not(.btn) {
+  font: 700 1.45rem/1.25 var(--display);
+  color: var(--ink);
+  padding: .45rem 0;
+}
+
+.mmenu nav>a.sub {
+  font-size: 1.02rem;
+  font-weight: 600;
+  padding-left: 1rem;
+  color: var(--ink-2);
+}
+
+.mmenu .btn {
+  margin-top: 1.4rem;
+  justify-self: start;
+}
+
+@media (max-width: 1120px) {
+  .header .bar {
+    gap: 0.65rem;
+  }
+
+  .nav-item>a {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 980px) {
+  .header nav,
+  .bar-cta {
+    display: none;
+  }
+
+  .burger {
+    display: block;
+  }
+
+  .bar {
+    justify-content: space-between;
+  }
+}

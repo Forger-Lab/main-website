@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 import React, {
   createContext,
   useCallback,
@@ -11,16 +10,26 @@ import React, {
   useRef,
   useState,
 } from "react";
-import Matter from "matter-js";
+import type MatterType from "matter-js";
+import Image from "next/image";
 import Link from "next/link";
 import { CLIENT_PHYSICS_CARDS, type PhysicsClientCard } from "./data";
+
+type MatterModule = typeof MatterType;
+let matterPromise: Promise<MatterModule> | null = null;
+const loadMatter = () => {
+  if (!matterPromise) {
+    matterPromise = import("matter-js").then((m) => m.default);
+  }
+  return matterPromise;
+};
 
 const WALL_CATEGORY = 0x0001;
 
 type BodyEntry = {
   element: HTMLElement;
-  body: Matter.Body;
-  shelf?: Matter.Body;
+  body: MatterType.Body;
+  shelf?: MatterType.Body;
   laneX?: number;
   maxDrift?: number;
   props: MatterBodyProps;
@@ -42,7 +51,7 @@ function resolveCoord(val: number | string, containerSize: number, elSize: numbe
   return (containerSize - elSize) / 2;
 }
 
-function syncElementToBody(el: HTMLElement, body: Matter.Body) {
+function syncElementToBody(el: HTMLElement, body: MatterType.Body) {
   const { x, y } = body.position;
   const deg = body.angle * (180 / Math.PI);
   el.style.transform = `translate(${x - el.offsetWidth / 2}px, ${y - el.offsetHeight / 2}px) rotate(${deg}deg)`;
@@ -56,7 +65,7 @@ type MatterBodyProps = {
   slotIndex?: number;
   angle?: number;
   spin?: number;
-  matterBodyOptions?: Matter.IChamferableBodyDefinition;
+  matterBodyOptions?: MatterType.IChamferableBodyDefinition;
 };
 
 function MatterBody({
@@ -98,20 +107,24 @@ function MatterBody({
 
 function GravityWorld({
   children,
+  matter,
+  cols = 4,
   sealTopAfterEntry = true,
   enableSleeping = true,
   mouseStiffness = 0.7,
 }: {
   children: React.ReactNode;
+  matter: MatterModule;
+  cols?: 2 | 4;
   sealTopAfterEntry?: boolean;
   enableSleeping?: boolean;
   mouseStiffness?: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const engineRef = useRef<Matter.Engine | null>(null);
-  const renderRef = useRef<Matter.Render | null>(null);
-  const runnerRef = useRef<Matter.Runner | null>(null);
-  const mouseConstraintRef = useRef<Matter.MouseConstraint | null>(null);
+  const engineRef = useRef<MatterType.Engine | null>(null);
+  const renderRef = useRef<MatterType.Render | null>(null);
+  const runnerRef = useRef<MatterType.Runner | null>(null);
+  const mouseConstraintRef = useRef<MatterType.MouseConstraint | null>(null);
   const bodiesRef = useRef<Map<string, BodyEntry>>(new Map());
   const sealedTopRef = useRef(false);
   const cleanupListenersRef = useRef<(() => void) | undefined>(undefined);
@@ -131,7 +144,7 @@ function GravityWorld({
       const rect = containerRef.current.getBoundingClientRect();
       const rad = (props.angle || 0) * (Math.PI / 180);
       const rawPx = resolveCoord(props.x ?? 0, rect.width, w);
-      const marginX = w / 2 + 12;
+      const marginX = w / 2 + (cols === 2 ? 6 : 12);
       const px = Math.max(marginX, Math.min(Math.max(marginX, rect.width - marginX), rawPx));
       const py = resolveCoord(props.y ?? 0, rect.height, h);
 
@@ -139,7 +152,7 @@ function GravityWorld({
       const cardCategory = hasShelf ? 1 << (props.slotIndex! + 1) : WALL_CATEGORY;
       const shelfCategory = hasShelf ? 1 << (props.slotIndex! + 9) : 0;
 
-      const body = Matter.Bodies.rectangle(px, py, w, h, {
+      const body = matter.Bodies.rectangle(px, py, w, h, {
         ...props.matterBodyOptions,
         angle: rad,
         ...(hasShelf
@@ -154,14 +167,15 @@ function GravityWorld({
       });
 
       if (sealTopAfterEntry && body.bounds.max.y > -24) {
-        Matter.Body.translate(body, { x: 0, y: -24 - body.bounds.max.y });
+        matter.Body.translate(body, { x: 0, y: -24 - body.bounds.max.y });
       }
 
-      let shelf: Matter.Body | undefined;
+      let shelf: MatterType.Body | undefined;
       if (hasShelf) {
         const shelfThickness = 40;
-        const shelfTop = Math.max(h + 16, Math.min(rect.height - 16, rect.height * props.floorY!));
-        shelf = Matter.Bodies.rectangle(rect.width / 2, shelfTop + shelfThickness / 2, rect.width + 400, shelfThickness, {
+        const edgePad = cols === 2 ? 4 : 16;
+        const shelfTop = Math.max(h + edgePad, Math.min(rect.height - edgePad, rect.height * props.floorY!));
+        shelf = matter.Bodies.rectangle(rect.width / 2, shelfTop + shelfThickness / 2, rect.width + 400, shelfThickness, {
           isStatic: true,
           friction: 0.65,
           restitution: 0.45,
@@ -171,41 +185,41 @@ function GravityWorld({
           },
           render: { visible: false },
         });
-        Matter.World.add(engineRef.current.world, [body, shelf]);
+        matter.World.add(engineRef.current.world, [body, shelf]);
       } else {
-        Matter.World.add(engineRef.current.world, [body]);
+        matter.World.add(engineRef.current.world, [body]);
       }
 
       let laneX: number | undefined;
       let maxDrift: number | undefined;
       if (hasShelf) {
-        const colWidth = rect.width / 4;
+        const colWidth = rect.width / cols;
         laneX = px;
-        maxDrift = Math.max(4, Math.min(16, (colWidth - w) / 2 - 6));
+        maxDrift = Math.max(2, Math.min(16, (colWidth - w) / 2 - (cols === 2 ? 4 : 6)));
       }
 
       if (props.spin) {
-        Matter.Body.setAngularVelocity(body, props.spin);
+        matter.Body.setAngularVelocity(body, props.spin);
       }
       bodiesRef.current.set(id, { element: el, body, shelf, laneX, maxDrift, props });
       syncElementToBody(el, body);
     },
-    [sealTopAfterEntry]
+    [cols, matter, sealTopAfterEntry]
   );
 
   const unregisterElement = useCallback((id: string) => {
     const entry = bodiesRef.current.get(id);
     if (entry && engineRef.current) {
-      Matter.World.remove(engineRef.current.world, entry.shelf ? [entry.body, entry.shelf] : entry.body);
+      matter.World.remove(engineRef.current.world, entry.shelf ? [entry.body, entry.shelf] : entry.body);
       bodiesRef.current.delete(id);
     }
-  }, []);
+  }, [matter]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const engine = Matter.Engine.create();
+    const engine = matter.Engine.create();
     engineRef.current = engine;
     const bodiesMap = bodiesRef.current;
 
@@ -216,14 +230,14 @@ function GravityWorld({
     engine.enableSleeping = enableSleeping;
     sealedTopRef.current = false;
 
-    const render = Matter.Render.create({
+    const render = matter.Render.create({
       element: container,
       engine,
       options: { width: w, height: h, wireframes: false, background: "#00000000" },
     });
     renderRef.current = render;
 
-    const mouse = Matter.Mouse.create(render.canvas);
+    const mouse = matter.Mouse.create(render.canvas);
     // CRITICAL: strip scroll/touch listeners so scrolling over the physics playground never locks!
     const mEl = mouse.element as unknown as {
       removeEventListener: (t: string, fn: EventListener) => void;
@@ -236,32 +250,32 @@ function GravityWorld({
     mEl.removeEventListener("touchstart", mAny.mousedown);
     mEl.removeEventListener("touchend", mAny.mouseup);
 
-    const mc = Matter.MouseConstraint.create(engine, {
+    const mc = matter.MouseConstraint.create(engine, {
       mouse,
       constraint: {
         stiffness: mouseStiffness,
         angularStiffness: 0,
         render: { visible: false },
-      } as Matter.IConstraintDefinition,
+      } as MatterType.IConstraintDefinition,
     });
     mouseConstraintRef.current = mc;
 
     const wall = 200;
     const wallFilter = { category: WALL_CATEGORY, mask: 0xFFFFFFFF };
     const walls = [
-      Matter.Bodies.rectangle(w / 2, h + wall / 2, w + wall * 2, wall, {
+      matter.Bodies.rectangle(w / 2, h + wall / 2, w + wall * 2, wall, {
         isStatic: true,
         friction: 1,
         collisionFilter: wallFilter,
         render: { visible: false },
       }),
-      Matter.Bodies.rectangle(w + wall / 2, h / 2, wall, h * 3, {
+      matter.Bodies.rectangle(w + wall / 2, h / 2, wall, h * 3, {
         isStatic: true,
         friction: 1,
         collisionFilter: wallFilter,
         render: { visible: false },
       }),
-      Matter.Bodies.rectangle(-wall / 2, h / 2, wall, h * 3, {
+      matter.Bodies.rectangle(-wall / 2, h / 2, wall, h * 3, {
         isStatic: true,
         friction: 1,
         collisionFilter: wallFilter,
@@ -273,12 +287,12 @@ function GravityWorld({
     const checkCursor = () => {
       if (!containerRef.current) return;
       const bodies = Array.from(bodiesMap.values()).map((e) => e.body);
-      const hit = Matter.Query.point(bodies, mouse.position).length > 0;
+      const hit = matter.Query.point(bodies, mouse.position).length > 0;
       containerRef.current.style.cursor = dragging ? "grabbing" : hit ? "grab" : "default";
     };
     const onDown = () => {
       const bodies = Array.from(bodiesMap.values()).map((e) => e.body);
-      if (Matter.Query.point(bodies, mouse.position).length > 0) {
+      if (matter.Query.point(bodies, mouse.position).length > 0) {
         dragging = true;
         if (containerRef.current) containerRef.current.style.cursor = "grabbing";
       }
@@ -293,29 +307,61 @@ function GravityWorld({
         const { body, laneX, maxDrift } = entry;
         if (laneX === undefined || maxDrift === undefined || body.isSleeping || mc.body === body) return;
         const dx = body.position.x - laneX;
-        if (Math.abs(dx) <= 0.25 && Math.abs(body.velocity.x) <= 0.05) return;
-        let nextVx = body.velocity.x * 0.86 - dx * 0.035;
-        if (Math.abs(dx) > maxDrift) {
-          const clampedX = laneX + Math.sign(dx) * maxDrift;
-          Matter.Body.setPosition(body, { x: clampedX, y: body.position.y });
-          if (Math.sign(nextVx) === Math.sign(dx)) nextVx = 0;
+        if (Math.abs(dx) > 0.25 || Math.abs(body.velocity.x) > 0.05) {
+          let nextVx = body.velocity.x * 0.86 - dx * 0.035;
+          if (Math.abs(dx) > maxDrift) {
+            const clampedX = laneX + Math.sign(dx) * maxDrift;
+            matter.Body.setPosition(body, { x: clampedX, y: body.position.y });
+            if (Math.sign(nextVx) === Math.sign(dx)) nextVx = 0;
+          }
+          matter.Body.setVelocity(body, { x: nextVx, y: body.velocity.y });
         }
-        Matter.Body.setVelocity(body, { x: nextVx, y: body.velocity.y });
+        if (Math.abs(body.angle) > 0.14) {
+          matter.Body.setAngularVelocity(body, body.angularVelocity * 0.82 - body.angle * 0.025);
+        }
       });
     };
-    Matter.Events.on(engine, "beforeUpdate", onBeforeUpdate);
+    let tapStart: { x: number; y: number; id: number } | null = null;
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      tapStart = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (!tapStart || tapStart.id !== e.pointerId) return;
+      const dist = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+      tapStart = null;
+      if (dist >= 8) return;
+      const rect = render.canvas.getBoundingClientRect();
+      const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      const bodies = Array.from(bodiesMap.values()).map((entry) => entry.body);
+      const hits = matter.Query.point(bodies, pt);
+      if (hits.length > 0) {
+        const hit = hits[0];
+        matter.Sleeping.set(hit, false);
+        matter.Body.setVelocity(hit, {
+          x: (Math.random() - 0.5) * 1.4,
+          y: -5.5,
+        });
+        matter.Body.setAngularVelocity(hit, (Math.random() - 0.5) * 0.08);
+      }
+    };
+    matter.Events.on(engine, "beforeUpdate", onBeforeUpdate);
     render.canvas.addEventListener("mousedown", onDown);
+    render.canvas.addEventListener("pointerdown", onPointerDown);
+    render.canvas.addEventListener("pointerup", onPointerUp);
     window.addEventListener("mouseup", onUp);
     cleanupListenersRef.current = () => {
-      Matter.Events.off(engine, "beforeUpdate", onBeforeUpdate);
+      matter.Events.off(engine, "beforeUpdate", onBeforeUpdate);
       render.canvas.removeEventListener("mousedown", onDown);
+      render.canvas.removeEventListener("pointerdown", onPointerDown);
+      render.canvas.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("mouseup", onUp);
     };
 
-    Matter.World.add(engine.world, [mc, ...walls]);
+    matter.World.add(engine.world, [mc, ...walls]);
     render.mouse = mouse;
 
-    const runner = Matter.Runner.create();
+    const runner = matter.Runner.create();
     runner.enabled = true;
     runnerRef.current = runner;
     let active = true;
@@ -328,20 +374,20 @@ function GravityWorld({
         if (entries.length > 0 && entries.every(({ body }) => body.bounds.min.y > 4)) {
           sealedTopRef.current = true;
           const cw = containerRef.current.offsetWidth;
-          const topWall = Matter.Bodies.rectangle(cw / 2, -wall / 2, cw + wall * 2, wall, {
+          const topWall = matter.Bodies.rectangle(cw / 2, -wall / 2, cw + wall * 2, wall, {
             isStatic: true,
             friction: 0.4,
             collisionFilter: wallFilter,
             render: { visible: false },
           });
-          Matter.World.add(engine.world, [topWall]);
+          matter.World.add(engine.world, [topWall]);
         }
       }
       syncAll();
       rafId = window.requestAnimationFrame(loop);
     };
 
-    Matter.Runner.run(runner, engine);
+    matter.Runner.run(runner, engine);
     syncAll();
     rafId = window.requestAnimationFrame(loop);
     setGen((g) => g + 1);
@@ -352,26 +398,26 @@ function GravityWorld({
       cleanupListenersRef.current?.();
       cleanupListenersRef.current = undefined;
       if (mouseConstraintRef.current) {
-        Matter.World.remove(engine.world, mouseConstraintRef.current);
+        matter.World.remove(engine.world, mouseConstraintRef.current);
         mouseConstraintRef.current = null;
       }
       if (renderRef.current) {
-        Matter.Mouse.clearSourceEvents(renderRef.current.mouse);
-        Matter.Render.stop(renderRef.current);
+        matter.Mouse.clearSourceEvents(renderRef.current.mouse);
+        matter.Render.stop(renderRef.current);
         renderRef.current.canvas.remove();
         renderRef.current = null;
       }
       if (runnerRef.current) {
-        Matter.Runner.stop(runnerRef.current);
+        matter.Runner.stop(runnerRef.current);
         runnerRef.current.enabled = false;
         runnerRef.current = null;
       }
-      Matter.World.clear(engine.world, false);
-      Matter.Engine.clear(engine);
+      matter.World.clear(engine.world, false);
+      matter.Engine.clear(engine);
       engineRef.current = null;
       bodiesMap.clear();
     };
-  }, [enableSleeping, mouseStiffness, sealTopAfterEntry, syncAll]);
+  }, [enableSleeping, matter, mouseStiffness, sealTopAfterEntry, syncAll]);
 
   const ctxValue = useMemo(
     () => ({ registerElement, unregisterElement, rendererGeneration: gen }),
@@ -394,7 +440,14 @@ function ClientCardLogo({ card }: { card: PhysicsClientCard }) {
   if (card.logo.src) {
     return (
       <div className="physics-logo-row">
-        <img src={card.logo.src} alt={card.logo.alt} className="physics-logo-img" />
+        <Image
+          src={card.logo.src}
+          alt={card.logo.alt}
+          width={88}
+          height={22}
+          sizes="110px"
+          className="physics-logo-img"
+        />
         <span className="physics-badge">{card.market}</span>
       </div>
     );
@@ -409,59 +462,119 @@ function ClientCardLogo({ card }: { card: PhysicsClientCard }) {
 
 function DesktopPhysicsCards() {
   const [active, setActive] = useState(false);
+  const [matter, setMatter] = useState<MatterModule | null>(null);
   const [resizeKey, setResizeKey] = useState(0);
+  const [cols, setCols] = useState<2 | 4>(() =>
+    typeof window !== "undefined" && window.innerWidth < 860 ? 2 : 4
+  );
 
   useLayoutEffect(() => {
     const onPhysics = (e: Event) => {
-      const detail = (e as CustomEvent<{ active: boolean }>).detail;
-      setActive(Boolean(detail?.active));
+      const next = Boolean((e as CustomEvent<{ active: boolean }>).detail?.active);
+      if (next && typeof window !== "undefined") {
+        setCols(window.innerWidth < 860 ? 2 : 4);
+      }
+      setActive(next);
+    };
+    const onSceneChange = (e: Event) => {
+      const id = (e as CustomEvent<{ id: string }>).detail?.id;
+      if (id === "leads" || id === "automate" || id === "clients") {
+        void loadMatter();
+      }
     };
     document.addEventListener("mappy:faq-physics", onPhysics);
-    return () => document.removeEventListener("mappy:faq-physics", onPhysics);
+    document.addEventListener("mappy:scenechange", onSceneChange);
+    return () => {
+      document.removeEventListener("mappy:faq-physics", onPhysics);
+      document.removeEventListener("mappy:scenechange", onSceneChange);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!active || matter) return;
+    let cancelled = false;
+    loadMatter().then((m) => {
+      if (!cancelled) setMatter(() => m);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [active, matter]);
 
   useEffect(() => {
     if (!active) return;
     let timer: number | undefined;
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
     const onResize = () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setResizeKey((k) => k + 1), 400);
+      timer = window.setTimeout(() => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const nextCols: 2 | 4 = w < 860 ? 2 : 4;
+        if (nextCols === cols && Math.abs(w - lastW) <= 24 && Math.abs(h - lastH) <= 90) {
+          return;
+        }
+        lastW = w;
+        lastH = h;
+        setCols(nextCols);
+        setResizeKey((k) => k + 1);
+      }, 300);
     };
     window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("resize", onResize);
       window.clearTimeout(timer);
     };
-  }, [active]);
+  }, [active, cols]);
 
-  if (!active) return null;
+  if (!active || !matter) return null;
+
+  const twoColFloors = [0.245, 0.495, 0.745, 0.985];
+  const isShort4Col = cols === 4 && typeof window !== "undefined" && window.innerHeight < 780;
 
   return (
-    <GravityWorld key={resizeKey} sealTopAfterEntry enableSleeping mouseStiffness={0.7}>
-      {CLIENT_PHYSICS_CARDS.map((c, idx) => (
-        <MatterBody
-          key={c.id}
-          x={c.x}
-          y={c.y}
-          floorY={c.floorY}
-          slotIndex={idx}
-          angle={c.angle}
-          spin={c.spin}
-          matterBodyOptions={{
-            restitution: 0.48,
-            friction: 0.6,
-            frictionAir: 0.018,
-            density: 0.001,
-          }}
-        >
-          <article className="feature-card physics-client-card">
-            <ClientCardLogo card={c} />
-            <h3>{c.name}</h3>
-            <strong className="physics-stat">{c.stat}</strong>
-            <p>{c.summary}</p>
-          </article>
-        </MatterBody>
-      ))}
+    <GravityWorld key={`${cols}-${resizeKey}`} matter={matter} cols={cols} sealTopAfterEntry enableSleeping mouseStiffness={0.7}>
+      {CLIENT_PHYSICS_CARDS.map((c, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const row4 = Math.floor(idx / 4);
+        const x = cols === 2 ? (col === 0 ? "25%" : "75%") : c.x;
+        const y = cols === 2 ? -50 - (3 - row) * 70 - col * 25 : c.y;
+        const floorY =
+          cols === 2
+            ? twoColFloors[row] + (col === 0 ? -0.008 : 0.008)
+            : isShort4Col
+              ? (row4 === 0 ? 0.435 : 0.915) + (idx % 2) * 0.015
+              : c.floorY;
+        const angle = cols === 2 ? c.angle * 0.4 : c.angle;
+        const spin = cols === 2 ? c.spin * 0.35 : c.spin;
+
+        return (
+          <MatterBody
+            key={c.id}
+            x={x}
+            y={y}
+            floorY={floorY}
+            slotIndex={idx}
+            angle={angle}
+            spin={spin}
+            matterBodyOptions={{
+              restitution: cols === 2 ? 0.25 : 0.34,
+              friction: cols === 2 ? 0.85 : 0.72,
+              frictionAir: cols === 2 ? 0.032 : 0.024,
+              density: 0.001,
+            }}
+          >
+            <article className="feature-card physics-client-card">
+              <ClientCardLogo card={c} />
+              <h3>{c.name}</h3>
+              <strong className="physics-stat">{c.stat}</strong>
+              <p>{c.summary}</p>
+            </article>
+          </MatterBody>
+        );
+      })}
     </GravityWorld>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import "./mappy-solvo.css";
 import {
@@ -312,7 +313,8 @@ function LeadDeck() {
   }, []);
 
   const move = (by: number) => {
-    const next = (selected + by + LEAD_CARDS.length) % LEAD_CARDS.length;
+    const next = Math.max(0, Math.min(LEAD_CARDS.length - 1, selected + by));
+    if (next === selected) return;
     setSelected(next);
     document.dispatchEvent(new CustomEvent("mappy:lead-request", { detail: { index: next } }));
   };
@@ -391,7 +393,43 @@ function LeadDeck() {
         })}
       </div>
       <div className="lead-deck-controls">
-        <span role="status" aria-atomic="true">{selected + 1} of {LEAD_CARDS.length}</span>
+        <button
+          type="button"
+          className="lead-deck-nav"
+          aria-label="Previous channel"
+          disabled={selected === 0}
+          onClick={() => move(-1)}
+        >
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10 3.5L5.5 8L10 12.5"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        <span role="status" aria-atomic="true">
+          {selected + 1} of {LEAD_CARDS.length}
+        </span>
+        <button
+          type="button"
+          className="lead-deck-nav"
+          aria-label="Next channel"
+          disabled={selected === LEAD_CARDS.length - 1}
+          onClick={() => move(1)}
+        >
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M6 3.5L10.5 8L6 12.5"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </div>
     </div>
   );
@@ -400,17 +438,61 @@ function LeadDeck() {
 function AuditInlineForm({
   variant = "default",
   source = "Homepage — Free Audit CTA",
+  deferUntil,
 }: {
   variant?: "default" | "pill";
   source?: string;
+  deferUntil?: "website-cta" | "start";
 }) {
   const [email, setEmail] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileEnabled, setTurnstileEnabled] = useState(!deferUntil);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const pillClass = variant === "pill" ? " is-pill" : "";
+
+  useEffect(() => {
+    if (!deferUntil || turnstileEnabled) return;
+
+    const enable = () => setTurnstileEnabled(true);
+
+    const onWebsiteCta = (event: Event) => {
+      if ((event as CustomEvent<{ active: boolean }>).detail?.active) enable();
+    };
+    const onSceneChange = (event: Event) => {
+      if ((event as CustomEvent<{ id: string }>).detail?.id === "start") enable();
+    };
+
+    if (deferUntil === "website-cta") {
+      document.addEventListener("mappy:website-cta-active", onWebsiteCta);
+    } else {
+      document.addEventListener("mappy:scenechange", onSceneChange);
+    }
+
+    const el = wrapRef.current;
+    const io = el
+      ? new IntersectionObserver(
+          (entries, observer) => {
+            if (!document.documentElement.classList.contains("mobile-cinematic-mode")) return;
+            if (entries.some((entry) => entry.isIntersecting)) {
+              enable();
+              observer.disconnect();
+            }
+          },
+          { rootMargin: "200px 0px" }
+        )
+      : null;
+    if (el && io) io.observe(el);
+
+    return () => {
+      document.removeEventListener("mappy:website-cta-active", onWebsiteCta);
+      document.removeEventListener("mappy:scenechange", onSceneChange);
+      io?.disconnect();
+    };
+  }, [deferUntil, turnstileEnabled]);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -473,7 +555,7 @@ function AuditInlineForm({
   }
 
   return (
-    <div className={`audit-inline-wrap${pillClass}`}>
+    <div ref={wrapRef} className={`audit-inline-wrap${pillClass}`}>
       <form className={`audit-inline-form${pillClass}`} onSubmit={onSubmit}>
         <input
           type="email"
@@ -485,6 +567,7 @@ function AuditInlineForm({
           className="audit-inline-input"
           disabled={submitting}
           value={email}
+          onFocus={() => setTurnstileEnabled(true)}
           onChange={(e) => setEmail(e.target.value)}
         />
         <button type="submit" className="audit-inline-submit" disabled={submitting}>
@@ -493,6 +576,7 @@ function AuditInlineForm({
       </form>
       <TurnstileWidget
         ref={turnstileRef}
+        enabled={turnstileEnabled}
         className={`audit-inline-turnstile${pillClass}`}
         theme="light"
         appearance={variant === "pill" ? "interaction-only" : "always"}
@@ -598,7 +682,7 @@ export default function MappyExperience() {
 
                 <nav className="solvo-flowchart-card" aria-label="SolvoLab growth process flowchart">
                   <div className="solvo-flow-head">
-                    <img src="/brand/original/mark.png" alt="" width={26} height={26} />
+                    <Image src="/brand/original/mark.png" alt="" width={26} height={24} sizes="26px" priority />
                     <span>How do we do it?</span>
                   </div>
 
@@ -702,6 +786,7 @@ export default function MappyExperience() {
                   type="button"
                   className="solvolab-scroll-cue"
                   data-scene="website"
+                  data-scroll-next="true"
                   aria-label="Scroll to explore SolvoLab"
                 >
                   <span>Scroll</span>
@@ -784,7 +869,7 @@ export default function MappyExperience() {
                 </div>
 
                 <div className="story-beat" data-beat="website-cta-card">
-                  <AuditInlineForm variant="pill" source="Homepage — Website Audit" />
+                  <AuditInlineForm variant="pill" source="Homepage — Website Audit" deferUntil="website-cta" />
                 </div>
               </div>
             </div>
@@ -949,12 +1034,19 @@ export default function MappyExperience() {
                       Drop your work email below. We&apos;ll review your search visibility, lead handling, and
                       internal bottlenecks and send back what we&apos;d fix first — within 1 business day.
                     </p>
-                    <AuditInlineForm source="Homepage — Free Audit CTA" />
+                    <AuditInlineForm source="Homepage — Free Audit CTA" deferUntil="start" />
                     <div className="clients-strip-row" aria-label="Clients we have grown">
                       {CLIENT_LOGO_ITEMS.map((item) => (
                         <Link key={item.slug} href={`/work/${item.slug}`} title={`${item.name} (${item.market})`}>
                           {item.logo.src ? (
-                            <img src={item.logo.src} alt={item.logo.alt} loading="lazy" decoding="async" />
+                            <Image
+                              src={item.logo.src}
+                              alt={item.logo.alt}
+                              width={96}
+                              height={28}
+                              sizes="96px"
+                              style={{ width: "auto", height: "auto", maxHeight: 28 }}
+                            />
                           ) : (
                             <span className="clients-strip-wordmark">{item.logo.text?.main}</span>
                           )}
@@ -975,7 +1067,7 @@ export default function MappyExperience() {
       </main>
 
       <footer className="site-footer">
-        <img src="/brand/original/mark.png" alt="" width={48} height={48} loading="lazy" decoding="async" />
+        <Image src="/brand/original/mark.png" alt="" width={34} height={31} sizes="34px" />
         <p>SolvoLab — Connected digital growth for established businesses.</p>
         <nav className="footer-guides" aria-label="Services and work">
           <Link href="/services/web-development">Web Development</Link>

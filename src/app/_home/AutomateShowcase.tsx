@@ -1,6 +1,6 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 type PillarIconId = "customers" | "reporting" | "ops";
@@ -134,7 +134,15 @@ export function AutomateShowcase() {
         <article className="automate-noon-card">
           <div className="automate-noon-top">
             <div className="automate-noon-brand">
-              <img src="/clients/noon.png" alt="Noon Academy" className="automate-noon-logo" draggable={false} />
+              <Image
+                src="/clients/noon.png"
+                alt="Noon Academy"
+                width={94}
+                height={22}
+                sizes="110px"
+                className="automate-noon-logo"
+                draggable={false}
+              />
               <span className="automate-noon-meta">Saudi Arabia · EdTech</span>
             </div>
             <Link href="/work/noon-academy" className="automate-noon-link">
