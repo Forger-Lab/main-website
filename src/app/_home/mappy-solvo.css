@@ -320,6 +320,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .canva
 }
 
 @media (max-width: 980px) {
+
   html.mappy-solvo-page,
   html:has(.mappy-solvo-root) {
     --nav-safe-top: 72px;
@@ -436,7 +437,10 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
   display: grid;
+  height: auto;
+  min-height: 100%;
   grid-template-columns: minmax(0, 1.05fr) minmax(340px, 470px);
+  align-content: safe center;
   align-items: center;
   max-width: 1240px;
   margin-inline: auto;
@@ -796,11 +800,13 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
   display: grid;
+  height: auto;
+  min-height: 100%;
   max-width: min(1560px, 92vw);
   margin-inline: auto;
   grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   grid-template-rows: auto auto;
-  align-content: center;
+  align-content: safe center;
   align-items: start;
   column-gap: clamp(28px, 3.5vw, 60px);
   row-gap: clamp(18px, 2.4vh, 28px);
@@ -810,7 +816,9 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
+  height: auto;
+  min-height: 100%;
   max-width: min(1100px, 90vw);
   margin-inline: auto;
   gap: clamp(20px, 2.8vh, 34px);
@@ -847,6 +855,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 
 .mappy-solvo-root .website-type-line {
   display: inline-grid;
+  max-width: 100%;
 }
 
 .mappy-solvo-root .website-type-ghost {
@@ -995,15 +1004,17 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
   display: grid;
+  height: auto;
+  min-height: 100%;
   max-width: min(1560px, 92vw);
   margin-inline: auto;
   grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   grid-template-rows: auto auto;
-  align-content: center;
+  align-content: safe center;
   align-items: start;
   column-gap: clamp(28px, 3.5vw, 60px);
   row-gap: clamp(18px, 2.4vh, 28px);
-  padding: max(var(--nav-safe-top), calc(64px + 3dvh)) clamp(24px, 3vw, 48px) clamp(24px, 3.5dvh, 44px);
+  padding: max(calc(var(--nav-safe-top) + 40px), calc(64px + 5.5dvh)) clamp(24px, 3vw, 48px) clamp(24px, 3.5dvh, 44px);
 }
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat {
@@ -1110,25 +1121,25 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
   left: 4%;
-  top: calc(64px + clamp(36px, 8.2vh, 96px));
+  top: calc(var(--nav-safe-top) + clamp(24px, 5dvh, 72px));
   rotate: -5deg;
 }
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-2 {
   left: 28%;
-  top: calc(64px + clamp(24px, 6.2vh, 74px));
+  top: calc(var(--nav-safe-top) + clamp(16px, 3.2dvh, 52px));
   rotate: 4deg;
 }
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-3 {
   left: 58%;
-  top: calc(64px + clamp(40px, 9vh, 106px));
+  top: calc(var(--nav-safe-top) + clamp(28px, 5.8dvh, 82px));
   rotate: -4deg;
 }
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-4 {
   right: 4%;
-  top: calc(64px + clamp(28px, 6.8vh, 80px));
+  top: calc(var(--nav-safe-top) + clamp(18px, 3.8dvh, 58px));
   rotate: 6deg;
 }
 
@@ -1198,7 +1209,21 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   color: rgba(255, 255, 255, 0.92);
   font-size: clamp(19px, 1.65vw, 27px);
   font-weight: 500;
-  line-height: 1.38;
+  line-height: 1.44;
+}
+
+.mappy-solvo-root .leads-solid-highlight {
+  display: inline-block;
+  padding: 0.02em 0.3em 0.07em 0.24em;
+  border-radius: 0.16em;
+  background: #FFFFFF;
+  color: var(--tone, #C92EAE);
+  font-family: var(--font-playfair), Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-media"] {
@@ -1234,7 +1259,9 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"]>.story-inner {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
+  height: auto;
+  min-height: 100%;
   gap: clamp(14px, 2.4dvh, 28px);
   max-width: 1080px;
   margin-inline: auto;
@@ -1454,6 +1481,8 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .featu
   position: relative;
   z-index: 2;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
   padding-top: 28px;
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -1467,6 +1496,8 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .featu
 
 .mappy-solvo-root .lead-deck [data-feature-card] {
   grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   opacity: 1;
   visibility: hidden;
@@ -1497,8 +1528,23 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .featu
     visibility 0s linear 0s;
 }
 
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card {
+  min-height: clamp(310px, 38dvh, 360px);
+}
+
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card h3 {
+  font-size: clamp(21px, 2.05vw, 28px);
+}
+
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card>p {
+  max-width: none;
+  margin-top: 8px;
+  font-size: clamp(14px, 1.1vw, 16.5px);
+}
+
 .mappy-solvo-root .lead-deck .feature-shot {
-  min-height: clamp(120px, 21vh, 200px);
+  min-height: clamp(148px, 21vh, 196px);
+  margin-top: clamp(16px, 2vh, 22px);
 }
 
 .mappy-solvo-root .lead-deck-controls {
@@ -1608,7 +1654,9 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="showcase"]>.story-inner {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
+  height: auto;
+  min-height: 100%;
   max-width: min(1360px, 92vw);
   margin-inline: auto;
   padding: max(var(--nav-safe-top), calc(64px + 2.2dvh)) clamp(24px, 3.5vw, 56px) clamp(18px, 2.6dvh, 36px);
@@ -1709,7 +1757,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 
 .mappy-solvo-root .automate-bento {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
   gap: clamp(14px, 1.8vw, 22px);
   align-items: stretch;
 }
@@ -1930,6 +1978,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 
 .mappy-solvo-root .automate-tile-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -2070,8 +2119,10 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 /* ---------- Chapter 6: Merged Final Audit CTA ---------- */
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
   display: grid;
+  height: auto;
+  min-height: 100%;
   grid-template-columns: minmax(0, 1fr);
-  align-content: center;
+  align-content: safe center;
   max-width: 1080px;
   margin-inline: auto;
   padding: max(var(--nav-safe-top), calc(64px + 2.5dvh)) clamp(24px, 5vw, 88px) clamp(20px, 3dvh, 40px);
@@ -2190,25 +2241,43 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .legal
 
 .mappy-solvo-root .audit-inline-turnstile {
   min-height: 0;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .mappy-solvo-root .audit-inline-turnstile.is-pill {
   padding-left: 6px;
 }
 
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap p.turnstile-notice,
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap p.audit-inline-error,
 .mappy-solvo-root .audit-inline-wrap .turnstile-notice,
-.mappy-solvo-root .audit-inline-error {
+.mappy-solvo-root .audit-inline-wrap .audit-inline-error {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-wrap: wrap;
+  color: var(--ink-2);
+}
+
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap p.audit-inline-error,
+.mappy-solvo-root .audit-inline-wrap .audit-inline-error {
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 46, 174, 0.35);
+  background: rgba(201, 46, 174, 0.06);
   color: var(--ink);
 }
 
-.mappy-solvo-root .audit-inline-error {
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(201, 46, 174, 0.42);
-  background: rgba(201, 46, 174, 0.08);
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap.is-pill p.turnstile-notice,
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap.is-pill p.audit-inline-error,
+.mappy-solvo-root .audit-inline-wrap.is-pill .turnstile-notice,
+.mappy-solvo-root .audit-inline-wrap.is-pill .audit-inline-error {
+  margin-left: 6px;
 }
 
 .mappy-solvo-root .audit-inline-error a {
@@ -2672,19 +2741,53 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 
 @media (min-width: 961px) and (max-height: 780px) {
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
-    top: calc(66px + 2.2dvh);
+    top: calc(max(var(--nav-safe-top), 84px) + clamp(16px, 2.4dvh, 26px));
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-2 {
-    top: calc(66px + 1.4dvh);
+    top: calc(max(var(--nav-safe-top), 84px) + clamp(12px, 1.6dvh, 20px));
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-3 {
-    top: calc(66px + 2.5dvh);
+    top: calc(max(var(--nav-safe-top), 84px) + clamp(18px, 2.8dvh, 30px));
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-4 {
-    top: calc(66px + 1.6dvh);
+    top: calc(max(var(--nav-safe-top), 84px) + clamp(14px, 1.8dvh, 22px));
+  }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-intro-media img {
+    max-height: clamp(180px, 46dvh, 420px);
+  }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
+    padding-top: max(calc(var(--nav-safe-top) + 12px), 94px);
+    padding-bottom: clamp(14px, 2dvh, 24px);
+    row-gap: 6px;
+  }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
+    font-size: min(clamp(24px, 2.5vw, 38px), 4.4dvh);
+  }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
+    padding: clamp(14px, 2dvh, 24px) clamp(18px, 2.4vw, 30px);
+    border-radius: 22px;
+  }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .audit-inline-wrap {
+    margin-top: 10px;
+    gap: 8px;
+  }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row {
+    margin-top: 12px;
+    padding-top: 10px;
+    gap: 14px;
+  }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-panel-foot {
+    margin-top: 10px;
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-1 {
@@ -2767,7 +2870,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 @media (max-width: 960px) {
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
+    align-content: safe center;
     justify-items: center;
     max-width: 660px;
     gap: clamp(14px, 2.2dvh, 26px);
@@ -2839,7 +2942,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;
-    align-content: center;
+    align-content: safe center;
     justify-items: start;
     row-gap: clamp(12px, 1.8dvh, 20px);
     max-width: 720px;
@@ -2882,10 +2985,12 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
+    height: auto;
+    min-height: 100%;
     gap: clamp(10px, 1.8dvh, 20px);
     max-width: 720px;
-    padding: max(var(--nav-safe-top), 6.5dvh) clamp(20px, 5vw, 48px) clamp(18px, 2.5dvh, 32px);
+    padding: max(calc(var(--nav-safe-top) + 16px), 88px) clamp(20px, 5vw, 48px) clamp(18px, 2.5dvh, 32px);
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat {
@@ -3000,15 +3105,18 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
     width: 100%;
   }
 
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card,
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card {
     padding: clamp(18px, 3vw, 28px);
     border-radius: 26px;
   }
 
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card h3,
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card h3 {
     font-size: clamp(20px, 3.6vw, 28px);
   }
 
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card>p,
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card>p {
     font-size: clamp(14px, 2.2vw, 16px);
   }
@@ -3070,6 +3178,14 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
     width: clamp(210px, 37vw, 290px);
     padding: clamp(12px, 1.8vw, 18px);
     border-radius: 18px;
+  }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
+    padding: max(calc(var(--nav-safe-top) + 16px), 88px) clamp(20px, 5vw, 48px) clamp(20px, 3dvh, 36px);
+  }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
+    font-size: clamp(24px, 4.2vw, 36px);
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
@@ -3247,7 +3363,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
-    padding: 72px 16px 16px;
+    padding: max(calc(var(--nav-safe-top) + 12px), 84px) 16px 16px;
     gap: 8px;
   }
 
@@ -3308,7 +3424,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] p {
     font-size: 14px;
-    line-height: 1.35;
+    line-height: 1.44;
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-intro-media img {
@@ -3328,15 +3444,19 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
     padding-top: 22px;
   }
 
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card,
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card {
+    min-height: 0;
     padding: 16px;
     border-radius: 20px;
   }
 
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card h3,
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card h3 {
     font-size: clamp(18px, 5vw, 23px);
   }
 
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card>p,
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card>p {
     font-size: 13.5px;
     margin-top: 6px;
@@ -3573,7 +3693,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
-    padding: 72px 16px 18px;
+    padding: max(calc(var(--nav-safe-top) + 12px), 84px) 16px 18px;
     row-gap: 8px;
   }
 
@@ -3739,7 +3859,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
     align-content: start;
-    padding: 76px 14px 12px;
+    padding: max(calc(var(--nav-safe-top) + 10px), 82px) 14px 12px;
     row-gap: 5px;
   }
 
@@ -3848,7 +3968,9 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overla
   padding-top: clamp(76px, 12vw, 96px);
 }
 
-html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"] {
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"],
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="leads"],
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="start"] {
   padding-top: clamp(80px, 10vw, 100px);
 }
 
@@ -3940,6 +4062,10 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat>p {
   font-weight: 500;
 }
 
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="attract-a2"]>p {
+  line-height: 1.38;
+}
+
 html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="attract-a2"]>p,
 html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"] .story-beat .story-sub {
   color: var(--ink-2);
@@ -3985,8 +4111,15 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .automate-pillars 
   grid-template-rows: auto;
 }
 
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat="start-1"] h2 {
+  max-width: 24ch;
+  font-size: clamp(26px, 7.2vw, 40px);
+}
+
 html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat="start-2"]>p {
   color: #D8D0E3;
+  font-size: clamp(16px, 4.4vw, 22px);
+  line-height: 1.38;
 }
 
 html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat .story-sub,
@@ -4094,6 +4227,7 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .leads-platform-ch
 
 html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-intro-2"]>p {
   color: rgba(255, 255, 255, 0.92);
+  line-height: 1.44;
 }
 
 html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-beat="leads-intro-2"] {

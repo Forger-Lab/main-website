@@ -126,7 +126,7 @@ function WebsiteCtaHeadline() {
   return (
     <h2 ref={headingRef} aria-label={`You might be the better business. ${WEBSITE_CTA_LINE2}`}>
       <span>
-        You might be the <span className="website-solid-highlight">better business</span>.
+        You might be the <span className="website-solid-highlight">better business.</span>
       </span>
       <br />
       <span className="website-type-line">
@@ -432,6 +432,57 @@ function LeadDeck() {
         </button>
       </div>
     </div>
+  );
+}
+
+function AutomateTodoGif() {
+  const [started, setStarted] = useState(false);
+  const figureRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (started) return;
+
+    const onActive = (event: Event) => {
+      if ((event as CustomEvent<{ active: boolean }>).detail?.active) {
+        setStarted(true);
+      }
+    };
+
+    document.addEventListener("mappy:automate-intro-active", onActive);
+
+    const el = figureRef.current;
+    const io = el
+      ? new IntersectionObserver(
+          (entries, observer) => {
+            if (!document.documentElement.classList.contains("mobile-cinematic-mode")) return;
+            if (entries.some((entry) => entry.isIntersecting)) {
+              setStarted(true);
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.25 }
+        )
+      : null;
+    if (el && io) io.observe(el);
+
+    return () => {
+      document.removeEventListener("mappy:automate-intro-active", onActive);
+      io?.disconnect();
+    };
+  }, [started]);
+
+  return (
+    <figure ref={figureRef} className="automate-todo-media">
+      <img
+        src={started ? "/gifs/todo.gif" : "/gifs/todo-poster.png"}
+        alt="Animation of a daily to-do list of routine tasks being checked off automatically"
+        width={1152}
+        height={566}
+        loading={started ? "eager" : "lazy"}
+        decoding="async"
+        draggable={false}
+      />
+    </figure>
   );
 }
 
@@ -903,7 +954,8 @@ export default function MappyExperience() {
 
                 <div className="story-beat" data-beat="leads-intro-2">
                   <p>
-                    Build recognition before customers start looking. Make sure they find you when they do.
+                    Build recognition before <span className="leads-solid-highlight">customers</span> start looking. Make sure they{" "}
+                    <span className="leads-solid-highlight">find you</span> when they do.
                   </p>
                 </div>
 
@@ -963,17 +1015,7 @@ export default function MappyExperience() {
                 </div>
 
                 <div className="story-beat" data-beat="automate-stage">
-                  <figure className="automate-todo-media">
-                    <img
-                      src="/gifs/todo.gif"
-                      alt="Animation of a daily to-do list of routine tasks being checked off automatically"
-                      width={1152}
-                      height={566}
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                    />
-                  </figure>
+                  <AutomateTodoGif />
                 </div>
 
                 <div className="story-beat" data-beat="automate-showcase">

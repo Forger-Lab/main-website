@@ -166,11 +166,15 @@ export default function TurnstileWidget({
         if (cancelled || !containerRef.current) return;
         setLoadFailed(false);
 
+        const containerWidth = containerRef.current.clientWidth;
+        const resolvedSize: TurnstileSize =
+          size === "normal" && containerWidth > 0 && containerWidth < 304 ? "compact" : size;
+
         const widgetId = turnstile.render(containerRef.current, {
           sitekey: siteKey,
           theme,
           appearance,
-          size,
+          size: resolvedSize,
           ...(action ? { action } : {}),
           "refresh-expired": "auto",
           callback: (token) => {

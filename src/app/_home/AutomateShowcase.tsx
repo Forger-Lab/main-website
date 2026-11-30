@@ -131,6 +131,45 @@ export function AutomateShowcase() {
       </header>
 
       <div className="automate-bento">
+        <div className="automate-pillars" aria-label="Operational capabilities we build">
+          {PILLARS.map((item, idx) => (
+            <article
+              key={item.id}
+              className="automate-tile"
+              style={{ "--tile-i": idx } as CSSProperties}
+            >
+              <div className="automate-tile-top">
+                <div className="automate-tile-left">
+                  <span className="automate-tile-icon">
+                    <PillarIcon id={item.id} />
+                  </span>
+                  <span className="automate-tile-step-num">{item.step}</span>
+                </div>
+                <span className="automate-tile-badge">
+                  <span className="automate-tile-badge-dot" aria-hidden="true" />
+                  {item.badge}
+                </span>
+              </div>
+
+              <div className="automate-tile-body">
+                <h3>{item.title}</h3>
+                <p>{item.subline}</p>
+              </div>
+
+              <div className="automate-tile-flow" aria-hidden="true">
+                {item.flow.map((step, stepIdx) => (
+                  <span
+                    key={step}
+                    className={`automate-tile-flow-step${stepIdx === item.flow.length - 1 ? " is-accent" : ""}`}
+                  >
+                    {step}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+
         <article className="automate-noon-card">
           <div className="automate-noon-top">
             <div className="automate-noon-brand">
@@ -179,45 +218,6 @@ export function AutomateShowcase() {
             </div>
           </div>
         </article>
-
-        <div className="automate-pillars" aria-label="Operational capabilities we build">
-          {PILLARS.map((item, idx) => (
-            <article
-              key={item.id}
-              className="automate-tile"
-              style={{ "--tile-i": idx } as CSSProperties}
-            >
-              <div className="automate-tile-top">
-                <div className="automate-tile-left">
-                  <span className="automate-tile-icon">
-                    <PillarIcon id={item.id} />
-                  </span>
-                  <span className="automate-tile-step-num">{item.step}</span>
-                </div>
-                <span className="automate-tile-badge">
-                  <span className="automate-tile-badge-dot" aria-hidden="true" />
-                  {item.badge}
-                </span>
-              </div>
-
-              <div className="automate-tile-body">
-                <h3>{item.title}</h3>
-                <p>{item.subline}</p>
-              </div>
-
-              <div className="automate-tile-flow" aria-hidden="true">
-                {item.flow.map((step, stepIdx) => (
-                  <span
-                    key={step}
-                    className={`automate-tile-flow-step${stepIdx === item.flow.length - 1 ? " is-accent" : ""}`}
-                  >
-                    {step}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
       </div>
     </div>
   );

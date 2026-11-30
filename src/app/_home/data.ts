@@ -127,7 +127,7 @@ export const LEAD_CARDS: LeadCardSpec[] = [
     stage: "01 · Organic Search & AI",
     title: "Be visible in search and AI engines",
     description:
-      "Rank on Google and get recommended by AI assistants when buyers are actively searching — bringing in steady organic enquiries without paying for every click.",
+      "Rank on Google and AI search for steady organic leads.",
     metric: "5–6 / mo",
     metricLabel: "High-ticket organic leads",
     client: "Vigilant Security",
@@ -138,7 +138,7 @@ export const LEAD_CARDS: LeadCardSpec[] = [
     stage: "02 · Digital Marketing",
     title: "Reach ready buyers with digital marketing",
     description:
-      "Targeted Meta, Google, and paid social campaigns built around real economics — generating qualified leads and direct sales without wasted ad spend.",
+      "Targeted Meta and Google ads built for qualified leads and sales.",
     metric: "~500 leads",
     metricLabel: "$0.36/lead on <$200 spend",
     client: "Allied College (ACET)",
@@ -149,7 +149,7 @@ export const LEAD_CARDS: LeadCardSpec[] = [
     stage: "03 · Organic Social Media",
     title: "Build brand trust with organic social media",
     description:
-      "Consistent branded profiles and organic content across Instagram, Facebook, TikTok, and LinkedIn — warming audiences so customers already recognize and trust you before they enquire.",
+      "Consistent organic social content that builds trust before buyers enquire.",
     metric: "4 brands",
     metricLabel: "Social channels built from zero",
     client: "UAE & Pakistan",

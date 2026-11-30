@@ -129,6 +129,7 @@ export function initMappyExperience(): () => void {
     let physicsActive = false;
     let websiteCtaActive = false;
     let leadsIntroActive = false;
+    let automateIntroActive = false;
     let automateShowcaseActive = false;
     let hashRaf = 0;
     let wheelAccum = 0;
@@ -237,6 +238,12 @@ export function initMappyExperience(): () => void {
       document.dispatchEvent(new CustomEvent("mappy:leads-intro-active", { detail: { active } }));
     }
 
+    function setAutomateIntroActive(active: boolean) {
+      if (automateIntroActive === active) return;
+      automateIntroActive = active;
+      document.dispatchEvent(new CustomEvent("mappy:automate-intro-active", { detail: { active } }));
+    }
+
     function setAutomateShowcaseActive(active: boolean) {
       if (automateShowcaseActive === active) return;
       automateShowcaseActive = active;
@@ -336,16 +343,22 @@ export function initMappyExperience(): () => void {
       overlay.dataset.automateView = view;
       if (view === "intro") {
         setAutomateShowcaseActive(false);
+      } else {
+        setAutomateIntroActive(false);
       }
       if (!animate || !gsapInstance) {
         if (view === "showcase" && !animate) setAutomateShowcaseActive(false);
         else if (view === "showcase") setAutomateShowcaseActive(true);
+        if (view === "intro" && !animate) setAutomateIntroActive(false);
+        else if (view === "intro") setAutomateIntroActive(true);
         clearContentY(content);
         if (animate) busy = false;
         return;
       }
       if (view === "showcase") {
         setAutomateShowcaseActive(true);
+      } else {
+        setAutomateIntroActive(true);
       }
       busy = true;
       automateChange = gsapInstance.timeline({
@@ -371,6 +384,7 @@ export function initMappyExperience(): () => void {
       clearLeadTimer();
       setWebsiteCtaActive(false);
       setLeadsIntroActive(false);
+      setAutomateIntroActive(false);
       setAutomateShowcaseActive(false);
       if (shown !== "hub") {
         const overlay = overlays.get(shown)!;
@@ -516,6 +530,8 @@ export function initMappyExperience(): () => void {
             if (!flight?.reversed()) {
               if (stop.kind === "chapter" && stop.automateView === "showcase") {
                 setAutomateShowcaseActive(true);
+              } else {
+                setAutomateIntroActive(true);
               }
             }
           },
@@ -547,7 +563,9 @@ export function initMappyExperience(): () => void {
         }
         if (id === "automate") {
           const stop = stops[selected];
-          setAutomateShowcaseActive(stop.kind === "chapter" && stop.automateView === "showcase");
+          const isShowcase = stop.kind === "chapter" && stop.automateView === "showcase";
+          setAutomateShowcaseActive(isShowcase);
+          setAutomateIntroActive(!isShowcase);
         }
         if (id === "clients") setPhysics(true);
         setFooterUnlocked(id === "start" && selected === last);
@@ -598,7 +616,10 @@ export function initMappyExperience(): () => void {
       outgoing.inert = true;
       if (shown === "website") setWebsiteCtaActive(false);
       if (shown === "leads") setLeadsIntroActive(false);
-      if (shown === "automate") setAutomateShowcaseActive(false);
+      if (shown === "automate") {
+        setAutomateIntroActive(false);
+        setAutomateShowcaseActive(false);
+      }
       if (shown === "clients") setPhysics(false);
       if (shown === "start") setFooterUnlocked(false);
       if (flight && flight.progress() > 0) {
