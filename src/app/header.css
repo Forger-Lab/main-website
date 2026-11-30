@@ -177,7 +177,6 @@
   background-color: var(--canvas);
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
   background-size: 28px 28px;
-  box-shadow: inset 6px 0 0 var(--accent);
   opacity: 0;
   visibility: hidden;
   transition: opacity .28s var(--ease), visibility .28s;

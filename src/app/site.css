@@ -6,7 +6,6 @@
 .inner-shell {
   position: relative;
   min-height: 100svh;
-  box-shadow: inset 6px 0 0 #9D86E3;
 }
 
 .tight {
@@ -207,7 +206,6 @@ a:hover>.ccard-link i,
   background-size: 28px 28px;
   color: #D8D0E3;
   border-bottom: 1.5px solid rgba(201, 46, 174, 0.42);
-  box-shadow: inset 6px 0 0 var(--accent);
   padding-bottom: clamp(3rem, 5.5vw, 4.5rem);
 }
 

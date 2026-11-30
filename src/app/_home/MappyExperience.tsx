@@ -14,7 +14,15 @@ import GravityPlayground from "./GravityPlayground";
 import { GetFoundLogoBand } from "./GetFoundLogos";
 import { AutomateShowcase } from "./AutomateShowcase";
 import { initMappyExperience } from "./engine";
-import { AUDIT_EMAIL, LINKEDIN } from "@/lib/site";
+import { CASES, MARKETS } from "@/lib/cases";
+import { SERVICES } from "@/lib/services";
+import {
+  AUDIT_EMAIL,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_TEL,
+  LINKEDIN,
+  WHATSAPP_URL,
+} from "@/lib/site";
 import SuccessCheck from "@/components/SuccessCheck";
 import TurnstileWidget, { type TurnstileWidgetHandle } from "@/components/TurnstileWidget";
 
@@ -1101,6 +1109,25 @@ export default function MappyExperience() {
                     </div>
                   </div>
                 </div>
+                <div className="story-beat" data-beat="start-footer-cue">
+                  <button
+                    type="button"
+                    className="start-footer-cue"
+                    data-footer-open="true"
+                    aria-label="Open site footer and navigation links"
+                  >
+                    <span>Explore links &amp; company info</span>
+                    <svg viewBox="0 0 20 12" fill="none" aria-hidden="true">
+                      <path
+                        d="M2 2.5L10 9.5L18 2.5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1108,30 +1135,155 @@ export default function MappyExperience() {
         </div>
       </main>
 
-      <footer className="site-footer">
-        <Image src="/brand/original/mark.png" alt="" width={34} height={31} sizes="34px" />
-        <p>SolvoLab — Connected digital growth for established businesses.</p>
-        <nav className="footer-guides" aria-label="Services and work">
-          <Link href="/services/web-development">Web Development</Link>
-          <Link href="/services/seo">SEO</Link>
-          <Link href="/services/social-media">Social Media</Link>
-          <Link href="/services/ai-automation">AI &amp; Automation</Link>
-          <Link href="/services">All Services</Link>
-          <Link href="/work">Case Studies</Link>
-          <Link href="/process">How We Work</Link>
-          <Link href="/about">About</Link>
-          <Link href="/contact">Contact</Link>
-        </nav>
-        <nav aria-label="Contact and legal">
-          <Link href="/">Home</Link>
-          <a href={`mailto:${AUDIT_EMAIL}`}>Email us</a>
-          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
-            LinkedIn
-          </a>
-          <Link href="/privacy">Privacy policy</Link>
-          <Link href="/terms">Terms of use</Link>
-        </nav>
-      </footer>
+      <div className="site-footer-layer" data-home-footer-layer>
+        <div
+          className="site-footer-backdrop"
+          data-home-footer-backdrop
+          data-footer-dismiss="true"
+          aria-hidden="true"
+        />
+        <footer className="site-footer" data-home-footer aria-label="Site footer">
+          <button
+            type="button"
+            className="site-footer-handle"
+            data-footer-dismiss="true"
+            aria-label="Close footer and return to previous slide"
+          >
+            <span className="site-footer-handle-bar" aria-hidden="true" />
+            <span className="site-footer-handle-label">
+              <svg viewBox="0 0 16 10" fill="none" aria-hidden="true">
+                <path
+                  d="M2 2L8 8L14 2"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Back to slide
+            </span>
+          </button>
+
+          <div className="site-footer-inner">
+            <div className="site-footer-grid">
+              <div className="site-footer-brand">
+                <Link className="site-footer-logo" href="/" data-scene="solvolab" aria-label="SolvoLab home">
+                  <Image src="/brand/original/mark.png" alt="" width={32} height={29} sizes="32px" />
+                  <span className="site-footer-wordmark">SOLVOLAB</span>
+                </Link>
+                <p className="site-footer-tagline">
+                  Reliable systems for business growth — websites, search, paid acquisition, CRM, and AI automation under one roof.
+                </p>
+                <Link className="site-footer-cta" href="/contact">
+                  <span>Start a conversation</span>
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M3.5 8H12.5M8.5 4L12.5 8L8.5 12"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </Link>
+                <ul className="site-footer-contact">
+                  <li>
+                    <a href={`mailto:${AUDIT_EMAIL}`}>{AUDIT_EMAIL}</a>
+                  </li>
+                  <li>
+                    <a href={`tel:${CONTACT_PHONE_TEL}`}>{CONTACT_PHONE_DISPLAY}</a>
+                  </li>
+                </ul>
+              </div>
+
+              <nav className="site-footer-col" aria-label="Services">
+                <p className="site-footer-heading">Services</p>
+                <ul>
+                  {SERVICES.map((s) => (
+                    <li key={s.slug}>
+                      <Link href={`/services/${s.slug}`}>{s.name}</Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link href="/services" className="site-footer-more">
+                      All services →
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+
+              <nav className="site-footer-col" aria-label="Case studies">
+                <p className="site-footer-heading">Case Studies</p>
+                <ul>
+                  {CASES.slice(0, 5).map((c) => (
+                    <li key={c.slug}>
+                      <Link href={`/work/${c.slug}`}>{c.name.replace(" (ACET)", "")}</Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link href="/work" className="site-footer-more">
+                      All case studies →
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+
+              <nav className="site-footer-col" aria-label="Company">
+                <p className="site-footer-heading">Company</p>
+                <ul>
+                  <li>
+                    <Link href="/about">About</Link>
+                  </li>
+                  <li>
+                    <Link href="/process">How We Work</Link>
+                  </li>
+                  <li>
+                    <Link href="/process#faq">FAQ</Link>
+                  </li>
+                  <li>
+                    <Link href="/contact">Contact</Link>
+                  </li>
+                  <li>
+                    <Link href="/" data-scene="solvolab">
+                      Back to top
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+
+              <div className="site-footer-col site-footer-markets-col">
+                <p className="site-footer-heading">Markets</p>
+                <ul className="site-footer-markets">
+                  {MARKETS.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+                <p className="site-footer-heading site-footer-subheading">Connect</p>
+                <ul className="site-footer-social">
+                  <li>
+                    <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+                      LinkedIn <span aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                      WhatsApp <span aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="site-footer-bottom">
+              <span>© 2026 SolvoLab. All rights reserved.</span>
+              <span className="site-footer-legal">
+                <Link href="/privacy">Privacy Policy</Link>
+                <Link href="/terms">Terms of Use</Link>
+              </span>
+            </div>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
