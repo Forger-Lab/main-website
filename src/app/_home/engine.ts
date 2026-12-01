@@ -89,22 +89,18 @@ export function initMappyExperience(): () => void {
           showFooter?: boolean;
         };
 
-    // Scroll zooms out to #solvolab's flowchart hub between sections, and zooms straight into each card bubble.
+    // Scroll transitions directly between chapters (shrinking back into the current bubble, then opening the next), with the hub at index 0.
     const stops: readonly StoryStop[] = [
       { kind: "hub", focusBubble: "website" },
       { kind: "chapter", id: "website", websiteView: "intro" },
       { kind: "chapter", id: "website", websiteView: "cta" },
-      { kind: "hub", focusBubble: "leads" },
       { kind: "chapter", id: "leads", leadsView: "intro" },
       { kind: "chapter", id: "leads", leadsView: "deck", leadIndex: 0 },
       { kind: "chapter", id: "leads", leadsView: "deck", leadIndex: 1 },
       { kind: "chapter", id: "leads", leadsView: "deck", leadIndex: 2 },
-      { kind: "hub", focusBubble: "automate" },
       { kind: "chapter", id: "automate", automateView: "intro" },
       { kind: "chapter", id: "automate", automateView: "showcase" },
-      { kind: "hub", focusBubble: "clients" },
       { kind: "chapter", id: "clients" },
-      { kind: "hub", focusBubble: "start" },
       { kind: "chapter", id: "start" },
       { kind: "chapter", id: "start", showFooter: true },
     ];
