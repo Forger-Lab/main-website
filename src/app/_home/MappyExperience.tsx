@@ -1135,6 +1135,30 @@ export default function MappyExperience() {
         </div>
       </main>
 
+      <nav className="story-rail" data-rail="true" data-visible="false" aria-label="Section navigation">
+        {(["website", "leads", "automate", "clients", "start"] as const).map((id) => {
+          const meta = CHAPTER_META[id];
+          return (
+            <button
+              key={id}
+              type="button"
+              className="story-rail-btn"
+              data-scene={id}
+              style={
+                {
+                  "--tone": meta.tone,
+                  "--bubble-ink": meta.bubbleInk,
+                  "--bubble-bg": meta.bubbleBg ?? meta.tone,
+                  "--bubble-border": meta.bubbleBorder ?? "transparent",
+                } as React.CSSProperties
+              }
+            >
+              <span className="story-rail-label">{meta.pillLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
+
       <div className="site-footer-layer" data-home-footer-layer>
         <div
           className="site-footer-backdrop"

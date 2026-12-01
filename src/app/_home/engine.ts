@@ -28,6 +28,11 @@ function getHashScene(): ChapterId | null {
 }
 
 function setRailCurrent(sceneId: string) {
+  const visible = sceneId !== "solvolab";
+  document.querySelectorAll<HTMLElement>("[data-rail]").forEach((rail) => {
+    rail.dataset.visible = visible ? "true" : "false";
+    rail.inert = !visible;
+  });
   document.querySelectorAll<HTMLElement>("[data-rail] [data-scene]").forEach((el) => {
     if (el.dataset.scene === sceneId) {
       el.setAttribute("aria-current", "location");
