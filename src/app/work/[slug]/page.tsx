@@ -40,7 +40,6 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
     <InnerShell>
       <JsonLd data={caseStudySchema(c)} />
       <PageHero
-        eyebrow={`Case study · ${c.sector}`}
         title={c.title}
         lede={c.summary}
         aside={
@@ -77,7 +76,6 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
       <section className="section tight">
         <div className="container narrow">
           <Reveal className="story">
-            <span className="eyebrow">The constraint</span>
             <p className="story-p">{c.problem}</p>
           </Reveal>
         </div>
@@ -86,7 +84,6 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
       <section className="section tight band-warm">
         <div className="container">
           <div className="sec-head">
-            <span className="eyebrow">What we built</span>
             <h2>The system, piece by piece.</h2>
           </div>
           <Reveal className="gives" stagger>
@@ -105,7 +102,6 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
         <div className="container">
           <Reveal>
             <div className="panel impact">
-              <span className="eyebrow">The outcome</span>
               <div className="impact-stat"><b>{c.stat.value}</b><span>{c.stat.label}</span></div>
               <p>{c.result}</p>
             </div>

@@ -15,8 +15,7 @@ export default function NotFound() {
     <InnerShell>
       <PageHero
         variant="dark"
-        eyebrow="404"
-        title={<>Page not <span className="hero-accent">found</span>.</>}
+        title={<>Page not found.</>}
         lede="The page you requested may have moved or no longer exists. Explore our core growth systems, client case studies, or start a conversation directly."
       >
         <Button href="/">Back to home</Button>

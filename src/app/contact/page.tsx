@@ -30,7 +30,7 @@ export default function Contact() {
             <div className="contact-main">
               <header className="contact-head">
                 <h1>
-                  Ready to <span className="hero-accent">grow?</span>
+                  Ready to grow?
                 </h1>
                 <p className="contact-sub">
                   Let&apos;s start a conversation — fill out the form and we&apos;ll get back to

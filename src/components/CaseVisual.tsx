@@ -126,7 +126,7 @@ export default function CaseVisual({ visual, market }: { visual: Visual; market:
         <ol>
           {visual.steps.map((s) => (
             <li key={s.label} className={`step ${s.state}`}>
-              <i aria-hidden="true">{s.state === "done" ? "✓" : ""}</i>
+              <i aria-hidden="true">{s.state === "done" && <svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>}</i>
               <span>{s.label}</span>
             </li>
           ))}

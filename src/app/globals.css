@@ -11,7 +11,10 @@
   --accent: #C92EAE;
   --accent-deep: #A61F8E;
   --signal: #5E3FD1;
-  --line: rgba(201, 46, 174, 0.34);
+  /* Resting edges are a neutral hairline; magenta is kept for rules, hover/active and the one
+     featured item, so it still means something when it appears. */
+  --line: rgba(26, 19, 40, 0.11);
+  --line-accent: rgba(201, 46, 174, 0.34);
   --line-strong: rgba(201, 46, 174, 0.65);
   --line-neutral: rgba(26, 19, 40, 0.12);
   --dot: #D7CEE0;
@@ -24,6 +27,11 @@
 
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --gutter: clamp(1.25rem, 4vw, 3rem);
+  /* Spacing rhythm: one gap between sections, one gap between a section's heading and its
+     content, one gap between items. Everything on the inner pages uses these three. */
+  --space-section: clamp(4.5rem, 8vw, 7.5rem);
+  --space-head: clamp(2.25rem, 3.6vw, 3.25rem);
+  --space-item: clamp(1rem, 1.6vw, 1.5rem);
   --maxw: 1200px;
 }
 
@@ -68,7 +76,7 @@ h3 { font-size: clamp(1.1rem, 1.5vw, 1.32rem); letter-spacing: -0.015em; line-he
 p { margin: 0; }
 
 .container { width: min(100% - 2 * var(--gutter), var(--maxw)); margin-inline: auto; }
-.section { padding-block: clamp(3.5rem, 7vw, 6rem); position: relative; }
+.section { padding-block: var(--space-section); position: relative; }
 
 .eyebrow {
   font: 700 0.74rem/1.1 var(--sans);
@@ -94,9 +102,8 @@ p { margin: 0; }
 .glass {
   position: relative;
   background: var(--surface);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  box-shadow: var(--shadow-card);
 }
 
 .chip {
@@ -104,7 +111,7 @@ p { margin: 0; }
   align-items: center;
   padding: 0.36rem 0.8rem;
   border-radius: 999px;
-  font: 700 0.68rem/1 var(--sans);
+  font: 700 0.75rem/1.25 var(--sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   background: var(--hero-dark);

@@ -47,12 +47,11 @@ export default function Process() {
       <JsonLd data={processSchema()} />
       <PageHero
         variant="dark"
-        eyebrow="The SolvoLab method"
-        title={<>Diagnose before you <span className="hero-accent">build</span>.</>}
-        lede="The right technology is selected after the constraint is understood. Business problem → appropriate system → continuous improvement."
+        title={<>Diagnose before you build.</>}
+        lede="We choose the technology after we understand the problem, not before. Every engagement starts by answering four questions, in this order."
         aside={
           <div className="hero-frame">
-            <span className="hero-frame-label">Outcome first. Technology last.</span>
+            <span className="hero-frame-label">The four questions, in order</span>
             <ol className="hero-flow-list">
               {DECISION_ORDER.map((item, idx) => (
                 <li key={item.n} className={idx === 0 ? "is-outcome" : undefined}>
@@ -68,7 +67,6 @@ export default function Process() {
       <section className="section tight">
         <div className="container">
           <div className="sec-head">
-            <span className="eyebrow">Five-step sequence</span>
             <h2>From constraint to reliable execution.</h2>
             <p>No big-bang launches and no generic templates. We prove value on what matters first, then connect the wider system.</p>
           </div>
@@ -88,7 +86,6 @@ export default function Process() {
       <section className="section tight band-warm">
         <div className="container">
           <div className="sec-head">
-            <span className="eyebrow">How engagements begin</span>
             <h2>Begin with the client.</h2>
             <p>Every proposal and engagement roadmap is structured so you recognise your own business before reading a word about ours.</p>
           </div>
@@ -106,8 +103,7 @@ export default function Process() {
       <section className="section tight" id="faq">
         <div className="container narrow">
           <div className="sec-head">
-            <span className="eyebrow">Questions</span>
-            <h2>Straight answers.</h2>
+            <h2>Common questions.</h2>
           </div>
           <Faq items={FAQS} />
         </div>

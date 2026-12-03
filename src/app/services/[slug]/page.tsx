@@ -38,7 +38,6 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
     <InnerShell>
       <JsonLd data={serviceDetailSchema(s)} />
       <PageHero
-        eyebrow={`Capabilities · ${s.eyebrow}`}
         title={s.title}
         lede={s.lede}
         aside={<ServiceDiagram slug={s.slug} />}
@@ -50,7 +49,6 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       <section className="section tight">
         <div className="container">
           <div className="sec-head">
-            <span className="eyebrow">System modules</span>
             <h2>What the system delivers.</h2>
           </div>
           <Reveal className="gives" stagger>
@@ -68,7 +66,6 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       <section className="section tight band-warm">
         <div className="container">
           <div className="sec-head">
-            <span className="eyebrow">Execution sequence</span>
             <h2>How it rolls out.</h2>
           </div>
           <Reveal className="steps3" stagger>
@@ -86,7 +83,6 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       <section className="section tight">
         <div className="container">
           <div className="sec-head">
-            <span className="eyebrow">Proof</span>
             <h2>{s.name} in practice.</h2>
           </div>
           <Reveal className="ccards" stagger>{cases.map((c) => <CaseCard key={c.slug} c={c} />)}</Reveal>
@@ -96,8 +92,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       <section className="section tight">
         <div className="container narrow">
           <div className="sec-head">
-            <span className="eyebrow">Questions</span>
-            <h2>Straight answers.</h2>
+            <h2>{s.name}: common questions.</h2>
           </div>
           <Faq items={s.faqs} />
         </div>

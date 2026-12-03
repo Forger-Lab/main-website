@@ -20,8 +20,7 @@ export default function Work() {
       <JsonLd data={workIndexSchema()} />
       <PageHero
         variant="dark"
-        eyebrow="Client work"
-        title={<>Real constraints. Measurable <span className="hero-accent">outcomes</span>.</>}
+        title={<>Real constraints. Measurable outcomes.</>}
         lede="Six engagements across the UK & Ireland, Saudi Arabia, the UAE, and Pakistan. Every engagement started with a specific bottleneck."
       />
       <Metrics />

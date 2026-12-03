@@ -33,8 +33,8 @@ export const CHAPTER_META: Record<ChapterId, ChapterMeta> = {
   },
   website: {
     id: "website",
-    navLabel: "Websites that standout",
-    pillLabel: "Websites that standout",
+    navLabel: "Websites that stand out",
+    pillLabel: "Websites that stand out",
     tone: "#ECE2FA",
     toneInk: "#1A1328",
     bubbleInk: "#1A1328",

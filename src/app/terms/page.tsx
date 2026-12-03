@@ -21,7 +21,6 @@ export default function Terms() {
     <InnerShell>
       <JsonLd data={legalSchema("/terms", "Terms of Service", TERMS_DESCRIPTION)} />
       <PageHero
-        eyebrow="Legal"
         title="Terms of Service."
         lede="Effective date: November 28, 2026. The terms that govern your use of solvolab.com and SolvoLab consultancy engagements."
       />
