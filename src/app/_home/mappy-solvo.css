@@ -424,6 +424,9 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
 }
 
 html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy {
+  /* Size container for the heading; full width so the centred mobile layout can't shrink it to 0. */
+  container-type: inline-size;
+  width: 100%;
   position: static;
   inset: auto;
   display: flex;
@@ -432,8 +435,7 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
 }
 
 html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
-  max-width: 14ch;
-  font-size: min(clamp(38px, 4vw, 68px), 6.5vh);
+  font-size: min(clamp(38px, 4vw, 68px), 6.5vh, 12.5cqi);
 }
 
 .mappy-solvo-root .solvolab-hero-accent {
@@ -1501,7 +1503,7 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   pointer-events: none;
   transform-origin: 50% 100%;
   transition:
-    transform 460ms var(--deck-ease),
+    transform 380ms var(--deck-ease),
     opacity 320ms var(--deck-ease),
     visibility 0s linear 0s;
 }
@@ -1527,9 +1529,9 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   opacity: 0;
   transform: translateY(-48px) scale(1.02);
   transition:
-    transform 460ms var(--deck-ease),
+    transform 380ms var(--deck-ease),
     opacity 280ms var(--deck-ease),
-    visibility 0s linear 460ms;
+    visibility 0s linear 380ms;
 }
 
 html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card {
@@ -3224,8 +3226,7 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   }
 
   html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
-    max-width: 15ch;
-    font-size: clamp(32px, 5.2vw, 48px);
+    font-size: min(clamp(32px, 5.2vw, 48px), 12.5cqi);
   }
 
   html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] h1::after {
@@ -3591,7 +3592,7 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   }
 
   html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
-    font-size: clamp(25px, 6.8vw, 34px);
+    font-size: min(clamp(25px, 6.8vw, 34px), 12.5cqi);
     line-height: 1.04;
   }
 
@@ -5076,4 +5077,25 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-automate-view="intro"] .automate-todo-media img {
     max-height: min(62dvh, 560px);
   }
+}
+
+/* Hero heading: four set lines that never re-break. The copy column is a size container, so the
+   type is capped by the column's width as well as the viewport (longest line ~7.6em wide). */
+
+.mappy-solvo-root .hero-line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* The card's link, spelled out: sits on the card's bottom edge so every card in a row lines up. */
+.mappy-solvo-root .client-more {
+  margin-top: auto;
+  padding-top: 12px;
+  color: #5E3FD1;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mappy-solvo-root .client-card.is-link:hover .client-more {
+  color: #C92EAE;
 }

@@ -93,8 +93,8 @@ export function initMappyExperience(): () => void {
         };
     type ChapterStop = Extract<StoryStop, { kind: "chapter" }>;
 
-    // STOP_SCROLL viewports of scroll per stop. Moving to the next chapter (from the hero too), it
-    // rises over the current one with its content already in place.
+    // Moving to the next chapter (from the hero too), it rises over the current one with its content
+    // already in place. Steps inside a chapter swap the view. See SPAN_* for the scroll each costs.
     const stops: readonly StoryStop[] = [
       { kind: "hub", focusBubble: "website" },
       { kind: "chapter", id: "website", websiteView: "intro" },
@@ -130,6 +130,24 @@ export function initMappyExperience(): () => void {
       return stops[best >= 0 ? best : stopIndexForChapter(id)] as ChapterStop;
     };
 
+    /**
+     * Steps inside a chapter (website intro -> CTA, lead cards, automation intro -> showcase, footer)
+     * swap their view early: a quarter of the way into the step, in either direction. Until then the
+     * current view lifts slightly with the scroll, so the very first bit of scroll gets an answer.
+     * Uses the independent `translate` property, so it never fights GSAP's transforms.
+     */
+    const SWITCH_AT = 0.25;
+    const DRIFT_PX = 16;
+    let driftInner: HTMLElement | null = null;
+    function setDrift(id: SubChapterId | null, y = 0) {
+      const inner = id ? overlays.get(id)?.querySelector<HTMLElement>(".story-inner") ?? null : null;
+      if (driftInner && driftInner !== inner) driftInner.style.removeProperty("translate");
+      driftInner = inner;
+      if (!inner) return;
+      if (Math.abs(y) < 0.5) inner.style.removeProperty("translate");
+      else inner.style.translate = `0 ${y.toFixed(1)}px`;
+    }
+
     let destroyed = false;
     let selected = -1; // discrete stop: Math.round(pos)
     let pos = 0; // continuous position in stop units
@@ -150,22 +168,39 @@ export function initMappyExperience(): () => void {
     const footerBackdrop = footerLayer?.querySelector<HTMLElement>("[data-home-footer-backdrop]") ?? null;
 
     // ---------- geometry ----------
-    // Scroll distance per stop, in viewports. At 1 a single trackpad flick (momentum included)
-    // carried the reader through two sections; at 1.4 one ordinary flick completes about one.
-    const STOP_SCROLL = 1.4;
-    let stepPx = window.innerHeight * STOP_SCROLL;
+    // Scroll distance per step, in viewports. One ordinary trackpad flick is about one viewport.
+    // A chapter change is a scroll-scrubbed wipe, so it gets room to play under the hand; a step
+    // inside a chapter is a quick view swap, so it costs less and one flick always completes it.
+    const SPAN_CHAPTER = 1.25;
+    const SPAN_STEP = 1;
+    const sameChapter = (k: number) =>
+      k >= 0 && k < last && stops[k].kind === "chapter" && chapterOf(stops[k]) === chapterOf(stops[k + 1]);
+    const spanVp = stops.slice(0, -1).map((_, k) => (sameChapter(k) ? SPAN_STEP : SPAN_CHAPTER));
+    let spanPx: number[] = [];
+    let cumPx: number[] = [0];
     let base = 0;
     const layout = () => {
-      stepPx = Math.max(1, window.innerHeight * STOP_SCROLL);
-      experience.style.setProperty("--story-distance", `${last * stepPx}px`);
+      spanPx = spanVp.map((v) => Math.max(1, window.innerHeight * v));
+      cumPx = [0];
+      spanPx.forEach((px, k) => cumPx.push(cumPx[k] + px));
+      experience.style.setProperty("--story-distance", `${cumPx[last]}px`);
       base = experience.getBoundingClientRect().top + window.scrollY;
     };
     const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
     const posFromScroll = (y: number) => {
       if (y >= maxScroll() - 2) return last;
-      return Math.max(0, Math.min(last, (y - base) / stepPx));
+      const d = y - base;
+      if (d <= 0) return 0;
+      for (let k = 0; k < last; k++) {
+        if (d < cumPx[k + 1]) return k + (d - cumPx[k]) / spanPx[k];
+      }
+      return last;
     };
-    const scrollForPos = (p: number) => Math.round(base + p * stepPx);
+    const scrollForPos = (p: number) => {
+      const c = Math.max(0, Math.min(last, p));
+      const k = Math.min(last - 1, Math.floor(c));
+      return Math.round(base + cumPx[k] + (c - k) * spanPx[k]);
+    };
 
     /**
      * Scroll position -> story position, with hold zones (the Apple pattern). Each stop owns a
@@ -173,7 +208,7 @@ export function initMappyExperience(): () => void {
      * only through the middle of the segment, eased at both ends. Wherever the reader stops, the
      * scene is either fully settled or visibly mid-move under their own hand: nothing snaps.
      */
-    const HOLD = 0.18;
+    const HOLD = 0.09;
     const storyPos = (raw: number) => {
       const i = Math.floor(raw);
       if (i >= last) return last;
@@ -448,7 +483,26 @@ export function initMappyExperience(): () => void {
       }
 
       const prevSelected = selected;
-      const nextSelected = clampStop(Math.round(p));
+      // Which stop's view is showing. Inside a chapter: switch a quarter of the way into the step
+      // (forwards or backwards). Across chapters: at the middle of the wipe.
+      const seg = Math.min(last - 1, Math.floor(pos));
+      const frac = pos - seg;
+      let nextSelected: number;
+      let drift = 0;
+      if (pos >= last) {
+        nextSelected = last;
+      } else if (sameChapter(seg)) {
+        if (selected <= seg) nextSelected = frac >= SWITCH_AT ? seg + 1 : seg;
+        else nextSelected = frac <= 1 - SWITCH_AT ? seg : seg + 1;
+        const intoFooter = Boolean((stops[seg + 1] as ChapterStop).showFooter);
+        // Only while a switch is pending: the view leans the way the scroll is taking it.
+        if (!intoFooter) {
+          if (nextSelected === seg && frac < SWITCH_AT) drift = -DRIFT_PX * (frac / SWITCH_AT);
+          else if (nextSelected === seg + 1 && frac > 1 - SWITCH_AT) drift = DRIFT_PX * ((1 - frac) / SWITCH_AT);
+        }
+      } else {
+        nextSelected = clampStop(Math.round(p));
+      }
       const selectionChanged = nextSelected !== prevSelected;
       if (selectionChanged) {
         selected = nextSelected;
@@ -464,6 +518,7 @@ export function initMappyExperience(): () => void {
 
       if (!wipe) setWipe(null);
       if (id === "hub" || progress <= 0.001) {
+        setDrift(null);
         closeVisual();
       } else {
         if (!gsapInstance) {
@@ -486,6 +541,7 @@ export function initMappyExperience(): () => void {
         overlay.inert = !settled || Boolean(wipe) || (id === "start" && footerOpen);
         solvoOverlay.inert = true;
         if (wipe) setWipe(wipe.id, wipe.e);
+        setDrift(id, wipe ? 0 : drift);
       }
       syncFlags();
     }
@@ -495,6 +551,14 @@ export function initMappyExperience(): () => void {
       ? null
       : new Lenis({ autoRaf: true, allowNestedScroll: true, anchors: false, lerp: 0.085 });
     window.__lenis = lenis ?? undefined;
+    if (process.env.NODE_ENV !== "production") {
+      // Dev-only probe for scroll tests: the engine's live story position and selected stop.
+      (window as unknown as { __story?: object }).__story = {
+        get pos() { return pos; },
+        get selected() { return selected; },
+        scrollFor: (p: number) => scrollForPos(p),
+      };
+    }
     const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
     const scrollToPos = (p: number, opts: { immediate?: boolean; duration?: number } = {}) => {
@@ -675,6 +739,7 @@ export function initMappyExperience(): () => void {
 
     return () => {
       destroyed = true;
+      setDrift(null);
       if (idleHandle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleHandle);
       window.clearTimeout(idleFallbackTimer);
       window.clearTimeout(resizeTimer);
