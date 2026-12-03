@@ -78,6 +78,14 @@
   transform: none;
 }
 
+/* Set right after picking an item: stay closed until the pointer leaves (see Header.tsx). */
+.has-menu.is-suppressed .dropdown {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
 .dropdown a {
   display: flex;
   align-items: center;

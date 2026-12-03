@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "./Button";
@@ -56,8 +56,23 @@ export default function Header() {
   const path = usePathname();
   const [hide, setHide] = useState(false);
   const [open, setOpen] = useState(false);
+  // After choosing an item the menu must close even though the pointer is still over it and the
+  // clicked link still has focus (both would otherwise keep the CSS :hover/:focus-within open).
+  // It stays closed until the pointer re-enters the trigger or it gets keyboard focus.
+  const [menuSuppressed, setMenuSuppressed] = useState(false);
+  const isHome = path === "/";
+
+  // Every navigation closes menus and brings the header back.
+  const [prevPath, setPrevPath] = useState(path);
+  if (prevPath !== path) {
+    setPrevPath(path);
+    setOpen(false);
+    setHide(false);
+  }
 
   useEffect(() => {
+    // The home page is a full-screen scroll story; keep the header pinned there.
+    if (isHome) return;
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
@@ -67,12 +82,37 @@ export default function Header() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
+    // overflow:hidden alone does not stop Lenis (it drives scrolling from wheel/touch events).
     document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (open) window.__lenis?.stop();
+    else window.__lenis?.start();
+    return () => {
+      document.body.style.overflow = "";
+      window.__lenis?.start();
+    };
   }, [open]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      const el = document.activeElement;
+      if (el instanceof HTMLElement && el.closest(".has-menu")) {
+        el.blur();
+        setMenuSuppressed(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const closeMenuAfterPick = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.currentTarget.blur();
+    setMenuSuppressed(true);
+  };
 
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
@@ -85,12 +125,23 @@ export default function Header() {
           </Link>
           <nav aria-label="Primary">
             {NAV.map((n) => (
-              <div className={`nav-item${n.menu ? " has-menu" : ""}`} key={n.href}>
-                <Link href={n.href} className={active(n.href) ? "on" : ""}>{n.label}{n.menu && <i aria-hidden="true">▾</i>}</Link>
+              <div
+                className={`nav-item${n.menu ? " has-menu" : ""}${n.menu && menuSuppressed ? " is-suppressed" : ""}`}
+                key={n.href}
+                onFocus={n.menu ? (e) => { if (e.target.matches(":focus-visible")) setMenuSuppressed(false); } : undefined}
+              >
+                <Link
+                  href={n.href}
+                  className={active(n.href) ? "on" : ""}
+                  onClick={n.menu ? closeMenuAfterPick : undefined}
+                  // Re-arm only when the pointer comes back to the trigger. (Not on mouseleave: hiding
+                  // the menu itself fires mouseleave, which would immediately re-open it.)
+                  onMouseEnter={n.menu ? () => setMenuSuppressed(false) : undefined}
+                >{n.label}{n.menu && <i aria-hidden="true">▾</i>}</Link>
                 {n.menu && (
                   <div className="dropdown">
                     {SERVICES.map((s) => (
-                      <Link key={s.slug} href={`/services/${s.slug}`}>
+                      <Link key={s.slug} href={`/services/${s.slug}`} onClick={closeMenuAfterPick}>
                         <span className="dd-ico" aria-hidden="true">
                           <ServiceIcon slug={s.slug} />
                         </span>
@@ -106,7 +157,7 @@ export default function Header() {
           <button className={`burger${open ? " open" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}><i /><i /></button>
         </div>
       </div>
-      <div className={`mmenu${open ? " open" : ""}`} aria-hidden={!open}>
+      <div className={`mmenu${open ? " open" : ""}`} aria-hidden={!open} data-lenis-prevent>
         <nav aria-label="Mobile">
           {[{ href: "/", label: "Home" }, ...NAV, ...SERVICES.map((s) => ({ href: `/services/${s.slug}`, label: s.name, sub: true }))].map((n) => (
             <Link
