@@ -138,7 +138,6 @@ export function initMappyExperience(): () => void {
     let flightProgress = 0;
     let footerChange: GsapTimeline | null = null;
     const viewTweens = new Map<string, GsapTimeline>();
-    let physicsActive = false;
     let websiteCtaActive = false;
     let leadsIntroActive = false;
     let automateIntroActive = false;
@@ -198,7 +197,7 @@ export function initMappyExperience(): () => void {
 
     const emit = (name: string, detail: unknown) => document.dispatchEvent(new CustomEvent(name, { detail }));
 
-    /** Feature flags the chapter components listen to (typing effect, gif start, physics…). */
+    /** Feature flags the chapter components listen to (typing effect, gif start…). */
     function syncFlags() {
       const stop = stops[selected];
       const here =
@@ -208,7 +207,6 @@ export function initMappyExperience(): () => void {
         leads: Boolean(here && here.id === "leads" && here.leadsView !== "deck"),
         automateIntro: Boolean(here && here.id === "automate" && here.automateView !== "showcase"),
         automateShowcase: Boolean(here && here.id === "automate" && here.automateView === "showcase"),
-        physics: Boolean(here && here.id === "clients"),
       };
       if (next.website !== websiteCtaActive) emit("mappy:website-cta-active", { active: (websiteCtaActive = next.website) });
       if (next.leads !== leadsIntroActive) emit("mappy:leads-intro-active", { active: (leadsIntroActive = next.leads) });
@@ -216,7 +214,6 @@ export function initMappyExperience(): () => void {
         emit("mappy:automate-intro-active", { active: (automateIntroActive = next.automateIntro) });
       if (next.automateShowcase !== automateShowcaseActive)
         emit("mappy:automate-showcase-active", { active: (automateShowcaseActive = next.automateShowcase) });
-      if (next.physics !== physicsActive) emit("mappy:faq-physics", { active: (physicsActive = next.physics) });
     }
 
     // ---------- in-chapter view swaps (short, non-blocking tweens) ----------

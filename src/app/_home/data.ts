@@ -174,7 +174,7 @@ export const INITIAL_WORKFLOW_NODES: WorkflowNodeData[] = [
   { id: 4, parent: 1, label: "Role Dashboards", color: "#7E5CE0", size: 16 },
 ];
 
-export type PhysicsClientCard = {
+export type ClientCard = {
   id: string;
   slug?: string;
   name: string;
@@ -183,11 +183,6 @@ export type PhysicsClientCard = {
   stat: string;
   summary: string;
   logo?: Logo;
-  x: string;
-  y: number;
-  floorY: number;
-  angle: number;
-  spin: number;
 };
 
 const vigilant = caseBySlug("vigilant-security")!;
@@ -197,7 +192,7 @@ const allied = caseBySlug("allied-college")!;
 const disegno = caseBySlug("disegno")!;
 const bukhari = caseBySlug("bukhari-foods")!;
 
-export const CLIENT_PHYSICS_CARDS: PhysicsClientCard[] = [
+export const CLIENT_CARDS: ClientCard[] = [
   {
     id: vigilant.slug,
     slug: vigilant.slug,
@@ -207,11 +202,6 @@ export const CLIENT_PHYSICS_CARDS: PhysicsClientCard[] = [
     stat: "5–6 high-ticket leads/mo + ~20 apps/day",
     summary: "Multi-region SEO, CRM lead pipeline, and GDPR-safe automated recruitment intake.",
     logo: vigilant.logo,
-    x: "12.5%",
-    y: -150,
-    floorY: 0.43,
-    angle: -3,
-    spin: -0.002,
   },
   {
     id: noon.slug,
@@ -222,11 +212,6 @@ export const CLIENT_PHYSICS_CARDS: PhysicsClientCard[] = [
     stat: "100% of ~2,000 class hours audited",
     summary: "Multimodal speech + visual AI auditing pipeline linked to quiz outcomes and dashboards.",
     logo: noon.logo,
-    x: "37.5%",
-    y: -240,
-    floorY: 0.46,
-    angle: 2.5,
-    spin: 0.0018,
   },
   {
     id: architech.slug,
@@ -237,11 +222,6 @@ export const CLIENT_PHYSICS_CARDS: PhysicsClientCard[] = [
     stat: "$9K+ online tuition in 6 months",
     summary: "Built website with online registration, Meta ads, and automated CRM nurture from zero.",
     logo: architech.logo,
-    x: "62.5%",
-    y: -180,
-    floorY: 0.44,
-    angle: -2.2,
-    spin: -0.0015,
   },
   {
     id: allied.slug,
@@ -252,11 +232,6 @@ export const CLIENT_PHYSICS_CARDS: PhysicsClientCard[] = [
     stat: "$0.36 per lead · ~500 leads on <$200",
     summary: "Social channels, lean paid ads, and instant CRM email follow-up with zero website.",
     logo: allied.logo,
-    x: "87.5%",
-    y: -290,
-    floorY: 0.47,
-    angle: 3,
-    spin: 0.002,
   },
   {
     id: disegno.slug,
@@ -267,11 +242,6 @@ export const CLIENT_PHYSICS_CARDS: PhysicsClientCard[] = [
     stat: "$1.4K+ direct sales in 90 days",
     summary: "Performance paid social campaigns and conversion optimisation for handcrafted leather goods.",
     logo: disegno.logo,
-    x: "12.5%",
-    y: -60,
-    floorY: 0.85,
-    angle: 2.8,
-    spin: 0.002,
   },
   {
     id: bukhari.slug,
@@ -282,11 +252,6 @@ export const CLIENT_PHYSICS_CARDS: PhysicsClientCard[] = [
     stat: "UAE storefront + social live",
     summary: "Cross-channel D2C storefront and branded social profiles warming ahead of paid launch.",
     logo: bukhari.logo,
-    x: "37.5%",
-    y: -120,
-    floorY: 0.88,
-    angle: -2.5,
-    spin: -0.0018,
   },
   {
     id: "markets",
@@ -294,11 +259,6 @@ export const CLIENT_PHYSICS_CARDS: PhysicsClientCard[] = [
     badge: "Global Reach",
     stat: "UK & Ireland · KSA · UAE · Pakistan",
     summary: "Multi-region SEO, D2C e-commerce, B2B lead pipelines, and custom AI systems.",
-    x: "62.5%",
-    y: -85,
-    floorY: 0.86,
-    angle: 2.2,
-    spin: 0.0016,
   },
   {
     id: "fit",
@@ -306,11 +266,6 @@ export const CLIENT_PHYSICS_CARDS: PhysicsClientCard[] = [
     badge: "Ideal Fit",
     stat: "Small team, zero middlemen",
     summary: "For owners who deliver great work and want steady inbound growth without learning AI.",
-    x: "87.5%",
-    y: -155,
-    floorY: 0.89,
-    angle: -3,
-    spin: -0.002,
   },
 ];
 

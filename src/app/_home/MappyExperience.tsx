@@ -10,7 +10,7 @@ import {
   LEAD_CARDS,
   type LeadCardSpec,
 } from "./data";
-import GravityPlayground from "./GravityPlayground";
+import ClientGrid from "./ClientGrid";
 import { GetFoundLogoBand } from "./GetFoundLogos";
 import { AutomateShowcase } from "./AutomateShowcase";
 import HeroAnimation from "./HeroAnimation";
@@ -962,7 +962,7 @@ export default function MappyExperience() {
                   <h2>Who we work for.</h2>
                 </div>
                 <div className="story-beat" data-beat="clients-cards">
-                  <GravityPlayground />
+                  <ClientGrid />
                 </div>
               </div>
             </div>
