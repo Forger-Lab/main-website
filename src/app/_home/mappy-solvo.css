@@ -2524,6 +2524,9 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   left: 0;
   width: 100%;
   height: 100%;
+  /* Cards enter from above the stage; fade them in over its top edge instead of slicing them. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
 }
 
 .mappy-solvo-root .physics-stage canvas {
@@ -2537,6 +2540,11 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   top: 0;
   left: 0;
   pointer-events: none;
+}
+
+/* A card waits off-stage until its row's turn to drop (see the delay in GravityPlayground). */
+.mappy-solvo-root .physics-body:not([data-live]) {
+  visibility: hidden;
 }
 
 html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {

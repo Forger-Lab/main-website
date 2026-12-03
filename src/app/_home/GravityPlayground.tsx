@@ -65,6 +65,8 @@ type MatterBodyProps = {
   slotIndex?: number;
   angle?: number;
   spin?: number;
+  /** ms to wait before the body enters the world (used to drop rows in order). */
+  delay?: number;
   matterBodyOptions?: MatterType.IChamferableBodyDefinition;
 };
 
@@ -76,26 +78,37 @@ function MatterBody({
   slotIndex,
   angle = 0,
   spin = 0,
+  delay = 0,
   matterBodyOptions = { restitution: 0.85, friction: 0.15, frictionAir: 0.02, density: 0.001 },
 }: MatterBodyProps) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   const ctx = useContext(GravityContext);
-  const propsRef = useRef<MatterBodyProps>({ children, x, y, floorY, slotIndex, angle, spin, matterBodyOptions });
+  const propsRef = useRef<MatterBodyProps>({ children, x, y, floorY, slotIndex, angle, spin, delay, matterBodyOptions });
 
   const register = ctx?.registerElement;
   const unregister = ctx?.unregisterElement;
   const gen = ctx?.rendererGeneration;
 
   useEffect(() => {
-    propsRef.current = { children, x, y, floorY, slotIndex, angle, spin, matterBodyOptions };
-  }, [children, x, y, floorY, slotIndex, angle, spin, matterBodyOptions]);
+    propsRef.current = { children, x, y, floorY, slotIndex, angle, spin, delay, matterBodyOptions };
+  }, [children, x, y, floorY, slotIndex, angle, spin, delay, matterBodyOptions]);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || !register || !unregister || gen === 0) return;
-    register(id, el, propsRef.current);
-    return () => unregister(id);
+    const wait = propsRef.current.delay ?? 0;
+    let registered = false;
+    const timer = window.setTimeout(() => {
+      registered = true;
+      el.dataset.live = "";
+      register(id, el, propsRef.current);
+    }, wait);
+    return () => {
+      window.clearTimeout(timer);
+      delete el.dataset.live;
+      if (registered) unregister(id);
+    };
   }, [id, register, unregister, gen]);
 
   return (
@@ -174,7 +187,22 @@ function GravityWorld({
       if (hasShelf) {
         const shelfThickness = 40;
         const edgePad = cols === 2 ? 4 : 16;
-        const shelfTop = Math.max(h + edgePad, Math.min(rect.height - edgePad, rect.height * props.floorY!));
+        // Rows read as a grid: every card in a row rests with its top on the same line, and the
+        // whole block sits a little above the middle of the stage. Heights come from the cards
+        // themselves (all are in the DOM, hidden, before any registers).
+        const all = Array.from(containerRef.current.querySelectorAll<HTMLElement>(".physics-body"));
+        const rowOf = (i: number) => Math.floor(i / cols);
+        const rowCount = rowOf(all.length - 1) + 1;
+        const rowH = Array.from({ length: rowCount }, (_, r) =>
+          Math.max(...all.filter((_, i) => rowOf(i) === r).map((n) => n.offsetHeight))
+        );
+        const rowGap = cols === 2 ? 14 : Math.round(Math.min(56, Math.max(24, rect.height * 0.05)));
+        const blockH = rowH.reduce((a, b) => a + b, 0) + rowGap * (rowCount - 1);
+        const blockTop = Math.max(edgePad, (rect.height - blockH) * 0.3);
+        const myRow = rowOf(props.slotIndex!);
+        const rowTop = blockTop + rowH.slice(0, myRow).reduce((a, b) => a + b + rowGap, 0);
+        const aligned = rowTop + h;
+        const shelfTop = Math.max(h + edgePad, Math.min(rect.height - edgePad, Number.isFinite(aligned) ? aligned : rect.height * props.floorY!));
         shelf = matter.Bodies.rectangle(rect.width / 2, shelfTop + shelfThickness / 2, rect.width + 400, shelfThickness, {
           isStatic: true,
           friction: 0.65,
@@ -226,7 +254,7 @@ function GravityWorld({
     const w = container.offsetWidth;
     const h = container.offsetHeight;
     engine.gravity.x = 0;
-    engine.gravity.y = 1.65;
+    engine.gravity.y = 2.4;
     engine.enableSleeping = enableSleeping;
     sealedTopRef.current = false;
 
@@ -547,8 +575,15 @@ function DesktopPhysicsCards() {
             : isShort4Col
               ? (row4 === 0 ? 0.435 : 0.915) + (idx % 2) * 0.015
               : c.floorY;
-        const angle = cols === 2 ? c.angle * 0.4 : c.angle;
-        const spin = cols === 2 ? c.spin * 0.35 : c.spin;
+        const angle = cols === 2 ? c.angle * 0.4 : c.angle * 0.6;
+        const spin = cols === 2 ? c.spin * 0.35 : c.spin * 0.4;
+        // Cards only collide with their own shelf, so rows that fall together pass through each
+        // other. Drop the lowest row first and each row above it a beat later; within a row, a
+        // small left-to-right stagger.
+        const rowsTotal = cols === 2 ? 4 : 2;
+        const rowIdx = cols === 2 ? row : row4;
+        const colIdx = cols === 2 ? col : idx % 4;
+        const delay = (rowsTotal - 1 - rowIdx) * 300 + colIdx * 45;
 
         return (
           <MatterBody
@@ -559,10 +594,11 @@ function DesktopPhysicsCards() {
             slotIndex={idx}
             angle={angle}
             spin={spin}
+            delay={delay}
             matterBodyOptions={{
-              restitution: cols === 2 ? 0.25 : 0.34,
-              friction: cols === 2 ? 0.85 : 0.72,
-              frictionAir: cols === 2 ? 0.032 : 0.024,
+              restitution: cols === 2 ? 0.12 : 0.14,
+              friction: cols === 2 ? 0.85 : 0.8,
+              frictionAir: cols === 2 ? 0.03 : 0.026,
               density: 0.001,
             }}
           >
