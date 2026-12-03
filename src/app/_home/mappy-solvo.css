@@ -29,7 +29,7 @@ html:has(.mappy-solvo-root:not([style*="display: none"])) {
   --radius-control: 10px;
   --radius-row: 12px;
   --radius-card: 18px;
-  --mappy-sans: "Aptos", "Aptos Display", var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --mappy-sans: var(--font-hanken), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
   --mappy-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --nav-safe-top: 84px;
 

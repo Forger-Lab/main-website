@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Hanken_Grotesk, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import "./header.css";
 import Header from "@/components/Header";
@@ -9,9 +9,12 @@ import Analytics from "@/components/Analytics";
 import { organizationGraph } from "@/lib/schema";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+// Brand typeface on the web. Aptos (the brand book's face) is a Microsoft system font with no
+// self-hosting licence, so it rendered only for visitors with Office installed. Hanken Grotesk is
+// the closest open (SIL OFL) match and is self-hosted by next/font.
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
@@ -62,7 +65,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${hanken.variable} ${playfair.variable}`}>
       <body>
         <JsonLd data={organizationGraph()} />
         <Suspense fallback={null}>

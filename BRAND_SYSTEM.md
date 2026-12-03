@@ -87,7 +87,7 @@ Premium, controlled, and distinctive — never a generic AI rainbow.
 - **Rules**: Never recolor (do not use old teal variants), stretch, add glow, crowd, or place on low-contrast backgrounds. Maintain minimum clear space (`X` on all sides).
 
 ## 9. Typography & Hierarchy
-- **Family**: `Aptos` / `Aptos Display`, falling back to `Inter`, `system-ui`, `sans-serif`.
+- **Family**: `Aptos` / `Aptos Display` in documents and email. On the website: `Hanken Grotesk` (open licence, self-hosted), since Aptos has no web licence; fallback `system-ui`, `sans-serif`.
 - **Behavior**: Short lines, generous spacing, strong headings, comfortable body copy. Sentence case for headings and UI labels. Avoid tiny text and excessive uppercase (reserve uppercase for compact eyebrows/labels only).
 - **Scale**:
   - `Display`: `48–64px` (tight tracking `-0.04em`, line-height `1.02–1.06`, weight `700`)
