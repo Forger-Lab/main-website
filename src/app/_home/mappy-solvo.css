@@ -760,19 +760,6 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   display: none;
 }
 
-html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-website-view] .story-beat>* {
-  animation: mappy-solvo-website-enter 360ms var(--mappy-ease) both;
-}
-
-@keyframes mappy-solvo-website-enter {
-  from {
-    translate: 0 12px;
-  }
-
-  to {
-    translate: 0 0;
-  }
-}
 
 html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
   display: grid;
@@ -974,9 +961,6 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   display: none;
 }
 
-html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-leads-view] .story-beat:not([data-beat="leads-intro-logos-top"]):not([data-beat="leads-intro-logos-bottom"])>* {
-  animation: mappy-solvo-website-enter 360ms var(--mappy-ease) both;
-}
 
 html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
   display: grid;
@@ -1523,15 +1507,16 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   transform: translateY(calc(var(--stack-depth, 1) * 20px)) scale(calc(1 - var(--stack-depth, 1) * 0.05));
 }
 
-/* Passed cards lift off the top of the deck and fade, then hide. */
+/* Passed cards lift off the top of the deck and are gone within ~140ms, so the outgoing card's
+   text never sits over the incoming card's. */
 .mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="past"] {
   visibility: hidden;
   opacity: 0;
   transform: translateY(-48px) scale(1.02);
   transition:
     transform 380ms var(--deck-ease),
-    opacity 280ms var(--deck-ease),
-    visibility 0s linear 380ms;
+    opacity 140ms ease-out,
+    visibility 0s linear 140ms;
 }
 
 html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card {
@@ -1644,9 +1629,6 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   display: none;
 }
 
-html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-automate-view] .story-beat>* {
-  animation: mappy-solvo-website-enter 360ms var(--mappy-ease) both;
-}
 
 html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="intro"]>.story-inner {
   display: flex;

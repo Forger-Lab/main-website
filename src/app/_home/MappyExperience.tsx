@@ -641,7 +641,7 @@ function AuditInlineForm({
         enabled={turnstileEnabled}
         className={`audit-inline-turnstile${pillClass}`}
         theme="light"
-        appearance={variant === "pill" ? "interaction-only" : "always"}
+        appearance="interaction-only"
         action={variant === "pill" ? "home_website_audit" : "home_start_audit"}
         onVerify={(token) => {
           setTurnstileToken(token);

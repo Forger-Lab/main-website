@@ -128,7 +128,7 @@ export default function AuditForm() {
         ref={turnstileRef}
         className="cform-turnstile"
         theme="light"
-        appearance="always"
+        appearance="interaction-only"
         action="contact_audit"
         onVerify={(token) => {
           setTurnstileToken(token);

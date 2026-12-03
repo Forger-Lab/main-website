@@ -132,20 +132,56 @@ export function initMappyExperience(): () => void {
 
     /**
      * Steps inside a chapter (website intro -> CTA, lead cards, automation intro -> showcase, footer)
-     * swap their view early: a quarter of the way into the step, in either direction. Until then the
-     * current view lifts slightly with the scroll, so the very first bit of scroll gets an answer.
-     * Uses the independent `translate` property, so it never fights GSAP's transforms.
+     * swap their view early: a quarter of the way into the step, in either direction.
+     *
+     * Drift: every view on screen moves gently with the scroll for its whole time on screen (up to
+     * DRIFT_PX either side of its rest position, ~7% of scroll speed), so no stretch of scroll is
+     * dead. At its own stop a view is exactly in place. Uses the independent `translate` property,
+     * so it never fights GSAP's transforms.
      */
     const SWITCH_AT = 0.25;
-    const DRIFT_PX = 16;
-    let driftInner: HTMLElement | null = null;
-    function setDrift(id: SubChapterId | null, y = 0) {
-      const inner = id ? overlays.get(id)?.querySelector<HTMLElement>(".story-inner") ?? null : null;
-      if (driftInner && driftInner !== inner) driftInner.style.removeProperty("translate");
-      driftInner = inner;
-      if (!inner) return;
-      if (Math.abs(y) < 0.5) inner.style.removeProperty("translate");
-      else inner.style.translate = `0 ${y.toFixed(1)}px`;
+    const DRIFT_PX = 36;
+    const drifting = new Set<HTMLElement>();
+    function setDrift(entries: ReadonlyArray<readonly [SubChapterId, number]>) {
+      const next = new Map<HTMLElement, number>();
+      for (const [id, y] of entries) {
+        const inner = overlays.get(id)?.querySelector<HTMLElement>(".story-inner");
+        if (inner) next.set(inner, y);
+      }
+      drifting.forEach((el) => {
+        if (!next.has(el)) el.style.removeProperty("translate");
+      });
+      drifting.clear();
+      next.forEach((y, el) => {
+        drifting.add(el);
+        if (Math.abs(y) < 0.5) el.style.removeProperty("translate");
+        else el.style.translate = `0 ${y.toFixed(1)}px`;
+      });
+    }
+    // Stops that share one layout (the lead deck's cards) drift as a single range, so their shared
+    // heading never jumps when the card changes. Every other view is its own range.
+    const layoutKey = (st: StoryStop) =>
+      st.kind === "hub" ? "hub" : `${st.id}:${st.websiteView ?? st.leadsView ?? st.automateView ?? ""}`;
+    const startStop = stops.findIndex((st) => st.kind === "chapter" && st.id === "start");
+    const rangeOf = stops.map((st, k) => {
+      let a = k;
+      let b = k;
+      while (a > 0 && layoutKey(stops[a - 1]) === layoutKey(st)) a -= 1;
+      while (b < last && layoutKey(stops[b + 1]) === layoutKey(st)) b += 1;
+      if (st.kind === "chapter" && st.id === "start") return [startStop, startStop] as const; // footer: own motion
+      return [a, b] as const;
+    });
+    /** Drift for chapter `id`, measured across the range of the view it is showing. */
+    function driftFor(id: SubChapterId, current: number) {
+      let ref = chapterOf(stops[current]) === id ? current : -1;
+      if (ref < 0) {
+        stops.forEach((st, k) => {
+          if (st.kind === "chapter" && st.id === id && (ref < 0 || Math.abs(k - pos) < Math.abs(ref - pos))) ref = k;
+        });
+      }
+      const [a, b] = rangeOf[ref];
+      const half = (b - a) / 2 + 1;
+      return -DRIFT_PX * Math.max(-1, Math.min(1, (pos - (a + b) / 2) / half));
     }
 
     let destroyed = false;
@@ -235,9 +271,9 @@ export function initMappyExperience(): () => void {
 
     /** Feature flags the chapter components listen to (typing effect, gif start…). */
     function syncFlags() {
-      const stop = stops[selected];
-      const here =
-        visual !== "hub" && flightProgress >= 0.7 && stop?.kind === "chapter" && stop.id === visual ? stop : null;
+      // The view the open chapter is showing. While the next chapter wipes over it, it keeps its
+      // effects running until it is fully covered (closeVisual), so nothing resets on screen.
+      const here = visual !== "hub" && flightProgress >= 0.7 ? stopFor(visual) : null;
       const next = {
         website: Boolean(here && here.id === "website" && here.websiteView === "cta"),
         leads: Boolean(here && here.id === "leads" && here.leadsView !== "deck"),
@@ -262,13 +298,8 @@ export function initMappyExperience(): () => void {
       viewTweens.get(id)?.kill();
       viewTweens.delete(id);
       if (!content) return;
-      if (animate && gsapInstance) {
-        const tl = gsapInstance.timeline({ onComplete: () => viewTweens.delete(id) });
-        tl.fromTo(content, { y: forward ? 18 : -18 }, { y: 0, duration: 0.34, ease: "power2.out", clearProps: "y" });
-        viewTweens.set(id, tl);
-      } else if (gsapInstance) {
-        gsapInstance.set(content, { clearProps: "y" });
-      }
+      // No extra tween on the swap: the scroll drift already carries the content's motion.
+      if (gsapInstance && !animate) gsapInstance.set(content, { clearProps: "y" });
     }
 
     function syncViews(id: SubChapterId, animate: boolean, forward: boolean) {
@@ -489,7 +520,6 @@ export function initMappyExperience(): () => void {
       const seg = Math.min(last - 1, Math.floor(pos));
       const frac = pos - seg;
       let nextSelected: number;
-      let drift = 0;
       if (pos >= last) {
         nextSelected = last;
       } else if (sameChapter(seg)) {
@@ -503,12 +533,6 @@ export function initMappyExperience(): () => void {
         else if (dir > 0) nextSelected = Math.max(selected, fwd);
         else if (dir < 0) nextSelected = Math.min(selected, back);
         else nextSelected = selected;
-        const intoFooter = Boolean((stops[seg + 1] as ChapterStop).showFooter);
-        // Only while a switch is pending: the view leans the way the scroll is taking it.
-        if (!intoFooter) {
-          if (nextSelected === seg && frac < SWITCH_AT) drift = -DRIFT_PX * (frac / SWITCH_AT);
-          else if (nextSelected === seg + 1 && frac > 1 - SWITCH_AT) drift = DRIFT_PX * ((1 - frac) / SWITCH_AT);
-        }
       } else {
         nextSelected = clampStop(Math.round(p));
       }
@@ -528,7 +552,8 @@ export function initMappyExperience(): () => void {
 
       if (!wipe) setWipe(null);
       if (id === "hub" || progress <= 0.001) {
-        setDrift(null);
+        setDrift([]);
+        solvoOverlay.style.removeProperty("visibility");
         closeVisual();
       } else {
         if (!gsapInstance) {
@@ -551,7 +576,12 @@ export function initMappyExperience(): () => void {
         overlay.inert = !settled || Boolean(wipe) || (id === "start" && footerOpen);
         solvoOverlay.inert = true;
         if (wipe) setWipe(wipe.id, wipe.e);
-        setDrift(id, wipe ? 0 : drift);
+        const drifts: Array<readonly [SubChapterId, number]> = [[id, driftFor(id, nextSelected)]];
+        if (wipe) drifts.push([wipe.id, driftFor(wipe.id, nextSelected)]);
+        setDrift(drifts);
+        // Once a chapter fully covers the hero, stop rendering the hero (and its animation) below it.
+        if (settled) solvoOverlay.style.visibility = "hidden";
+        else solvoOverlay.style.removeProperty("visibility");
       }
       syncFlags();
     }
@@ -749,7 +779,8 @@ export function initMappyExperience(): () => void {
 
     return () => {
       destroyed = true;
-      setDrift(null);
+      setDrift([]);
+      solvoOverlay.style.removeProperty("visibility");
       if (idleHandle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleHandle);
       window.clearTimeout(idleFallbackTimer);
       window.clearTimeout(resizeTimer);
