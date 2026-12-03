@@ -704,9 +704,10 @@ export default function MappyExperience() {
               <div className="story-inner">
                 <div className="story-beat solvolab-copy" data-beat="solvolab-1">
                   <h1>
-                    Get found by <span className="solvolab-hero-accent">more customers.</span>
-                    <br />
-                    Build a business that runs better.
+                    <span className="hero-line">Get found by</span>{" "}
+                    <span className="hero-line solvolab-hero-accent">more customers.</span>{" "}
+                    <span className="hero-line">Build a business</span>{" "}
+                    <span className="hero-line">that runs better.</span>
                   </h1>
                   <div className="solvolab-lede-group">
                     <p className="solvolab-lede">
