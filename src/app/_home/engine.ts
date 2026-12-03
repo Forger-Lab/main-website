@@ -151,6 +151,7 @@ export function initMappyExperience(): () => void {
     let destroyed = false;
     let selected = -1; // discrete stop: Math.round(pos)
     let pos = 0; // continuous position in stop units
+    let lastPos = 0; // pos at the previous render, for scroll direction
     let visual: SubChapterId | "hub" = "hub"; // chapter currently drawn over the hub
     let flight: GsapTimeline | null = null; // scrubbed bubble → full-screen flight for `visual`
     let flightProgress = 0;
@@ -492,8 +493,16 @@ export function initMappyExperience(): () => void {
       if (pos >= last) {
         nextSelected = last;
       } else if (sameChapter(seg)) {
-        if (selected <= seg) nextSelected = frac >= SWITCH_AT ? seg + 1 : seg;
-        else nextSelected = frac <= 1 - SWITCH_AT ? seg : seg + 1;
+        // Direction decides the threshold: forwards switch at 25% in, backwards at 25% back. A view
+        // only ever changes in the direction of travel, so it can't flicker between the two.
+        const dir = Math.sign(pos - lastPos);
+        const fwd = frac >= SWITCH_AT ? seg + 1 : seg;
+        const back = frac <= 1 - SWITCH_AT ? seg : seg + 1;
+        const inSeg = selected === seg || selected === seg + 1;
+        if (!inSeg) nextSelected = dir < 0 ? back : fwd;
+        else if (dir > 0) nextSelected = Math.max(selected, fwd);
+        else if (dir < 0) nextSelected = Math.min(selected, back);
+        else nextSelected = selected;
         const intoFooter = Boolean((stops[seg + 1] as ChapterStop).showFooter);
         // Only while a switch is pending: the view leans the way the scroll is taking it.
         if (!intoFooter) {
@@ -503,6 +512,7 @@ export function initMappyExperience(): () => void {
       } else {
         nextSelected = clampStop(Math.round(p));
       }
+      lastPos = pos;
       const selectionChanged = nextSelected !== prevSelected;
       if (selectionChanged) {
         selected = nextSelected;
