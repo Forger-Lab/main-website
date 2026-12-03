@@ -1,0 +1,34 @@
+/* Hero animation (from public/assets/solvolab-hero-animation-brand.svg).
+   The designer's styles, scoped under .hero-anim with "ha-" names; timing and colours unchanged. */
+.hero-anim text {font-family: var(--font-hanken), 'Segoe UI', Arial, sans-serif; fill:#1A1328;}
+.hero-anim .ha-note-title {font-size:22px;font-weight:600;font-style:italic;letter-spacing:-.5px;}
+.hero-anim .ha-note {font-size:16px;fill:#645E6C;}
+.hero-anim .ha-technical {stroke:#A69AB5;stroke-width:.8;opacity:.43;fill:none;}
+.hero-anim .ha-outline {stroke:#1A1328;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.hero-anim .ha-route {stroke:#5E3FD1;stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.hero-anim .ha-signal1 {stroke-dasharray:1;stroke-dashoffset:1;animation: ha-flow1 9s ease-in-out infinite;}
+.hero-anim .ha-signal2 {stroke-dasharray:1;stroke-dashoffset:1;animation: ha-flow2 9s ease-in-out infinite;}
+.hero-anim .ha-search-focus {animation: ha-search 9s ease-in-out infinite;}
+.hero-anim .ha-web-focus {animation: ha-website 9s ease-in-out infinite;}
+.hero-anim .ha-crm-focus {animation: ha-crm 9s ease-in-out infinite;}
+.hero-anim .ha-calendar-focus {animation: ha-calendar 9s ease-in-out infinite;}
+.hero-anim .ha-report-focus {animation: ha-report 9s ease-in-out infinite;}
+.hero-anim .ha-spark {animation: ha-spark 9s ease-in-out infinite;transform-origin:89px 78px;}
+.hero-anim .ha-cursor {animation: ha-cursor 9s steps(1,end) infinite;}
+.hero-anim .ha-enquiry {animation: ha-enquiry 9s ease-in-out infinite;}
+@keyframes ha-flow1 {0%,15%{stroke-dashoffset:1;opacity:0} 16%{opacity:1} 36%,83%{stroke-dashoffset:0;opacity:1} 94%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ha-flow2 {0%,42%{stroke-dashoffset:1;opacity:0} 43%{opacity:1} 61%,83%{stroke-dashoffset:0;opacity:1} 94%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ha-search {0%,100%{opacity:0} 5%,17%{opacity:1} 27%{opacity:0}}
+@keyframes ha-website {0%,29%,53%,100%{opacity:0} 36%,45%{opacity:1}}
+@keyframes ha-crm {0%,57%,79%,100%{opacity:0} 62%,72%{opacity:1}}
+@keyframes ha-calendar {0%,65%,86%,100%{opacity:0} 70%,79%{opacity:1}}
+@keyframes ha-report {0%,73%,95%,100%{opacity:0} 78%,88%{opacity:1}}
+@keyframes ha-spark {0%,23%,100%{opacity:.2} 7%,15%{opacity:1}}
+@keyframes ha-cursor {0%,8%,16%,24%,100%{opacity:0}4%,12%,20%{opacity:1}}
+@keyframes ha-enquiry {0%,30%,53%,100%{opacity:0}36%,46%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero-anim .ha-signal1,.hero-anim .ha-signal2{animation:none;stroke-dashoffset:0;opacity:1}.hero-anim .ha-search-focus,.hero-anim .ha-web-focus,.hero-anim .ha-crm-focus,.hero-anim .ha-calendar-focus,.hero-anim .ha-report-focus,.hero-anim .ha-cursor,.hero-anim .ha-enquiry{animation:none;opacity:0}.hero-anim .ha-spark{animation:none;opacity:1}}
+
+/* Pause/resume control (WCAG 2.2.2: a looping animation needs a way to stop it). */
+.hero-anim.is-paused * {
+  animation-play-state: paused !important;
+}

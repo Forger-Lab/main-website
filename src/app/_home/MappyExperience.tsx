@@ -13,6 +13,7 @@ import {
 import GravityPlayground from "./GravityPlayground";
 import { GetFoundLogoBand } from "./GetFoundLogos";
 import { AutomateShowcase } from "./AutomateShowcase";
+import HeroAnimation from "./HeroAnimation";
 import { initMappyExperience } from "./engine";
 import { CASES, MARKETS } from "@/lib/cases";
 import { SERVICES } from "@/lib/services";
@@ -715,6 +716,14 @@ export default function MappyExperience() {
                       <span className="solvolab-lede-highlight">everyday operations</span>, we help your business do{" "}
                       <span className="solvolab-lede-highlight">more with less</span>.
                     </p>
+                    <button
+                      type="button"
+                      className="get-mappy-button get-mappy-button-hero"
+                      data-scene="start"
+                      data-hub-bubble="start"
+                    >
+                      Get free audit
+                    </button>
                     <div className="solvolab-chips" aria-label="Core capabilities">
                       <div className="solvolab-chips-row">
                         {[
@@ -741,107 +750,7 @@ export default function MappyExperience() {
                   </div>
                 </div>
 
-                <nav className="solvo-flowchart-card" aria-label="SolvoLab growth process flowchart">
-                  <div className="solvo-flow-head">
-                    <Image src="/brand/original/mark.png" alt="" width={26} height={24} sizes="26px" priority />
-                    <span>How do we do it?</span>
-                  </div>
-
-                  <div className="solvo-flow-canvas">
-                    <button
-                      type="button"
-                      className="solvo-flow-bubble"
-                      data-scene="website"
-                      data-hub-bubble="website"
-                      style={
-                        {
-                          "--tone": CHAPTER_META.website.tone,
-                          "--bubble-ink": CHAPTER_META.website.bubbleInk,
-                          "--bubble-bg": CHAPTER_META.website.bubbleBg ?? CHAPTER_META.website.tone,
-                          "--bubble-border": CHAPTER_META.website.bubbleBorder ?? "transparent",
-                        } as React.CSSProperties
-                      }
-                    >
-                      {CHAPTER_META.website.pillLabel}
-                    </button>
-
-                    <div className="solvo-flow-connector" aria-hidden="true">
-                      <svg viewBox="0 0 24 28">
-                        <path d="M12 2V22M6 17L12 24L18 17" />
-                      </svg>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="solvo-flow-bubble"
-                      data-scene="leads"
-                      data-hub-bubble="leads"
-                      style={
-                        {
-                          "--tone": CHAPTER_META.leads.tone,
-                          "--bubble-ink": CHAPTER_META.leads.bubbleInk,
-                          "--bubble-bg": CHAPTER_META.leads.bubbleBg ?? CHAPTER_META.leads.tone,
-                          "--bubble-border": CHAPTER_META.leads.bubbleBorder ?? "transparent",
-                        } as React.CSSProperties
-                      }
-                    >
-                      {CHAPTER_META.leads.pillLabel}
-                    </button>
-
-                    <div className="solvo-flow-connector" aria-hidden="true">
-                      <svg viewBox="0 0 24 28">
-                        <path d="M12 2V22M6 17L12 24L18 17" />
-                      </svg>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="solvo-flow-bubble"
-                      data-scene="automate"
-                      data-hub-bubble="automate"
-                      style={
-                        {
-                          "--tone": CHAPTER_META.automate.tone,
-                          "--bubble-ink": CHAPTER_META.automate.bubbleInk,
-                          "--bubble-bg": CHAPTER_META.automate.bubbleBg ?? CHAPTER_META.automate.tone,
-                          "--bubble-border": CHAPTER_META.automate.bubbleBorder ?? "transparent",
-                        } as React.CSSProperties
-                      }
-                    >
-                      {CHAPTER_META.automate.pillLabel}
-                    </button>
-
-                    <div className="solvo-flow-divider" aria-hidden="true">
-                      <span>Proof</span>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="solvo-flow-bubble is-compact"
-                      data-scene="clients"
-                      data-hub-bubble="clients"
-                      style={
-                        {
-                          "--tone": CHAPTER_META.clients.tone,
-                          "--bubble-ink": CHAPTER_META.clients.bubbleInk,
-                          "--bubble-bg": CHAPTER_META.clients.bubbleBg ?? CHAPTER_META.clients.tone,
-                          "--bubble-border": CHAPTER_META.clients.bubbleBorder ?? "transparent",
-                        } as React.CSSProperties
-                      }
-                    >
-                      {CHAPTER_META.clients.pillLabel}
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="get-mappy-button get-mappy-button-card"
-                    data-scene="start"
-                    data-hub-bubble="start"
-                  >
-                    Get free audit
-                  </button>
-                </nav>
+                <HeroAnimation />
 
                 <button
                   type="button"

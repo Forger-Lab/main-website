@@ -4915,3 +4915,117 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .site-footer-inner
     transform: translateX(0);
   }
 }
+
+/* ---------- Hero: animated illustration + CTA under the heading ---------- */
+/* The illustration replaces the old "How do we do it?" card. It is drawn for a light ground, so
+   it sits on a canvas-coloured panel; its notes are 16px at 860px wide, so the panel takes the
+   larger share of the hero and is sized from the viewport height to keep the hero on one screen. */
+@media (min-width: 961px) {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    max-width: 1440px;
+  }
+}
+
+/* One left edge for heading, lede, button and chips. */
+.mappy-solvo-root .solvolab-lede-group,
+.mappy-solvo-root .solvolab-chips {
+  align-items: flex-start;
+}
+
+.mappy-solvo-root .hero-visual {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: min(860px, calc((100dvh - 200px) * 1.2647));
+  justify-self: center;
+  padding: clamp(6px, 1vw, 14px);
+  border-radius: 28px;
+  background: #F7F3EE;
+  box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.55);
+}
+
+.mappy-solvo-root .hero-anim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mappy-solvo-root .hero-anim-toggle {
+  position: absolute;
+  right: clamp(10px, 1.4vw, 18px);
+  bottom: clamp(10px, 1.4vw, 18px);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(26, 19, 40, 0.18);
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #1A1328;
+  cursor: pointer;
+  transition: border-color 0.14s var(--mappy-ease), background-color 0.14s var(--mappy-ease);
+}
+
+.mappy-solvo-root .hero-anim-toggle:hover {
+  border-color: #5E3FD1;
+}
+
+.mappy-solvo-root .hero-anim-toggle:focus-visible {
+  outline: 2.5px solid #5E3FD1;
+  outline-offset: 3px;
+}
+
+.mappy-solvo-root .hero-anim-toggle svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Nothing loops under reduced motion (the SVG stills itself), so there is nothing to pause. */
+@media (prefers-reduced-motion: reduce) {
+  .mappy-solvo-root .hero-anim-toggle {
+    display: none;
+  }
+}
+
+/* Primary action directly under the heading and lede, light on the dark hero. */
+.mappy-solvo-root .get-mappy-button.get-mappy-button-hero {
+  align-self: flex-start;
+  min-height: 52px;
+  padding: 0 28px;
+  border-color: #F7F3EE;
+  background: #F7F3EE;
+  color: #140B1E;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mappy-solvo-root .get-mappy-button.get-mappy-button-hero:hover {
+    border-color: #FFFFFF;
+    background: #FFFFFF;
+    color: #140B1E;
+  }
+}
+
+.mappy-solvo-root .get-mappy-button.get-mappy-button-hero:focus-visible {
+  outline: 3px solid #F488E1;
+  outline-offset: 3px;
+}
+
+@media (max-width: 960px) {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .hero-visual {
+    max-width: 640px;
+  }
+}
+
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .hero-visual {
+  width: min(100%, 760px);
+  max-width: min(100%, 760px);
+  margin-inline: auto;
+  border-radius: 20px;
+}
