@@ -419,7 +419,7 @@ export function initMappyExperience(): () => void {
         .fromTo(overlay, { clipPath: destination.clip }, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.54 }, 0);
       if (inner) {
         // Content is in place inside the opening window from the start: never an empty panel.
-        flight.fromTo(inner, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: "power2.out" }, 0.02);
+        flight.fromTo(inner, { autoAlpha: 1, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.54, ease: "power2.out" }, 0);
       }
     }
 
@@ -675,14 +675,14 @@ export function initMappyExperience(): () => void {
     }
     layout();
     measure();
+    // A link to a chapter (/#leads) lands on it straight away; render() loads GSAP itself if needed.
     const initial = getHashScene();
-    if (initial) {
-      void loadGsap().then(() => {
-        if (!destroyed) goToChapter(initial, true);
-      });
+    if (initial && initial !== "solvolab") {
+      goToChapter(initial, true);
+    } else {
+      pos = posFromScroll(window.scrollY);
+      render();
     }
-    pos = posFromScroll(window.scrollY);
-    render();
 
     const warmGsap = () => void loadGsap();
     let idleHandle = 0;
