@@ -161,6 +161,20 @@ export function initMappyExperience(): () => void {
     };
     const scrollForPos = (p: number) => Math.round(base + p * stepPx);
 
+    /**
+     * Scroll position -> story position, with hold zones (the Apple pattern). Each stop owns a
+     * stretch of scroll on either side where nothing moves; the transition to the next stop plays
+     * only through the middle of the segment, eased at both ends. Wherever the reader stops, the
+     * scene is either fully settled or visibly mid-move under their own hand: nothing snaps.
+     */
+    const HOLD = 0.18;
+    const storyPos = (raw: number) => {
+      const i = Math.floor(raw);
+      if (i >= last) return last;
+      const u = Math.max(0, Math.min(1, (raw - i - HOLD) / (1 - 2 * HOLD)));
+      return i + u * u * (3 - 2 * u);
+    };
+
     // ---------- small helpers ----------
     const clearSolvoInnerTransform = () => {
       solvoInner.style.removeProperty("transform");
@@ -401,7 +415,7 @@ export function initMappyExperience(): () => void {
 
     /** Draw the chapter for continuous position `p`. Cheap and idempotent: safe to call every frame. */
     function render() {
-      const p = pos;
+      const p = storyPos(pos);
       const i = Math.min(last - 1, Math.floor(p));
       const t = p - i;
       const a = chapterOf(stops[i]);
@@ -495,47 +509,11 @@ export function initMappyExperience(): () => void {
       scrollToPos(target, { duration: 0.8 });
     }
 
-    // Directional snap: once scrolling settles between two stops, finish the move in the direction
-    // the user was heading (or fall back if they barely moved). Never runs while input is active.
-    let lastY = window.scrollY;
-    let scrollDir = 0;
-    let touching = false;
-    let snapTimer = 0;
-    const trySnap = () => {
-      snapTimer = 0;
-      if (destroyed || touching) return;
-      if (lenis?.isScrolling) {
-        armSnap();
-        return;
-      }
-      const nearest = Math.round(pos);
-      if (Math.abs(pos - nearest) < 0.004) return;
-      const frac = pos - Math.floor(pos);
-      const target =
-        frac < 0.05 || frac > 0.95 ? nearest : scrollDir > 0 ? Math.ceil(pos) : Math.floor(pos);
-      scrollToPos(target, { duration: 0.6 });
-    };
-    const armSnap = () => {
-      window.clearTimeout(snapTimer);
-      snapTimer = window.setTimeout(trySnap, 160);
-    };
-
+    // No snapping. The page goes exactly where the reader puts it, and never moves on its own
+    // afterwards; hold zones (see storyPos) make every resting point look deliberate instead.
     const onScroll = () => {
-      const y = window.scrollY;
-      if (y !== lastY) scrollDir = y > lastY ? 1 : -1;
-      lastY = y;
-      pos = posFromScroll(y);
+      pos = posFromScroll(window.scrollY);
       render();
-      armSnap();
-    };
-
-    const onTouchStart = () => {
-      touching = true;
-      window.clearTimeout(snapTimer);
-    };
-    const onTouchEnd = () => {
-      touching = false;
-      armSnap();
     };
 
     const isMenuOpen = () => Boolean(document.querySelector(".mmenu.open"));
@@ -678,9 +656,6 @@ export function initMappyExperience(): () => void {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("wheel", warmGsap, { passive: true, once: true });
     window.addEventListener("touchstart", warmGsap, { passive: true, once: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     window.addEventListener("hashchange", onHash);
@@ -690,7 +665,6 @@ export function initMappyExperience(): () => void {
       destroyed = true;
       if (idleHandle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleHandle);
       window.clearTimeout(idleFallbackTimer);
-      window.clearTimeout(snapTimer);
       window.clearTimeout(resizeTimer);
       window.cancelAnimationFrame(hashRaf);
       document.removeEventListener("click", onClick);
@@ -698,9 +672,6 @@ export function initMappyExperience(): () => void {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("wheel", warmGsap);
       window.removeEventListener("touchstart", warmGsap);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchcancel", onTouchEnd);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("hashchange", onHash);
