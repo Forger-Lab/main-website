@@ -79,7 +79,6 @@ export function initMappyExperience(): () => void {
     html.classList.add("cinematic-mode");
 
     type SubChapterId = Exclude<ChapterId, "solvolab">;
-    const SUB_CHAPTER_IDS: readonly SubChapterId[] = ["website", "leads", "automate", "clients", "start"];
 
     type StoryStop =
       | { kind: "hub"; focusBubble: SubChapterId }
@@ -94,8 +93,8 @@ export function initMappyExperience(): () => void {
         };
     type ChapterStop = Extract<StoryStop, { kind: "chapter" }>;
 
-    // STOP_SCROLL viewports of scroll per stop. Between two chapters the current one shrinks back into its
-    // bubble over the first half of the segment and the next one opens over the second half.
+    // STOP_SCROLL viewports of scroll per stop. Moving to the next chapter (from the hero too), it
+    // rises over the current one with its content already in place.
     const stops: readonly StoryStop[] = [
       { kind: "hub", focusBubble: "website" },
       { kind: "chapter", id: "website", websiteView: "intro" },
@@ -146,7 +145,6 @@ export function initMappyExperience(): () => void {
     let automateShowcaseActive = false;
     let footerOpen = false;
     let lastLeadIndex = -1;
-    const destinations = new Map<SubChapterId, { clip: string; origin: string }>();
 
     const footerLayer = document.querySelector<HTMLElement>("[data-home-footer-layer]");
     const footerPanel = footerLayer?.querySelector<HTMLElement>("[data-home-footer]") ?? null;
@@ -188,6 +186,7 @@ export function initMappyExperience(): () => void {
     const clearSolvoInnerTransform = () => {
       solvoInner.style.removeProperty("transform");
       solvoInner.style.removeProperty("transform-origin");
+      solvoInner.style.removeProperty("opacity");
     };
 
     function setHubFocus(focusId?: SubChapterId) {
@@ -195,30 +194,6 @@ export function initMappyExperience(): () => void {
         if (focusId && el.dataset.hubBubble === focusId) el.dataset.nextStep = "true";
         else delete el.dataset.nextStep;
       });
-    }
-
-    function measure() {
-      clearSolvoInnerTransform();
-      const vp = viewport!.getBoundingClientRect();
-      for (const id of SUB_CHAPTER_IDS) {
-        const bubble = solvoOverlay.querySelector<HTMLElement>(`[data-hub-bubble="${id}"]`);
-        if (bubble && vp.width > 0 && vp.height > 0) {
-          const r = bubble.getBoundingClientRect();
-          const top = Math.max(0, r.top - vp.top);
-          const right = Math.max(0, vp.right - r.right);
-          const bottom = Math.max(0, vp.bottom - r.bottom);
-          const left = Math.max(0, r.left - vp.left);
-          const radius = Math.round(Math.min(r.height / 2, 24));
-          const cx = Math.round(r.left + r.width / 2 - vp.left);
-          const cy = Math.round(r.top + r.height / 2 - vp.top);
-          destinations.set(id, {
-            clip: `inset(${Math.round(top)}px ${Math.round(right)}px ${Math.round(bottom)}px ${Math.round(left)}px round ${radius}px)`,
-            origin: `${cx}px ${cy}px`,
-          });
-        } else {
-          destinations.set(id, { clip: "inset(42% 20% 42% 52% round 22px)", origin: "66% 50%" });
-        }
-      }
     }
 
     const emit = (name: string, detail: unknown) => document.dispatchEvent(new CustomEvent(name, { detail }));
@@ -401,26 +376,25 @@ export function initMappyExperience(): () => void {
       visual = "hub";
     }
 
+    /**
+     * Hero -> first chapter uses the same move as every chapter change: the chapter rises over the
+     * hero with its content already in place (slight parallax), while the hero eases up and dims.
+     * Linear here because the scroll position is already eased by storyPos().
+     */
     function openVisual(id: SubChapterId) {
       const gsap = gsapInstance!;
-      measure();
       const overlay = overlays.get(id)!;
       const inner = overlay.querySelector<HTMLElement>(".story-inner");
-      const destination = destinations.get(id) ?? { clip: "inset(42% 20% 42% 52% round 22px)", origin: "66% 50%" };
       visual = id;
       syncViews(id, false, true);
       overlay.scrollTop = 0;
       overlay.hidden = false;
-      gsap.set(overlay, { zIndex: 3, visibility: "visible", clipPath: destination.clip });
-      gsap.set(solvoInner, { transformOrigin: destination.origin });
-      flight = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } });
+      gsap.set(overlay, { zIndex: 3, visibility: "visible", clipPath: "inset(100% 0% 0% 0%)" });
+      flight = gsap.timeline({ paused: true, defaults: { ease: "none", duration: 1 } });
       flight
-        .fromTo(solvoInner, { scale: 1 }, { scale: 1.12, duration: 0.54 }, 0)
-        .fromTo(overlay, { clipPath: destination.clip }, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.54 }, 0);
-      if (inner) {
-        // Content is in place inside the opening window from the start: never an empty panel.
-        flight.fromTo(inner, { autoAlpha: 1, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.54, ease: "power2.out" }, 0);
-      }
+        .fromTo(overlay, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, 0)
+        .fromTo(solvoInner, { y: 0, opacity: 1 }, { y: -72, opacity: 0.55 }, 0);
+      if (inner) flight.fromTo(inner, { autoAlpha: 1, y: 56 }, { autoAlpha: 1, y: 0 }, 0);
     }
 
     // Chapter -> chapter: the next chapter rises over the current one with its content already in
@@ -657,7 +631,7 @@ export function initMappyExperience(): () => void {
         lastW = w;
         lastH = h;
         const keep = pos;
-        closeVisual(); // re-measure the bubbles on the next render
+        closeVisual(); // rebuild the chapter timeline at the new size on the next render
         layout();
         scrollToPos(keep, { immediate: true });
       }, 150);
@@ -674,7 +648,6 @@ export function initMappyExperience(): () => void {
       delete footerLayer.dataset.open;
     }
     layout();
-    measure();
     // A link to a chapter (/#leads) lands on it straight away; render() loads GSAP itself if needed.
     const initial = getHashScene();
     if (initial && initial !== "solvolab") {
