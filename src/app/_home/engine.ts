@@ -79,7 +79,6 @@ export function initMappyExperience(): () => void {
     html.classList.add("cinematic-mode");
 
     type SubChapterId = Exclude<ChapterId, "solvolab">;
-    const SUB_CHAPTER_IDS: readonly SubChapterId[] = ["website", "leads", "automate", "clients", "start"];
 
     type StoryStop =
       | { kind: "hub"; focusBubble: SubChapterId }
@@ -94,8 +93,8 @@ export function initMappyExperience(): () => void {
         };
     type ChapterStop = Extract<StoryStop, { kind: "chapter" }>;
 
-    // One viewport of scroll per stop. Between two chapters the current one shrinks back into its
-    // bubble over the first half of the segment and the next one opens over the second half.
+    // STOP_SCROLL viewports of scroll per stop. Moving to the next chapter (from the hero too), it
+    // rises over the current one with its content already in place.
     const stops: readonly StoryStop[] = [
       { kind: "hub", focusBubble: "website" },
       { kind: "chapter", id: "website", websiteView: "intro" },
@@ -122,7 +121,13 @@ export function initMappyExperience(): () => void {
     const stopFor = (id: SubChapterId): ChapterStop => {
       const s = stops[selected];
       if (s && s.kind === "chapter" && s.id === id) return s;
-      return stops[stopIndexForChapter(id)] as ChapterStop;
+      // Not inside this chapter: use its stop nearest the reader, so coming back up into a chapter
+      // shows the view they left it on (e.g. the last lead card), not its first view.
+      let best = -1;
+      stops.forEach((st, k) => {
+        if (st.kind === "chapter" && st.id === id && (best < 0 || Math.abs(k - selected) < Math.abs(best - selected))) best = k;
+      });
+      return stops[best >= 0 ? best : stopIndexForChapter(id)] as ChapterStop;
     };
 
     let destroyed = false;
@@ -133,24 +138,25 @@ export function initMappyExperience(): () => void {
     let flightProgress = 0;
     let footerChange: GsapTimeline | null = null;
     const viewTweens = new Map<string, GsapTimeline>();
-    let physicsActive = false;
     let websiteCtaActive = false;
     let leadsIntroActive = false;
     let automateIntroActive = false;
     let automateShowcaseActive = false;
     let footerOpen = false;
     let lastLeadIndex = -1;
-    const destinations = new Map<SubChapterId, { clip: string; origin: string }>();
 
     const footerLayer = document.querySelector<HTMLElement>("[data-home-footer-layer]");
     const footerPanel = footerLayer?.querySelector<HTMLElement>("[data-home-footer]") ?? null;
     const footerBackdrop = footerLayer?.querySelector<HTMLElement>("[data-home-footer-backdrop]") ?? null;
 
     // ---------- geometry ----------
-    let stepPx = window.innerHeight;
+    // Scroll distance per stop, in viewports. At 1 a single trackpad flick (momentum included)
+    // carried the reader through two sections; at 1.4 one ordinary flick completes about one.
+    const STOP_SCROLL = 1.4;
+    let stepPx = window.innerHeight * STOP_SCROLL;
     let base = 0;
     const layout = () => {
-      stepPx = Math.max(1, window.innerHeight);
+      stepPx = Math.max(1, window.innerHeight * STOP_SCROLL);
       experience.style.setProperty("--story-distance", `${last * stepPx}px`);
       base = experience.getBoundingClientRect().top + window.scrollY;
     };
@@ -161,10 +167,25 @@ export function initMappyExperience(): () => void {
     };
     const scrollForPos = (p: number) => Math.round(base + p * stepPx);
 
+    /**
+     * Scroll position -> story position, with hold zones (the Apple pattern). Each stop owns a
+     * stretch of scroll on either side where nothing moves; the transition to the next stop plays
+     * only through the middle of the segment, eased at both ends. Wherever the reader stops, the
+     * scene is either fully settled or visibly mid-move under their own hand: nothing snaps.
+     */
+    const HOLD = 0.18;
+    const storyPos = (raw: number) => {
+      const i = Math.floor(raw);
+      if (i >= last) return last;
+      const u = Math.max(0, Math.min(1, (raw - i - HOLD) / (1 - 2 * HOLD)));
+      return i + u * u * (3 - 2 * u);
+    };
+
     // ---------- small helpers ----------
     const clearSolvoInnerTransform = () => {
       solvoInner.style.removeProperty("transform");
       solvoInner.style.removeProperty("transform-origin");
+      solvoInner.style.removeProperty("opacity");
     };
 
     function setHubFocus(focusId?: SubChapterId) {
@@ -174,33 +195,9 @@ export function initMappyExperience(): () => void {
       });
     }
 
-    function measure() {
-      clearSolvoInnerTransform();
-      const vp = viewport!.getBoundingClientRect();
-      for (const id of SUB_CHAPTER_IDS) {
-        const bubble = solvoOverlay.querySelector<HTMLElement>(`[data-hub-bubble="${id}"]`);
-        if (bubble && vp.width > 0 && vp.height > 0) {
-          const r = bubble.getBoundingClientRect();
-          const top = Math.max(0, r.top - vp.top);
-          const right = Math.max(0, vp.right - r.right);
-          const bottom = Math.max(0, vp.bottom - r.bottom);
-          const left = Math.max(0, r.left - vp.left);
-          const radius = Math.round(Math.min(r.height / 2, 24));
-          const cx = Math.round(r.left + r.width / 2 - vp.left);
-          const cy = Math.round(r.top + r.height / 2 - vp.top);
-          destinations.set(id, {
-            clip: `inset(${Math.round(top)}px ${Math.round(right)}px ${Math.round(bottom)}px ${Math.round(left)}px round ${radius}px)`,
-            origin: `${cx}px ${cy}px`,
-          });
-        } else {
-          destinations.set(id, { clip: "inset(42% 20% 42% 52% round 22px)", origin: "66% 50%" });
-        }
-      }
-    }
-
     const emit = (name: string, detail: unknown) => document.dispatchEvent(new CustomEvent(name, { detail }));
 
-    /** Feature flags the chapter components listen to (typing effect, gif start, physics…). */
+    /** Feature flags the chapter components listen to (typing effect, gif start…). */
     function syncFlags() {
       const stop = stops[selected];
       const here =
@@ -210,7 +207,6 @@ export function initMappyExperience(): () => void {
         leads: Boolean(here && here.id === "leads" && here.leadsView !== "deck"),
         automateIntro: Boolean(here && here.id === "automate" && here.automateView !== "showcase"),
         automateShowcase: Boolean(here && here.id === "automate" && here.automateView === "showcase"),
-        physics: Boolean(here && here.id === "clients"),
       };
       if (next.website !== websiteCtaActive) emit("mappy:website-cta-active", { active: (websiteCtaActive = next.website) });
       if (next.leads !== leadsIntroActive) emit("mappy:leads-intro-active", { active: (leadsIntroActive = next.leads) });
@@ -218,7 +214,6 @@ export function initMappyExperience(): () => void {
         emit("mappy:automate-intro-active", { active: (automateIntroActive = next.automateIntro) });
       if (next.automateShowcase !== automateShowcaseActive)
         emit("mappy:automate-showcase-active", { active: (automateShowcaseActive = next.automateShowcase) });
-      if (next.physics !== physicsActive) emit("mappy:faq-physics", { active: (physicsActive = next.physics) });
     }
 
     // ---------- in-chapter view swaps (short, non-blocking tweens) ----------
@@ -378,48 +373,78 @@ export function initMappyExperience(): () => void {
       visual = "hub";
     }
 
+    /**
+     * Hero -> first chapter uses the same move as every chapter change: the chapter rises over the
+     * hero with its content already in place (slight parallax), while the hero eases up and dims.
+     * Linear here because the scroll position is already eased by storyPos().
+     */
     function openVisual(id: SubChapterId) {
       const gsap = gsapInstance!;
-      measure();
       const overlay = overlays.get(id)!;
       const inner = overlay.querySelector<HTMLElement>(".story-inner");
-      const destination = destinations.get(id) ?? { clip: "inset(42% 20% 42% 52% round 22px)", origin: "66% 50%" };
       visual = id;
       syncViews(id, false, true);
       overlay.scrollTop = 0;
       overlay.hidden = false;
-      gsap.set(overlay, { zIndex: 3, visibility: "visible", clipPath: destination.clip });
-      gsap.set(solvoInner, { transformOrigin: destination.origin });
-      flight = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } });
+      gsap.set(overlay, { zIndex: 3, visibility: "visible", clipPath: "inset(100% 0% 0% 0%)" });
+      flight = gsap.timeline({ paused: true, defaults: { ease: "none", duration: 1 } });
       flight
-        .fromTo(solvoInner, { scale: 1 }, { scale: 1.12, duration: 0.54 }, 0)
-        .fromTo(overlay, { clipPath: destination.clip }, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.54 }, 0);
-      if (inner) {
-        flight.fromTo(inner, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.24, ease: "power2.out" }, 0.54);
+        .fromTo(overlay, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" }, 0)
+        .fromTo(solvoInner, { y: 0, opacity: 1 }, { y: -72, opacity: 0.55 }, 0);
+      if (inner) flight.fromTo(inner, { autoAlpha: 1, y: 56 }, { autoAlpha: 1, y: 0 }, 0);
+    }
+
+    // Chapter -> chapter: the next chapter rises over the current one with its content already in
+    // place, so every frame shows real content (no collapse-to-empty-then-open in between).
+    let wipeId: SubChapterId | null = null;
+    function setWipe(id: SubChapterId | null, e = 0) {
+      const gsap = gsapInstance;
+      if (wipeId && wipeId !== id) {
+        const o = overlays.get(wipeId)!;
+        const inn = o.querySelector<HTMLElement>(".story-inner");
+        if (wipeId !== visual) {
+          o.hidden = true;
+          o.inert = true;
+        }
+        gsap?.set(o, { clearProps: "visibility,clipPath,zIndex" });
+        if (inn) gsap?.set(inn, { clearProps: "visibility,opacity,y,transform" });
+        wipeId = null;
       }
+      if (!id || !gsap) return;
+      const o = overlays.get(id)!;
+      const inn = o.querySelector<HTMLElement>(".story-inner");
+      if (wipeId !== id) {
+        wipeId = id;
+        syncViews(id, false, true);
+        o.scrollTop = 0;
+        o.hidden = false;
+        o.inert = true;
+      }
+      gsap.set(o, { zIndex: 4, visibility: "visible", clipPath: `inset(${((1 - e) * 100).toFixed(3)}% 0% 0% 0%)` });
+      if (inn) gsap.set(inn, { autoAlpha: 1, y: (1 - e) * 56 });
     }
 
     /** Draw the chapter for continuous position `p`. Cheap and idempotent: safe to call every frame. */
     function render() {
-      const p = pos;
+      const p = storyPos(pos);
       const i = Math.min(last - 1, Math.floor(p));
       const t = p - i;
       const a = chapterOf(stops[i]);
       const b = chapterOf(stops[i + 1]);
       let id: SubChapterId | "hub";
       let progress: number;
+      let wipe: { id: SubChapterId; e: number } | null = null;
       if (a === b) {
         id = a;
         progress = 1;
       } else if (a === "hub") {
         id = b;
         progress = t;
-      } else if (t < 0.5) {
-        id = a;
-        progress = 1 - 2 * t;
       } else {
-        id = b;
-        progress = 2 * t - 1;
+        // Chapter -> chapter: `a` stays fully open underneath while `b` wipes up over it.
+        id = a;
+        progress = 1;
+        if (t > 0.001 && b !== "hub") wipe = { id: b, e: t };
       }
 
       const prevSelected = selected;
@@ -437,6 +462,7 @@ export function initMappyExperience(): () => void {
         emit("mappy:scenechange", { id: railId });
       }
 
+      if (!wipe) setWipe(null);
       if (id === "hub" || progress <= 0.001) {
         closeVisual();
       } else {
@@ -457,8 +483,9 @@ export function initMappyExperience(): () => void {
         const overlay = overlays.get(id)!;
         const settled = progress >= 0.999;
         overlay.style.overflowY = settled ? "" : "hidden";
-        overlay.inert = !settled || (id === "start" && footerOpen);
+        overlay.inert = !settled || Boolean(wipe) || (id === "start" && footerOpen);
         solvoOverlay.inert = true;
+        if (wipe) setWipe(wipe.id, wipe.e);
       }
       syncFlags();
     }
@@ -466,7 +493,7 @@ export function initMappyExperience(): () => void {
     // ---------- scrolling ----------
     const lenis = mqReduced.matches
       ? null
-      : new Lenis({ autoRaf: true, allowNestedScroll: true, anchors: false, lerp: 0.1 });
+      : new Lenis({ autoRaf: true, allowNestedScroll: true, anchors: false, lerp: 0.085 });
     window.__lenis = lenis ?? undefined;
     const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
@@ -495,47 +522,11 @@ export function initMappyExperience(): () => void {
       scrollToPos(target, { duration: 0.8 });
     }
 
-    // Directional snap: once scrolling settles between two stops, finish the move in the direction
-    // the user was heading (or fall back if they barely moved). Never runs while input is active.
-    let lastY = window.scrollY;
-    let scrollDir = 0;
-    let touching = false;
-    let snapTimer = 0;
-    const trySnap = () => {
-      snapTimer = 0;
-      if (destroyed || touching) return;
-      if (lenis?.isScrolling) {
-        armSnap();
-        return;
-      }
-      const nearest = Math.round(pos);
-      if (Math.abs(pos - nearest) < 0.004) return;
-      const frac = pos - Math.floor(pos);
-      const target =
-        frac < 0.05 || frac > 0.95 ? nearest : scrollDir > 0 ? Math.ceil(pos) : Math.floor(pos);
-      scrollToPos(target, { duration: 0.6 });
-    };
-    const armSnap = () => {
-      window.clearTimeout(snapTimer);
-      snapTimer = window.setTimeout(trySnap, 160);
-    };
-
+    // No snapping. The page goes exactly where the reader puts it, and never moves on its own
+    // afterwards; hold zones (see storyPos) make every resting point look deliberate instead.
     const onScroll = () => {
-      const y = window.scrollY;
-      if (y !== lastY) scrollDir = y > lastY ? 1 : -1;
-      lastY = y;
-      pos = posFromScroll(y);
+      pos = posFromScroll(window.scrollY);
       render();
-      armSnap();
-    };
-
-    const onTouchStart = () => {
-      touching = true;
-      window.clearTimeout(snapTimer);
-    };
-    const onTouchEnd = () => {
-      touching = false;
-      armSnap();
     };
 
     const isMenuOpen = () => Boolean(document.querySelector(".mmenu.open"));
@@ -577,7 +568,7 @@ export function initMappyExperience(): () => void {
       const from =
         keyTarget !== null && lenis?.isScrolling ? keyTarget : dir > 0 ? Math.floor(pos + 0.001) : Math.ceil(pos - 0.001);
       keyTarget = clampStop(from + dir);
-      scrollToPos(keyTarget, { duration: 0.8 });
+      scrollToPos(keyTarget, { duration: 1 });
     };
 
     const plainClick = (e: MouseEvent) => !e.button && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey;
@@ -637,7 +628,7 @@ export function initMappyExperience(): () => void {
         lastW = w;
         lastH = h;
         const keep = pos;
-        closeVisual(); // re-measure the bubbles on the next render
+        closeVisual(); // rebuild the chapter timeline at the new size on the next render
         layout();
         scrollToPos(keep, { immediate: true });
       }, 150);
@@ -654,15 +645,14 @@ export function initMappyExperience(): () => void {
       delete footerLayer.dataset.open;
     }
     layout();
-    measure();
+    // A link to a chapter (/#leads) lands on it straight away; render() loads GSAP itself if needed.
     const initial = getHashScene();
-    if (initial) {
-      void loadGsap().then(() => {
-        if (!destroyed) goToChapter(initial, true);
-      });
+    if (initial && initial !== "solvolab") {
+      goToChapter(initial, true);
+    } else {
+      pos = posFromScroll(window.scrollY);
+      render();
     }
-    pos = posFromScroll(window.scrollY);
-    render();
 
     const warmGsap = () => void loadGsap();
     let idleHandle = 0;
@@ -678,9 +668,6 @@ export function initMappyExperience(): () => void {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("wheel", warmGsap, { passive: true, once: true });
     window.addEventListener("touchstart", warmGsap, { passive: true, once: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     window.addEventListener("hashchange", onHash);
@@ -690,7 +677,6 @@ export function initMappyExperience(): () => void {
       destroyed = true;
       if (idleHandle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleHandle);
       window.clearTimeout(idleFallbackTimer);
-      window.clearTimeout(snapTimer);
       window.clearTimeout(resizeTimer);
       window.cancelAnimationFrame(hashRaf);
       document.removeEventListener("click", onClick);
@@ -698,9 +684,6 @@ export function initMappyExperience(): () => void {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("wheel", warmGsap);
       window.removeEventListener("touchstart", warmGsap);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchcancel", onTouchEnd);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("hashchange", onHash);

@@ -21,7 +21,6 @@ export default function Privacy() {
     <InnerShell>
       <JsonLd data={legalSchema("/privacy", "Privacy Policy", PRIVACY_DESCRIPTION)} />
       <PageHero
-        eyebrow="Legal"
         title="Privacy Policy."
         lede="Effective date: November 28, 2026. How SolvoLab collects, uses, and protects your information across solvolab.com and our consultancy services."
       />
