@@ -122,7 +122,13 @@ export function initMappyExperience(): () => void {
     const stopFor = (id: SubChapterId): ChapterStop => {
       const s = stops[selected];
       if (s && s.kind === "chapter" && s.id === id) return s;
-      return stops[stopIndexForChapter(id)] as ChapterStop;
+      // Not inside this chapter: use its stop nearest the reader, so coming back up into a chapter
+      // shows the view they left it on (e.g. the last lead card), not its first view.
+      let best = -1;
+      stops.forEach((st, k) => {
+        if (st.kind === "chapter" && st.id === id && (best < 0 || Math.abs(k - selected) < Math.abs(best - selected))) best = k;
+      });
+      return stops[best >= 0 ? best : stopIndexForChapter(id)] as ChapterStop;
     };
 
     let destroyed = false;
@@ -412,8 +418,39 @@ export function initMappyExperience(): () => void {
         .fromTo(solvoInner, { scale: 1 }, { scale: 1.12, duration: 0.54 }, 0)
         .fromTo(overlay, { clipPath: destination.clip }, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.54 }, 0);
       if (inner) {
-        flight.fromTo(inner, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.24, ease: "power2.out" }, 0.54);
+        // Content is in place inside the opening window from the start: never an empty panel.
+        flight.fromTo(inner, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: "power2.out" }, 0.02);
       }
+    }
+
+    // Chapter -> chapter: the next chapter rises over the current one with its content already in
+    // place, so every frame shows real content (no collapse-to-empty-then-open in between).
+    let wipeId: SubChapterId | null = null;
+    function setWipe(id: SubChapterId | null, e = 0) {
+      const gsap = gsapInstance;
+      if (wipeId && wipeId !== id) {
+        const o = overlays.get(wipeId)!;
+        const inn = o.querySelector<HTMLElement>(".story-inner");
+        if (wipeId !== visual) {
+          o.hidden = true;
+          o.inert = true;
+        }
+        gsap?.set(o, { clearProps: "visibility,clipPath,zIndex" });
+        if (inn) gsap?.set(inn, { clearProps: "visibility,opacity,y,transform" });
+        wipeId = null;
+      }
+      if (!id || !gsap) return;
+      const o = overlays.get(id)!;
+      const inn = o.querySelector<HTMLElement>(".story-inner");
+      if (wipeId !== id) {
+        wipeId = id;
+        syncViews(id, false, true);
+        o.scrollTop = 0;
+        o.hidden = false;
+        o.inert = true;
+      }
+      gsap.set(o, { zIndex: 4, visibility: "visible", clipPath: `inset(${((1 - e) * 100).toFixed(3)}% 0% 0% 0%)` });
+      if (inn) gsap.set(inn, { autoAlpha: 1, y: (1 - e) * 56 });
     }
 
     /** Draw the chapter for continuous position `p`. Cheap and idempotent: safe to call every frame. */
@@ -425,18 +462,18 @@ export function initMappyExperience(): () => void {
       const b = chapterOf(stops[i + 1]);
       let id: SubChapterId | "hub";
       let progress: number;
+      let wipe: { id: SubChapterId; e: number } | null = null;
       if (a === b) {
         id = a;
         progress = 1;
       } else if (a === "hub") {
         id = b;
         progress = t;
-      } else if (t < 0.5) {
-        id = a;
-        progress = 1 - 2 * t;
       } else {
-        id = b;
-        progress = 2 * t - 1;
+        // Chapter -> chapter: `a` stays fully open underneath while `b` wipes up over it.
+        id = a;
+        progress = 1;
+        if (t > 0.001 && b !== "hub") wipe = { id: b, e: t };
       }
 
       const prevSelected = selected;
@@ -454,6 +491,7 @@ export function initMappyExperience(): () => void {
         emit("mappy:scenechange", { id: railId });
       }
 
+      if (!wipe) setWipe(null);
       if (id === "hub" || progress <= 0.001) {
         closeVisual();
       } else {
@@ -474,8 +512,9 @@ export function initMappyExperience(): () => void {
         const overlay = overlays.get(id)!;
         const settled = progress >= 0.999;
         overlay.style.overflowY = settled ? "" : "hidden";
-        overlay.inert = !settled || (id === "start" && footerOpen);
+        overlay.inert = !settled || Boolean(wipe) || (id === "start" && footerOpen);
         solvoOverlay.inert = true;
+        if (wipe) setWipe(wipe.id, wipe.e);
       }
       syncFlags();
     }
