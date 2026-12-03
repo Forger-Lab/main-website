@@ -704,17 +704,14 @@ export default function MappyExperience() {
               <div className="story-inner">
                 <div className="story-beat solvolab-copy" data-beat="solvolab-1">
                   <h1>
-                    Be where your
+                    Get found by <span className="solvolab-hero-accent">more customers.</span>
                     <br />
-                    next <span className="solvolab-hero-accent">customer</span>
-                    <br />
-                    is looking.
+                    Build a business that runs better.
                   </h1>
                   <div className="solvolab-lede-group">
                     <p className="solvolab-lede">
-                      From reaching your next customer to simplifying{" "}
-                      <span className="solvolab-lede-highlight">everyday operations</span>, we help your business do{" "}
-                      <span className="solvolab-lede-highlight">more with less</span>.
+                      We connect websites, marketing, CRM and AI automation to help businesses grow without adding
+                      unnecessary complexity.
                     </p>
                     <button
                       type="button"
