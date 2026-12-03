@@ -94,7 +94,7 @@ export function initMappyExperience(): () => void {
         };
     type ChapterStop = Extract<StoryStop, { kind: "chapter" }>;
 
-    // One viewport of scroll per stop. Between two chapters the current one shrinks back into its
+    // STOP_SCROLL viewports of scroll per stop. Between two chapters the current one shrinks back into its
     // bubble over the first half of the segment and the next one opens over the second half.
     const stops: readonly StoryStop[] = [
       { kind: "hub", focusBubble: "website" },
@@ -147,10 +147,13 @@ export function initMappyExperience(): () => void {
     const footerBackdrop = footerLayer?.querySelector<HTMLElement>("[data-home-footer-backdrop]") ?? null;
 
     // ---------- geometry ----------
-    let stepPx = window.innerHeight;
+    // Scroll distance per stop, in viewports. At 1 a single trackpad flick (momentum included)
+    // carried the reader through two sections; at 1.4 one ordinary flick completes about one.
+    const STOP_SCROLL = 1.4;
+    let stepPx = window.innerHeight * STOP_SCROLL;
     let base = 0;
     const layout = () => {
-      stepPx = Math.max(1, window.innerHeight);
+      stepPx = Math.max(1, window.innerHeight * STOP_SCROLL);
       experience.style.setProperty("--story-distance", `${last * stepPx}px`);
       base = experience.getBoundingClientRect().top + window.scrollY;
     };
@@ -480,7 +483,7 @@ export function initMappyExperience(): () => void {
     // ---------- scrolling ----------
     const lenis = mqReduced.matches
       ? null
-      : new Lenis({ autoRaf: true, allowNestedScroll: true, anchors: false, lerp: 0.1 });
+      : new Lenis({ autoRaf: true, allowNestedScroll: true, anchors: false, lerp: 0.085 });
     window.__lenis = lenis ?? undefined;
     const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
@@ -555,7 +558,7 @@ export function initMappyExperience(): () => void {
       const from =
         keyTarget !== null && lenis?.isScrolling ? keyTarget : dir > 0 ? Math.floor(pos + 0.001) : Math.ceil(pos - 0.001);
       keyTarget = clampStop(from + dir);
-      scrollToPos(keyTarget, { duration: 0.8 });
+      scrollToPos(keyTarget, { duration: 1 });
     };
 
     const plainClick = (e: MouseEvent) => !e.button && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey;
