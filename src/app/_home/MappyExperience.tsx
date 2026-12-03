@@ -377,7 +377,8 @@ function LeadDeck() {
       >
         {LEAD_CARDS.map((card, index) => {
           const stackState = index < selected ? "past" : index === selected ? "active" : "future";
-          const depth = Math.min(Math.max(selected - index, 0), 3);
+          // Distance from the front card: upcoming cards peek out behind it, deeper ones further back.
+          const depth = Math.min(Math.abs(index - selected), 3);
           return (
             <article
               key={card.id}
@@ -389,7 +390,8 @@ function LeadDeck() {
               style={
                 {
                   "--stack-depth": depth,
-                  zIndex: index < selected ? index + 1 : index === selected ? 15 : 20,
+                  // Passed cards lift off above the front card; upcoming ones sit underneath it.
+                  zIndex: index < selected ? 16 + index : index === selected ? 15 : 15 - depth,
                 } as React.CSSProperties
               }
             >

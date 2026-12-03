@@ -1480,7 +1480,8 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
-  padding-top: 28px;
+  /* Room for the upcoming cards peeking out below the front card. */
+  padding-bottom: 40px;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   transform: translateX(var(--drag-offset, 0px));
@@ -1492,37 +1493,43 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
 }
 
 .mappy-solvo-root .lead-deck [data-feature-card] {
+  --deck-ease: cubic-bezier(0.22, 1, 0.36, 1);
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
   min-width: 0;
-  opacity: 1;
-  visibility: hidden;
   pointer-events: none;
-  transform: translateY(72px) scale(0.96);
+  transform-origin: 50% 100%;
   transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 420ms;
+    transform 460ms var(--deck-ease),
+    opacity 320ms var(--deck-ease),
+    visibility 0s linear 0s;
 }
 
+/* Front card */
 .mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="active"] {
   opacity: 1;
   visibility: inherit;
   pointer-events: auto;
   transform: translateY(0) scale(1);
-  transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
 }
 
-.mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="past"] {
-  opacity: 1;
+/* Upcoming cards: visibly stacked behind, each one a step lower, smaller and dimmer. */
+.mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="future"] {
   visibility: inherit;
-  pointer-events: none;
-  transform: translateY(calc(var(--stack-depth, 1) * -14px)) scale(calc(1 - var(--stack-depth, 1) * 0.035));
+  opacity: calc(1 - var(--stack-depth, 1) * 0.2);
+  transform: translateY(calc(var(--stack-depth, 1) * 20px)) scale(calc(1 - var(--stack-depth, 1) * 0.05));
+}
+
+/* Passed cards lift off the top of the deck and fade, then hide. */
+.mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="past"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-48px) scale(1.02);
   transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
+    transform 460ms var(--deck-ease),
+    opacity 280ms var(--deck-ease),
+    visibility 0s linear 460ms;
 }
 
 html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card {
