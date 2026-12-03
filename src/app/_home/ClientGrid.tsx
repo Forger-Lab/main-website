@@ -16,35 +16,43 @@ function ClientCardHead({ card }: { card: ClientCard }) {
   );
 }
 
-function ClientCardBody({ card }: { card: ClientCard }) {
+/** Where each card leads: a client's case study, all work, or a conversation. */
+function linkFor(card: ClientCard): { href: string; label: string } {
+  if (card.slug) return { href: `/work/${card.slug}`, label: "Read the case study" };
+  if (card.id === "markets") return { href: "/work", label: "See all case studies" };
+  return { href: "/contact", label: "Start a conversation" };
+}
+
+function ClientCardBody({ card, label }: { card: ClientCard; label: string }) {
   return (
     <>
       <ClientCardHead card={card} />
       <h3>{card.name}</h3>
       <strong className="client-stat">{card.stat}</strong>
       <p>{card.summary}</p>
+      <span className="client-more">
+        {label}
+        <span aria-hidden="true"> →</span>
+      </span>
     </>
   );
 }
 
-/** "Who we work for": a fixed grid. Client cards open their case study. */
+/** "Who we work for": a fixed grid. Every card is a link (see linkFor). */
 export default function ClientGrid() {
   return (
     <>
       <ul className="client-grid" aria-label="Clients SolvoLab works with">
-        {CLIENT_CARDS.map((c) => (
-          <li key={c.id}>
-            {c.slug ? (
-              <Link href={`/work/${c.slug}`} className="feature-card client-card is-link">
-                <ClientCardBody card={c} />
+        {CLIENT_CARDS.map((c) => {
+          const link = linkFor(c);
+          return (
+            <li key={c.id}>
+              <Link href={link.href} className="feature-card client-card is-link">
+                <ClientCardBody card={c} label={link.label} />
               </Link>
-            ) : (
-              <div className="feature-card client-card">
-                <ClientCardBody card={c} />
-              </div>
-            )}
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
 
       <div id="clients-answers" className="mobile-faq-list" role="region" aria-label="Clients SolvoLab works with" tabIndex={0}>

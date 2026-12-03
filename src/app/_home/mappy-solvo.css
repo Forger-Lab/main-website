@@ -1503,7 +1503,7 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   pointer-events: none;
   transform-origin: 50% 100%;
   transition:
-    transform 460ms var(--deck-ease),
+    transform 380ms var(--deck-ease),
     opacity 320ms var(--deck-ease),
     visibility 0s linear 0s;
 }
@@ -1529,9 +1529,9 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
   opacity: 0;
   transform: translateY(-48px) scale(1.02);
   transition:
-    transform 460ms var(--deck-ease),
+    transform 380ms var(--deck-ease),
     opacity 280ms var(--deck-ease),
-    visibility 0s linear 460ms;
+    visibility 0s linear 380ms;
 }
 
 html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card {
@@ -5085,4 +5085,17 @@ html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-
 .mappy-solvo-root .hero-line {
   display: block;
   white-space: nowrap;
+}
+
+/* The card's link, spelled out: sits on the card's bottom edge so every card in a row lines up. */
+.mappy-solvo-root .client-more {
+  margin-top: auto;
+  padding-top: 12px;
+  color: #5E3FD1;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mappy-solvo-root .client-card.is-link:hover .client-more {
+  color: #C92EAE;
 }
