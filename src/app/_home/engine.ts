@@ -1,4 +1,5 @@
 import type gsapType from "gsap";
+import Lenis from "lenis";
 import { CHAPTER_IDS, type ChapterId } from "./data";
 
 type GsapTimeline = ReturnType<typeof gsapType.timeline>;
@@ -56,6 +57,13 @@ export function initMappyExperience(): () => void {
     });
   };
 
+  /**
+   * Scroll-driven ("Apple-style") story. The page genuinely scrolls: `.map-experience` is one
+   * viewport tall per stop and `.map-viewport` is sticky inside it. Scroll position is the single
+   * source of truth — the chapter "flight" (bubble → full-screen clip) is scrubbed by it, so input
+   * is never blocked and scrolling back simply rewinds. Small in-chapter view swaps are short
+   * triggered tweens. Lenis smooths wheel input; a directional snap settles on the nearest stop.
+   */
   const mountDesktopCinematic = (): (() => void) => {
     if (!experience || !viewport) return () => { };
     const overlays = new Map<ChapterId, HTMLElement>();
@@ -68,15 +76,6 @@ export function initMappyExperience(): () => void {
     const solvoInner = solvoOverlay.querySelector<HTMLElement>(".story-inner");
     if (!solvoInner) return () => { };
 
-    overlays.forEach((overlay, key) => {
-      if (key === "solvolab") {
-        overlay.hidden = false;
-        overlay.inert = false;
-      } else {
-        overlay.hidden = true;
-        overlay.inert = true;
-      }
-    });
     html.classList.add("cinematic-mode");
 
     type SubChapterId = Exclude<ChapterId, "solvolab">;
@@ -93,8 +92,10 @@ export function initMappyExperience(): () => void {
           leadIndex?: number;
           showFooter?: boolean;
         };
+    type ChapterStop = Extract<StoryStop, { kind: "chapter" }>;
 
-    // Scroll transitions directly between chapters (shrinking back into the current bubble, then opening the next), with the hub at index 0.
+    // One viewport of scroll per stop. Between two chapters the current one shrinks back into its
+    // bubble over the first half of the segment and the next one opens over the second half.
     const stops: readonly StoryStop[] = [
       { kind: "hub", focusBubble: "website" },
       { kind: "chapter", id: "website", websiteView: "intro" },
@@ -110,76 +111,61 @@ export function initMappyExperience(): () => void {
       { kind: "chapter", id: "start", showFooter: true },
     ];
     const last = stops.length - 1;
+    const clampStop = (n: number) => Math.max(0, Math.min(last, n));
     const stopIndexForChapter = (id: ChapterId) => {
       if (id === "solvolab") return 0;
       const idx = stops.findIndex((s) => s.kind === "chapter" && s.id === id);
       return idx >= 0 ? idx : 0;
     };
-    const chapterOf = (stop: StoryStop): ChapterId | "hub" =>
-      stop.kind === "chapter" ? stop.id : "hub";
-
-    experience.style.setProperty("--story-distance", "0px");
+    const chapterOf = (stop: StoryStop): SubChapterId | "hub" => (stop.kind === "chapter" ? stop.id : "hub");
+    /** The stop that defines `id`'s sub-view: the selected one if it belongs to `id`, else the chapter's first. */
+    const stopFor = (id: SubChapterId): ChapterStop => {
+      const s = stops[selected];
+      if (s && s.kind === "chapter" && s.id === id) return s;
+      return stops[stopIndexForChapter(id)] as ChapterStop;
+    };
 
     let destroyed = false;
-    let selected = 0;
-    let shown: SubChapterId | "hub" = "hub";
-    let busy = false;
-    let flight: GsapTimeline | null = null;
-    let websiteChange: GsapTimeline | null = null;
-    let leadsChange: GsapTimeline | null = null;
-    let automateChange: GsapTimeline | null = null;
+    let selected = -1; // discrete stop: Math.round(pos)
+    let pos = 0; // continuous position in stop units
+    let visual: SubChapterId | "hub" = "hub"; // chapter currently drawn over the hub
+    let flight: GsapTimeline | null = null; // scrubbed bubble → full-screen flight for `visual`
+    let flightProgress = 0;
     let footerChange: GsapTimeline | null = null;
-    let leadTimer: number | undefined;
+    const viewTweens = new Map<string, GsapTimeline>();
     let physicsActive = false;
     let websiteCtaActive = false;
     let leadsIntroActive = false;
     let automateIntroActive = false;
     let automateShowcaseActive = false;
     let footerOpen = false;
-    let hashRaf = 0;
-    let wheelAccum = 0;
-    let wheelLockedUntil = 0;
-    let lastWheelTime = 0;
-    let lastWheelDelta = 0;
-    let lastWheelDir = 0;
+    let lastLeadIndex = -1;
     const destinations = new Map<SubChapterId, { clip: string; origin: string }>();
 
     const footerLayer = document.querySelector<HTMLElement>("[data-home-footer-layer]");
     const footerPanel = footerLayer?.querySelector<HTMLElement>("[data-home-footer]") ?? null;
     const footerBackdrop = footerLayer?.querySelector<HTMLElement>("[data-home-footer-backdrop]") ?? null;
 
+    // ---------- geometry ----------
+    let stepPx = window.innerHeight;
+    let base = 0;
+    const layout = () => {
+      stepPx = Math.max(1, window.innerHeight);
+      experience.style.setProperty("--story-distance", `${last * stepPx}px`);
+      base = experience.getBoundingClientRect().top + window.scrollY;
+    };
+    const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
+    const posFromScroll = (y: number) => {
+      if (y >= maxScroll() - 2) return last;
+      return Math.max(0, Math.min(last, (y - base) / stepPx));
+    };
+    const scrollForPos = (p: number) => Math.round(base + p * stepPx);
+
+    // ---------- small helpers ----------
     const clearSolvoInnerTransform = () => {
       solvoInner.style.removeProperty("transform");
       solvoInner.style.removeProperty("transform-origin");
     };
-
-    const clearContentY = (el: HTMLElement) => {
-      if (gsapInstance) {
-        gsapInstance.set(el, { clearProps: "y" });
-      } else {
-        el.style.removeProperty("transform");
-      }
-    };
-
-    function clearLeadTimer() {
-      if (leadTimer !== undefined) {
-        window.clearTimeout(leadTimer);
-        leadTimer = undefined;
-      }
-    }
-
-    function syncLeadCard(animate: boolean) {
-      const stop = stops[selected];
-      const idx = stop.kind === "chapter" && typeof stop.leadIndex === "number" ? stop.leadIndex : 0;
-      document.dispatchEvent(new CustomEvent("mappy:lead-index", { detail: { index: idx } }));
-      clearLeadTimer();
-      if (!animate) return;
-      busy = true;
-      leadTimer = window.setTimeout(() => {
-        leadTimer = undefined;
-        busy = false;
-      }, 400);
-    }
 
     function setHubFocus(focusId?: SubChapterId) {
       solvoOverlay.querySelectorAll<HTMLElement>("[data-hub-bubble]").forEach((el) => {
@@ -207,168 +193,70 @@ export function initMappyExperience(): () => void {
             origin: `${cx}px ${cy}px`,
           });
         } else {
-          destinations.set(id, {
-            clip: "inset(42% 20% 42% 52% round 22px)",
-            origin: "66% 50%",
-          });
+          destinations.set(id, { clip: "inset(42% 20% 42% 52% round 22px)", origin: "66% 50%" });
         }
       }
     }
 
-    function setPhysics(active: boolean) {
-      if (physicsActive === active) return;
-      physicsActive = active;
-      document.dispatchEvent(new CustomEvent("mappy:faq-physics", { detail: { active } }));
-    }
+    const emit = (name: string, detail: unknown) => document.dispatchEvent(new CustomEvent(name, { detail }));
 
-    function setWebsiteCtaActive(active: boolean) {
-      if (websiteCtaActive === active) return;
-      websiteCtaActive = active;
-      document.dispatchEvent(new CustomEvent("mappy:website-cta-active", { detail: { active } }));
-    }
-
-    function setLeadsIntroActive(active: boolean) {
-      if (leadsIntroActive === active) return;
-      leadsIntroActive = active;
-      document.dispatchEvent(new CustomEvent("mappy:leads-intro-active", { detail: { active } }));
-    }
-
-    function setAutomateIntroActive(active: boolean) {
-      if (automateIntroActive === active) return;
-      automateIntroActive = active;
-      document.dispatchEvent(new CustomEvent("mappy:automate-intro-active", { detail: { active } }));
-    }
-
-    function setAutomateShowcaseActive(active: boolean) {
-      if (automateShowcaseActive === active) return;
-      automateShowcaseActive = active;
-      document.dispatchEvent(new CustomEvent("mappy:automate-showcase-active", { detail: { active } }));
-    }
-
-    function updateWebsiteView(animate = false) {
-      const overlay = overlays.get("website")!;
+    /** Feature flags the chapter components listen to (typing effect, gif start, physics…). */
+    function syncFlags() {
       const stop = stops[selected];
-      const view = stop.kind === "chapter" && stop.websiteView === "cta" ? "cta" : "intro";
-      const content = overlay.querySelector<HTMLElement>(".story-inner")!;
-      if (overlay.dataset.websiteView === view && !websiteChange) {
-        if (animate) busy = false;
-        return;
-      }
-      websiteChange?.kill();
-      websiteChange = null;
-      overlay.dataset.websiteView = view;
-      if (view === "intro") {
-        setWebsiteCtaActive(false);
-      }
-      if (!animate || !gsapInstance) {
-        if (view === "cta" && !animate) setWebsiteCtaActive(false);
-        else if (view === "cta") setWebsiteCtaActive(true);
-        clearContentY(content);
-        if (animate) busy = false;
-        return;
-      }
-      if (view === "cta") {
-        setWebsiteCtaActive(true);
-      }
-      busy = true;
-      websiteChange = gsapInstance.timeline({
-        onComplete: () => {
-          websiteChange = null;
-          busy = false;
-        },
-      });
-      websiteChange.fromTo(
-        content,
-        { y: view === "cta" ? 18 : -18 },
-        { y: 0, duration: 0.34, ease: "power2.out", clearProps: "y" }
-      );
+      const here =
+        visual !== "hub" && flightProgress >= 0.7 && stop?.kind === "chapter" && stop.id === visual ? stop : null;
+      const next = {
+        website: Boolean(here && here.id === "website" && here.websiteView === "cta"),
+        leads: Boolean(here && here.id === "leads" && here.leadsView !== "deck"),
+        automateIntro: Boolean(here && here.id === "automate" && here.automateView !== "showcase"),
+        automateShowcase: Boolean(here && here.id === "automate" && here.automateView === "showcase"),
+        physics: Boolean(here && here.id === "clients"),
+      };
+      if (next.website !== websiteCtaActive) emit("mappy:website-cta-active", { active: (websiteCtaActive = next.website) });
+      if (next.leads !== leadsIntroActive) emit("mappy:leads-intro-active", { active: (leadsIntroActive = next.leads) });
+      if (next.automateIntro !== automateIntroActive)
+        emit("mappy:automate-intro-active", { active: (automateIntroActive = next.automateIntro) });
+      if (next.automateShowcase !== automateShowcaseActive)
+        emit("mappy:automate-showcase-active", { active: (automateShowcaseActive = next.automateShowcase) });
+      if (next.physics !== physicsActive) emit("mappy:faq-physics", { active: (physicsActive = next.physics) });
     }
 
-    function updateLeadsView(animate = false): boolean {
-      const overlay = overlays.get("leads")!;
-      const stop = stops[selected];
-      const view = stop.kind === "chapter" && stop.leadsView === "deck" ? "deck" : "intro";
-      const content = overlay.querySelector<HTMLElement>(".story-inner")!;
-      if (overlay.dataset.leadsView === view && !leadsChange) {
-        return false;
+    // ---------- in-chapter view swaps (short, non-blocking tweens) ----------
+    type ViewKey = "websiteView" | "leadsView" | "automateView";
+    function swapView(id: SubChapterId, key: ViewKey, view: string, forward: boolean, animate: boolean) {
+      const overlay = overlays.get(id)!;
+      if (overlay.dataset[key] === view) return;
+      overlay.dataset[key] = view;
+      const content = overlay.querySelector<HTMLElement>(".story-inner");
+      viewTweens.get(id)?.kill();
+      viewTweens.delete(id);
+      if (!content) return;
+      if (animate && gsapInstance) {
+        const tl = gsapInstance.timeline({ onComplete: () => viewTweens.delete(id) });
+        tl.fromTo(content, { y: forward ? 18 : -18 }, { y: 0, duration: 0.34, ease: "power2.out", clearProps: "y" });
+        viewTweens.set(id, tl);
+      } else if (gsapInstance) {
+        gsapInstance.set(content, { clearProps: "y" });
       }
-      leadsChange?.kill();
-      leadsChange = null;
-      clearLeadTimer();
-      overlay.dataset.leadsView = view;
-      if (view === "deck") {
-        setLeadsIntroActive(false);
-      }
-      if (!animate || !gsapInstance) {
-        if (view === "intro" && !animate) setLeadsIntroActive(false);
-        else if (view === "intro") setLeadsIntroActive(true);
-        clearContentY(content);
-        if (animate) busy = false;
-        return true;
-      }
-      if (view === "intro") {
-        setLeadsIntroActive(true);
-      }
-      busy = true;
-      leadsChange = gsapInstance.timeline({
-        onComplete: () => {
-          leadsChange = null;
-          busy = false;
-        },
-      });
-      leadsChange.fromTo(
-        content,
-        { y: view === "deck" ? 18 : -18 },
-        { y: 0, duration: 0.34, ease: "power2.out", clearProps: "y" }
-      );
-      return true;
     }
 
-    function updateAutomateView(animate = false) {
-      const overlay = overlays.get("automate")!;
-      const stop = stops[selected];
-      const view = stop.kind === "chapter" && stop.automateView === "showcase" ? "showcase" : "intro";
-      const content = overlay.querySelector<HTMLElement>(".story-inner")!;
-      if (overlay.dataset.automateView === view && !automateChange) {
-        if (animate) busy = false;
-        return;
+    function syncViews(id: SubChapterId, animate: boolean, forward: boolean) {
+      const s = stopFor(id);
+      if (id === "website") swapView(id, "websiteView", s.websiteView === "cta" ? "cta" : "intro", forward, animate);
+      if (id === "automate")
+        swapView(id, "automateView", s.automateView === "showcase" ? "showcase" : "intro", forward, animate);
+      if (id === "leads") {
+        swapView(id, "leadsView", s.leadsView === "deck" ? "deck" : "intro", forward, animate);
+        const idx = typeof s.leadIndex === "number" ? s.leadIndex : 0;
+        if (idx !== lastLeadIndex) {
+          lastLeadIndex = idx;
+          emit("mappy:lead-index", { index: idx });
+        }
       }
-      automateChange?.kill();
-      automateChange = null;
-      overlay.dataset.automateView = view;
-      if (view === "intro") {
-        setAutomateShowcaseActive(false);
-      } else {
-        setAutomateIntroActive(false);
-      }
-      if (!animate || !gsapInstance) {
-        if (view === "showcase" && !animate) setAutomateShowcaseActive(false);
-        else if (view === "showcase") setAutomateShowcaseActive(true);
-        if (view === "intro" && !animate) setAutomateIntroActive(false);
-        else if (view === "intro") setAutomateIntroActive(true);
-        clearContentY(content);
-        if (animate) busy = false;
-        return;
-      }
-      if (view === "showcase") {
-        setAutomateShowcaseActive(true);
-      } else {
-        setAutomateIntroActive(true);
-      }
-      busy = true;
-      automateChange = gsapInstance.timeline({
-        onComplete: () => {
-          automateChange = null;
-          busy = false;
-        },
-      });
-      automateChange.fromTo(
-        content,
-        { y: view === "showcase" ? 18 : -18 },
-        { y: 0, duration: 0.34, ease: "power2.out", clearProps: "y" }
-      );
+      if (id === "start") updateFooterView(animate);
     }
 
+    // ---------- footer sheet (last stop) ----------
     function resetFooterVisuals() {
       footerChange?.kill();
       footerChange = null;
@@ -376,56 +264,26 @@ export function initMappyExperience(): () => void {
       const startOverlay = overlays.get("start");
       const startInner = startOverlay?.querySelector<HTMLElement>(".story-inner") ?? null;
       if (footerLayer) {
-        if (footerLayer.contains(document.activeElement) && startOverlay) {
-          startOverlay.focus({ preventScroll: true });
-        }
+        if (footerLayer.contains(document.activeElement) && startOverlay) startOverlay.focus({ preventScroll: true });
         footerLayer.hidden = true;
         footerLayer.inert = true;
         delete footerLayer.dataset.open;
       }
-      if (footerPanel) {
-        footerPanel.scrollTop = 0;
-        const cols = footerPanel.querySelectorAll<HTMLElement>(".site-footer-brand, .site-footer-col");
-        if (gsapInstance) {
-          gsapInstance.set(footerPanel, { clearProps: "transform,opacity" });
-          if (cols.length) gsapInstance.set(cols, { clearProps: "transform,opacity" });
-        } else {
-          footerPanel.style.removeProperty("transform");
-          footerPanel.style.removeProperty("opacity");
-          cols.forEach((col) => {
-            col.style.removeProperty("transform");
-            col.style.removeProperty("opacity");
-          });
-        }
-      }
-      if (footerBackdrop) {
-        if (gsapInstance) {
-          gsapInstance.set(footerBackdrop, { clearProps: "opacity" });
-        } else {
-          footerBackdrop.style.removeProperty("opacity");
-        }
-      }
-      if (startInner) {
-        if (gsapInstance) {
-          gsapInstance.set(startInner, { clearProps: "transform,opacity" });
-        } else {
-          startInner.style.removeProperty("transform");
-          startInner.style.removeProperty("opacity");
-        }
+      const cols = footerPanel?.querySelectorAll<HTMLElement>(".site-footer-brand, .site-footer-col");
+      if (footerPanel) footerPanel.scrollTop = 0;
+      if (gsapInstance) {
+        if (footerPanel) gsapInstance.set(footerPanel, { clearProps: "transform,opacity" });
+        if (cols?.length) gsapInstance.set(cols, { clearProps: "transform,opacity" });
+        if (footerBackdrop) gsapInstance.set(footerBackdrop, { clearProps: "opacity" });
+        if (startInner) gsapInstance.set(startInner, { clearProps: "transform,opacity" });
       }
     }
 
-    function updateFooterView(animate = false) {
-      const stop = stops[selected];
-      const wantOpen = stop.kind === "chapter" && stop.id === "start" && Boolean(stop.showFooter);
+    function updateFooterView(animate: boolean) {
+      const wantOpen = visual === "start" && Boolean(stopFor("start").showFooter);
+      if (wantOpen === footerOpen) return;
       const startOverlay = overlays.get("start")!;
       const startInner = startOverlay.querySelector<HTMLElement>(".story-inner");
-
-      if (wantOpen === footerOpen && !footerChange) {
-        if (animate) busy = false;
-        return;
-      }
-
       footerChange?.kill();
       footerChange = null;
 
@@ -438,653 +296,324 @@ export function initMappyExperience(): () => void {
           footerLayer.dataset.open = "true";
         }
         if (footerPanel) footerPanel.scrollTop = 0;
-
-        if (!animate || !gsapInstance || !footerPanel) {
-          if (gsapInstance && footerPanel) {
-            gsapInstance.set(footerPanel, { yPercent: 0, opacity: 1 });
-            if (footerBackdrop) gsapInstance.set(footerBackdrop, { opacity: 1 });
-            if (startInner) gsapInstance.set(startInner, { y: -22, scale: 0.98, opacity: 0.48 });
-          }
-          if (animate) busy = false;
+        if (!gsapInstance || !footerPanel) return;
+        const gsap = gsapInstance;
+        if (!animate) {
+          gsap.set(footerPanel, { yPercent: 0, opacity: 1 });
+          if (footerBackdrop) gsap.set(footerBackdrop, { opacity: 1 });
+          if (startInner) gsap.set(startInner, { y: -22, scale: 0.98, opacity: 0.48 });
           return;
         }
-
-        busy = true;
         const cols = footerPanel.querySelectorAll<HTMLElement>(".site-footer-brand, .site-footer-col");
-        footerChange = gsapInstance.timeline({
-          onComplete: () => {
-            footerChange = null;
-            busy = false;
-          },
-        });
-        if (footerBackdrop) {
-          footerChange.fromTo(
-            footerBackdrop,
-            { opacity: 0 },
-            { opacity: 1, duration: 0.36, ease: "power2.out" },
-            0
-          );
-        }
+        footerChange = gsap.timeline({ onComplete: () => { footerChange = null; } });
+        if (footerBackdrop) footerChange.fromTo(footerBackdrop, { opacity: 0 }, { opacity: 1, duration: 0.36 }, 0);
         footerChange.fromTo(
           footerPanel,
           { yPercent: 100, opacity: 0.85 },
           { yPercent: 0, opacity: 1, duration: 0.48, ease: "power3.out" },
           0
         );
-        if (startInner) {
-          footerChange.to(
-            startInner,
-            { y: -22, scale: 0.98, opacity: 0.48, duration: 0.46, ease: "power2.out" },
-            0
-          );
-        }
+        if (startInner) footerChange.to(startInner, { y: -22, scale: 0.98, opacity: 0.48, duration: 0.46 }, 0);
         if (cols.length) {
           footerChange.fromTo(
             cols,
             { y: 14, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.34, stagger: 0.035, ease: "power2.out", clearProps: "transform,opacity" },
+            { y: 0, opacity: 1, duration: 0.34, stagger: 0.035, clearProps: "transform,opacity" },
             0.12
           );
         }
         return;
       }
 
-      if (footerLayer?.contains(document.activeElement)) {
-        startOverlay.focus({ preventScroll: true });
-      }
+      if (footerLayer?.contains(document.activeElement)) startOverlay.focus({ preventScroll: true });
       footerOpen = false;
-      startOverlay.inert = false;
-
+      startOverlay.inert = flightProgress < 0.999;
       if (!animate || !gsapInstance || !footerPanel) {
         resetFooterVisuals();
-        if (animate) busy = false;
         return;
       }
-
-      busy = true;
       if (footerLayer) {
         footerLayer.inert = true;
         delete footerLayer.dataset.open;
       }
-      footerChange = gsapInstance.timeline({
+      const gsap = gsapInstance;
+      footerChange = gsap.timeline({
         onComplete: () => {
           footerChange = null;
           if (footerLayer) footerLayer.hidden = true;
-          gsapInstance?.set(footerPanel, { clearProps: "transform,opacity" });
-          if (footerBackdrop) gsapInstance?.set(footerBackdrop, { clearProps: "opacity" });
-          if (startInner) gsapInstance?.set(startInner, { clearProps: "transform,opacity" });
-          busy = false;
+          gsap.set(footerPanel, { clearProps: "transform,opacity" });
+          if (footerBackdrop) gsap.set(footerBackdrop, { clearProps: "opacity" });
+          if (startInner) gsap.set(startInner, { clearProps: "transform,opacity" });
         },
       });
-      footerChange.to(
-        footerPanel,
-        { yPercent: 102, opacity: 0.6, duration: 0.38, ease: "power2.inOut" },
-        0
-      );
-      if (footerBackdrop) {
-        footerChange.to(
-          footerBackdrop,
-          { opacity: 0, duration: 0.3, ease: "power2.inOut" },
-          0
-        );
-      }
-      if (startInner) {
-        footerChange.to(
-          startInner,
-          { y: 0, scale: 1, opacity: 1, duration: 0.38, ease: "power2.out" },
-          0
-        );
-      }
+      footerChange.to(footerPanel, { yPercent: 102, opacity: 0.6, duration: 0.38, ease: "power2.inOut" }, 0);
+      if (footerBackdrop) footerChange.to(footerBackdrop, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 0);
+      if (startInner) footerChange.to(startInner, { y: 0, scale: 1, opacity: 1, duration: 0.38 }, 0);
     }
 
-    function closeLayer() {
-      flight?.kill();
-      flight = null;
-      leadsChange?.kill();
-      leadsChange = null;
-      automateChange?.kill();
-      automateChange = null;
-      resetFooterVisuals();
-      clearLeadTimer();
-      setWebsiteCtaActive(false);
-      setLeadsIntroActive(false);
-      setAutomateIntroActive(false);
-      setAutomateShowcaseActive(false);
-      if (shown !== "hub") {
-        const overlay = overlays.get(shown)!;
-        const inner = overlay.querySelector<HTMLElement>(".story-inner");
-        overlay.scrollTop = 0;
-        overlay.style.overflowY = "";
-        overlay.hidden = true;
-        overlay.inert = true;
-        if (gsapInstance) {
-          gsapInstance.set(overlay, { clearProps: "visibility,clipPath,zIndex" });
-          if (inner) gsapInstance.set(inner, { clearProps: "visibility,y" });
-        } else {
-          overlay.style.removeProperty("visibility");
-          overlay.style.removeProperty("clip-path");
-          overlay.style.removeProperty("z-index");
-          if (inner) {
-            inner.style.removeProperty("visibility");
-            inner.style.removeProperty("transform");
-          }
-        }
-      }
-      solvoOverlay.scrollTop = 0;
-      clearSolvoInnerTransform();
-      solvoOverlay.inert = false;
-      shown = "hub";
-      setPhysics(false);
-      busy = false;
-    }
-
-    function showSelected(instant: boolean, id = chapterOf(stops[selected])) {
-      if (id === "hub" || id === "solvolab") {
-        clearSolvoInnerTransform();
-        solvoOverlay.scrollTop = 0;
-        solvoOverlay.hidden = false;
-        solvoOverlay.inert = false;
-        const stop = stops[selected];
-        setHubFocus(stop.kind === "hub" ? stop.focusBubble : "website");
-        busy = false;
-        return;
-      }
-
-      if (!gsapInstance) {
-        busy = true;
-        void loadGsap().then(() => {
-          if (!destroyed) showSelected(instant);
-        });
-        return;
-      }
-
-      const gsap = gsapInstance;
-
-      if (shown === "hub") {
-        measure();
-      }
-
+    // ---------- the scrubbed chapter flight ----------
+    function closeVisual() {
+      if (visual === "hub") return;
+      const id = visual;
       const overlay = overlays.get(id)!;
       const inner = overlay.querySelector<HTMLElement>(".story-inner");
-      const destination = destinations.get(id) ?? {
-        clip: "inset(42% 20% 42% 52% round 22px)",
-        origin: "66% 50%",
-      };
-      shown = id;
-      setHubFocus(id);
-      if (id === "website") updateWebsiteView(false);
-      if (id === "automate") updateAutomateView(false);
-      if (id === "leads") {
-        updateLeadsView(false);
-        syncLeadCard(false);
-      }
-      if (id === "start") updateFooterView(false);
-
+      if (overlay.contains(document.activeElement)) solvoOverlay.focus({ preventScroll: true });
+      flight?.progress(0);
+      flight?.kill();
+      flight = null;
+      flightProgress = 0;
+      viewTweens.get(id)?.kill();
+      viewTweens.delete(id);
+      if (id === "start") resetFooterVisuals();
       overlay.scrollTop = 0;
-      overlay.style.overflowY = "hidden";
-      overlay.hidden = false;
-      solvoOverlay.inert = true;
+      overlay.style.overflowY = "";
+      overlay.hidden = true;
+      overlay.inert = true;
+      if (gsapInstance) {
+        gsapInstance.set(overlay, { clearProps: "visibility,clipPath,zIndex" });
+        if (inner) gsapInstance.set(inner, { clearProps: "visibility,opacity,y,transform" });
+      }
+      clearSolvoInnerTransform();
+      solvoOverlay.inert = false;
+      visual = "hub";
+    }
 
-      flight = gsap.timeline({
-        paused: true,
-        defaults: { ease: "power2.inOut" },
-        onComplete: () => {
-          busy = false;
-          overlay.style.overflowY = "";
-          overlay.inert = id === "start" && footerOpen;
-          setPhysics(id === "clients");
-        },
-        onReverseComplete: () => {
-          closeLayer();
-          showSelected(false);
-        },
-      });
+    function openVisual(id: SubChapterId) {
+      const gsap = gsapInstance!;
+      measure();
+      const overlay = overlays.get(id)!;
+      const inner = overlay.querySelector<HTMLElement>(".story-inner");
+      const destination = destinations.get(id) ?? { clip: "inset(42% 20% 42% 52% round 22px)", origin: "66% 50%" };
+      visual = id;
+      syncViews(id, false, true);
+      overlay.scrollTop = 0;
+      overlay.hidden = false;
       gsap.set(overlay, { zIndex: 3, visibility: "visible", clipPath: destination.clip });
       gsap.set(solvoInner, { transformOrigin: destination.origin });
+      flight = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } });
       flight
         .fromTo(solvoInner, { scale: 1 }, { scale: 1.12, duration: 0.54 }, 0)
-        .fromTo(
-          overlay,
-          { clipPath: destination.clip },
-          { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.54 },
-          0
-        );
+        .fromTo(overlay, { clipPath: destination.clip }, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.54 }, 0);
       if (inner) {
-        flight.fromTo(
-          inner,
-          { visibility: "hidden", y: 12 },
-          { visibility: "visible", y: 0, duration: 0.24, ease: "power2.out" },
-          0.54
-        );
-      }
-      if (id === "website") {
-        const stop = stops[selected];
-        if (stop.kind === "chapter" && stop.websiteView === "cta") {
-          flight.call(
-            () => {
-              if (!flight?.reversed()) setWebsiteCtaActive(true);
-            },
-            [],
-            0.54
-          );
-        }
-      }
-      if (id === "leads") {
-        const stop = stops[selected];
-        if (stop.kind === "chapter" && stop.leadsView !== "deck") {
-          flight.call(
-            () => {
-              if (!flight?.reversed()) setLeadsIntroActive(true);
-            },
-            [],
-            0.54
-          );
-        }
-      }
-      if (id === "automate") {
-        const stop = stops[selected];
-        flight.call(
-          () => {
-            if (!flight?.reversed()) {
-              if (stop.kind === "chapter" && stop.automateView === "showcase") {
-                setAutomateShowcaseActive(true);
-              } else {
-                setAutomateIntroActive(true);
-              }
-            }
-          },
-          [],
-          0.54
-        );
-      }
-      if (id === "clients") {
-        flight.call(
-          () => {
-            if (!flight?.reversed()) setPhysics(true);
-          },
-          [],
-          0.54
-        );
-      }
-      if (instant) {
-        flight.progress(1);
-        busy = false;
-        overlay.style.overflowY = "";
-        overlay.inert = id === "start" && footerOpen;
-        if (id === "website") {
-          const stop = stops[selected];
-          setWebsiteCtaActive(stop.kind === "chapter" && stop.websiteView === "cta");
-        }
-        if (id === "leads") {
-          const stop = stops[selected];
-          setLeadsIntroActive(stop.kind === "chapter" && stop.leadsView !== "deck");
-        }
-        if (id === "automate") {
-          const stop = stops[selected];
-          const isShowcase = stop.kind === "chapter" && stop.automateView === "showcase";
-          setAutomateShowcaseActive(isShowcase);
-          setAutomateIntroActive(!isShowcase);
-        }
-        if (id === "clients") setPhysics(true);
-      } else {
-        busy = true;
-        flight.timeScale(1).play();
+        flight.fromTo(inner, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.24, ease: "power2.out" }, 0.54);
       }
     }
 
-    function present() {
-      const id = chapterOf(stops[selected]);
-      if (shown === "hub") {
-        showSelected(false);
-        return;
-      }
-      const outgoing = overlays.get(shown)!;
-      if (shown === id) {
-        if (id === "website") {
-          updateWebsiteView(flight?.progress() === 1);
-        } else if (id === "leads") {
-          const stop = stops[selected];
-          const viewChanged = updateLeadsView(flight?.progress() === 1);
-          if (viewChanged) {
-            syncLeadCard(false);
-          } else if (stop.kind === "chapter" && stop.leadsView === "deck") {
-            syncLeadCard(flight?.progress() === 1);
-          } else if (flight?.progress() === 1) {
-            busy = false;
-          }
-        } else if (id === "automate") {
-          updateAutomateView(flight?.progress() === 1);
-        } else if (id === "start") {
-          updateFooterView(flight?.progress() === 1);
-        }
-        if (flight && flight.progress() < 1) {
-          busy = true;
-          flight.timeScale(1).play();
-        } else {
-          outgoing.inert = id === "start" && footerOpen;
-          if (id !== "website" && id !== "leads" && id !== "automate" && id !== "start") busy = false;
-        }
-        return;
+    /** Draw the chapter for continuous position `p`. Cheap and idempotent: safe to call every frame. */
+    function render() {
+      const p = pos;
+      const i = Math.min(last - 1, Math.floor(p));
+      const t = p - i;
+      const a = chapterOf(stops[i]);
+      const b = chapterOf(stops[i + 1]);
+      let id: SubChapterId | "hub";
+      let progress: number;
+      if (a === b) {
+        id = a;
+        progress = 1;
+      } else if (a === "hub") {
+        id = b;
+        progress = t;
+      } else if (t < 0.5) {
+        id = a;
+        progress = 1 - 2 * t;
+      } else {
+        id = b;
+        progress = 2 * t - 1;
       }
 
-      if (outgoing.contains(document.activeElement)) {
-        solvoOverlay.focus({ preventScroll: true });
-      }
-      outgoing.inert = true;
-      if (shown === "website") setWebsiteCtaActive(false);
-      if (shown === "leads") setLeadsIntroActive(false);
-      if (shown === "automate") {
-        setAutomateIntroActive(false);
-        setAutomateShowcaseActive(false);
-      }
-      if (shown === "clients") setPhysics(false);
-      if (shown === "start" && footerOpen) {
-        if (footerLayer?.contains(document.activeElement)) {
-          solvoOverlay.focus({ preventScroll: true });
+      const prevSelected = selected;
+      const nextSelected = clampStop(Math.round(p));
+      const selectionChanged = nextSelected !== prevSelected;
+      if (selectionChanged) {
+        selected = nextSelected;
+        const stop = stops[selected];
+        const railId: ChapterId = stop.kind === "hub" ? "solvolab" : stop.id;
+        setRailCurrent(railId);
+        setHubFocus(stop.kind === "hub" ? stop.focusBubble : stop.id);
+        if (window.location.hash !== `#${railId}`) {
+          window.history.replaceState(window.history.state, "", `#${railId}`);
         }
-        footerOpen = false;
-        if (footerLayer) {
-          footerLayer.inert = true;
-          delete footerLayer.dataset.open;
-        }
-        footerChange?.kill();
-        footerChange = null;
-        if (gsapInstance && footerPanel) {
-          const startInner = outgoing.querySelector<HTMLElement>(".story-inner");
-          footerChange = gsapInstance.timeline({
-            onComplete: () => {
-              footerChange = null;
-              if (footerLayer) footerLayer.hidden = true;
-            },
+        emit("mappy:scenechange", { id: railId });
+      }
+
+      if (id === "hub" || progress <= 0.001) {
+        closeVisual();
+      } else {
+        if (!gsapInstance) {
+          void loadGsap().then(() => {
+            if (!destroyed) render();
           });
-          footerChange.to(footerPanel, { yPercent: 102, opacity: 0.6, duration: 0.26, ease: "power2.inOut" }, 0);
-          if (footerBackdrop) {
-            footerChange.to(footerBackdrop, { opacity: 0, duration: 0.24, ease: "power2.inOut" }, 0);
-          }
-          if (startInner) {
-            footerChange.to(startInner, { y: 0, scale: 1, opacity: 1, duration: 0.26, ease: "power2.out" }, 0);
-          }
-        } else {
-          resetFooterVisuals();
+          return;
         }
+        if (visual !== id) {
+          closeVisual();
+          openVisual(id);
+        } else if (selectionChanged) {
+          syncViews(id, flightProgress >= 0.999, nextSelected > prevSelected);
+        }
+        flight?.progress(progress);
+        flightProgress = progress;
+        const overlay = overlays.get(id)!;
+        const settled = progress >= 0.999;
+        overlay.style.overflowY = settled ? "" : "hidden";
+        overlay.inert = !settled || (id === "start" && footerOpen);
+        solvoOverlay.inert = true;
       }
-      if (flight && flight.progress() > 0) {
-        busy = true;
-        flight.timeScale(id === "hub" ? 1.1 : 1.4).reverse();
-      } else {
-        closeLayer();
-        showSelected(false);
-      }
+      syncFlags();
     }
 
-    function select(index: number, instant = false, syncHash = true) {
-      selected = Math.max(0, Math.min(last, index));
-      const stop = stops[selected];
-      const railId: ChapterId = stop.kind === "hub" ? "solvolab" : stop.id;
-      setRailCurrent(railId);
-      setHubFocus(stop.kind === "hub" ? stop.focusBubble : stop.id);
-      if (syncHash && window.location.hash !== `#${railId}`) {
-        window.history.replaceState(window.history.state, "", `#${railId}`);
-      }
-      document.dispatchEvent(new CustomEvent("mappy:scenechange", { detail: { id: railId } }));
+    // ---------- scrolling ----------
+    const lenis = mqReduced.matches
+      ? null
+      : new Lenis({ autoRaf: true, allowNestedScroll: true, anchors: false, lerp: 0.1 });
+    window.__lenis = lenis ?? undefined;
+    const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-      if (instant) {
-        websiteChange?.kill();
-        websiteChange = null;
-        leadsChange?.kill();
-        leadsChange = null;
-        automateChange?.kill();
-        automateChange = null;
-        clearLeadTimer();
-        closeLayer();
-        showSelected(true);
-      } else {
-        present();
+    const scrollToPos = (p: number, opts: { immediate?: boolean; duration?: number } = {}) => {
+      const y = scrollForPos(Math.max(0, Math.min(last, p)));
+      if (opts.immediate) {
+        if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+        else window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+        pos = posFromScroll(y);
+        render();
+        return;
       }
-    }
+      if (lenis) lenis.scrollTo(y, { duration: opts.duration ?? 0.9, easing: easeInOutCubic, force: true });
+      else window.scrollTo({ top: y, behavior: "smooth" });
+    };
 
     function goToChapter(id: ChapterId, instant = false) {
-      if (window.scrollY > 4) {
-        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      const target = stopIndexForChapter(id);
+      if (instant || target === 0 || Math.abs(target - pos) <= 1.5) {
+        scrollToPos(target, { immediate: instant || (target === 0 && Math.abs(pos) > 1.5) });
+        return;
       }
-      select(stopIndexForChapter(id), instant);
+      // Far jump: cut to the moment the target chapter starts opening from its bubble, then play it in.
+      const entry = chapterOf(stops[target - 1]) === "hub" ? target - 1 : target - 0.5;
+      scrollToPos(entry, { immediate: true });
+      scrollToPos(target, { duration: 0.8 });
     }
 
-    const onLeadRequest = (event: Event) => {
-      const requested = (event as CustomEvent<{ index: number }>).detail?.index;
-      if (typeof requested !== "number" || shown !== "leads" || busy) return;
-      const idx = stops.findIndex((s) => s.kind === "chapter" && s.id === "leads" && s.leadIndex === requested);
-      if (idx >= 0 && idx !== selected) select(idx);
+    // Directional snap: once scrolling settles between two stops, finish the move in the direction
+    // the user was heading (or fall back if they barely moved). Never runs while input is active.
+    let lastY = window.scrollY;
+    let scrollDir = 0;
+    let touching = false;
+    let snapTimer = 0;
+    const trySnap = () => {
+      snapTimer = 0;
+      if (destroyed || touching) return;
+      if (lenis?.isScrolling) {
+        armSnap();
+        return;
+      }
+      const nearest = Math.round(pos);
+      if (Math.abs(pos - nearest) < 0.004) return;
+      const frac = pos - Math.floor(pos);
+      const target =
+        frac < 0.05 || frac > 0.95 ? nearest : scrollDir > 0 ? Math.ceil(pos) : Math.floor(pos);
+      scrollToPos(target, { duration: 0.6 });
+    };
+    const armSnap = () => {
+      window.clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(trySnap, 160);
     };
 
-    const getActiveOverlay = (): HTMLElement =>
-      footerOpen && footerPanel
-        ? footerPanel
-        : shown === "hub"
-          ? solvoOverlay
-          : (overlays.get(shown) ?? solvoOverlay);
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y !== lastY) scrollDir = y > lastY ? 1 : -1;
+      lastY = y;
+      pos = posFromScroll(y);
+      render();
+      armSnap();
+    };
+
+    const onTouchStart = () => {
+      touching = true;
+      window.clearTimeout(snapTimer);
+    };
+    const onTouchEnd = () => {
+      touching = false;
+      armSnap();
+    };
 
     const isMenuOpen = () => Boolean(document.querySelector(".mmenu.open"));
-
-    const canOverlayScrollInDir = (ov: HTMLElement, dir: number): boolean => {
-      if (ov.scrollHeight <= ov.clientHeight + 4) return false;
-      const atTop = ov.scrollTop <= 4;
-      const atBottom = ov.scrollTop + ov.clientHeight >= ov.scrollHeight - 4;
-      return (dir > 0 && !atBottom) || (dir < 0 && !atTop);
+    const getActiveOverlay = (): HTMLElement =>
+      footerOpen && footerPanel ? footerPanel : visual === "hub" ? solvoOverlay : overlays.get(visual) ?? solvoOverlay;
+    const canScrollInDir = (el: HTMLElement, dir: number) => {
+      if (el.scrollHeight <= el.clientHeight + 4) return false;
+      return dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 4 : el.scrollTop > 4;
     };
 
-    const onWindowScroll = () => {
-      if (window.scrollY > 0) {
-        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-      }
-    };
-
-    const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || isMenuOpen()) return;
-      const scale = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1;
-      const dy = event.deltaY * scale;
-      if (Math.abs(dy) < 1) {
+    let keyTarget: number | null = null;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isMenuOpen()) return;
+      if (event.key === "Escape" && footerOpen) {
         event.preventDefault();
+        scrollToPos(last - 1, { duration: 0.6 });
         return;
       }
-
-      const dir = dy > 0 ? 1 : -1;
-      const now = performance.now();
-
-      if (canOverlayScrollInDir(getActiveOverlay(), dir)) {
-        return;
-      }
-
-      if ((selected === 0 && dir < 0) || (selected === last && dir > 0)) {
+      if (event.key === "Home" || event.key === "End") {
+        const t = event.target instanceof Element ? event.target : null;
+        if (t?.closest("input, textarea, select, [contenteditable=true]")) return;
         event.preventDefault();
+        keyTarget = null;
+        goToChapter(event.key === "Home" ? "solvolab" : "start");
+        if (event.key === "End") scrollToPos(last, { duration: 0.8 });
         return;
       }
-
+      const space = event.key === " ";
+      const fwd = event.key === "PageDown" || event.key === "ArrowDown" || (space && !event.shiftKey);
+      const back = event.key === "PageUp" || event.key === "ArrowUp" || (space && event.shiftKey);
+      if (!fwd && !back) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest("input, textarea, select, [contenteditable=true], .demo-layout")) return;
+      if (space && target?.closest("button, a, [role=button]")) return;
+      const dir = fwd ? 1 : -1;
+      if (canScrollInDir(getActiveOverlay(), dir)) return;
       event.preventDefault();
-
-      const gap = now - lastWheelTime;
-      const isNewGesture =
-        gap > 150 || dir !== lastWheelDir || Math.abs(dy) > Math.abs(lastWheelDelta) + 18;
-      lastWheelTime = now;
-      lastWheelDelta = dy;
-      lastWheelDir = dir;
-
-      if (busy) {
-        wheelAccum = 0;
-        if (!isNewGesture) wheelLockedUntil = now + 140;
-        return;
-      }
-
-      if (now < wheelLockedUntil) {
-        if (!isNewGesture || gap <= 140) {
-          wheelLockedUntil = Math.max(wheelLockedUntil, now + 110);
-          wheelAccum = 0;
-          return;
-        }
-      }
-
-      if (gap > 200 || (wheelAccum !== 0 && Math.sign(wheelAccum) !== dir)) {
-        wheelAccum = 0;
-      }
-      wheelAccum += dy;
-      if (Math.abs(wheelAccum) < 24) return;
-
-      wheelAccum = 0;
-      wheelLockedUntil = now + 260;
-      select(selected + dir);
+      // Repeated presses chain off the pending target instead of the not-yet-moved position.
+      const from =
+        keyTarget !== null && lenis?.isScrolling ? keyTarget : dir > 0 ? Math.floor(pos + 0.001) : Math.ceil(pos - 0.001);
+      keyTarget = clampStop(from + dir);
+      scrollToPos(keyTarget, { duration: 0.8 });
     };
 
-    let touchState: {
-      startX: number;
-      startY: number;
-      startTime: number;
-      decided: "none" | "vertical" | "horizontal";
-    } | null = null;
-
-    const onTouchStart = (event: TouchEvent) => {
-      if (isMenuOpen() || event.touches.length > 1) {
-        touchState = null;
-        return;
-      }
-      if (
-        event.target instanceof Element &&
-        event.target.closest("input, textarea, select, [contenteditable=true]")
-      ) {
-        touchState = null;
-        return;
-      }
-      const touch = event.touches[0];
-      if (!touch) return;
-      touchState = {
-        startX: touch.clientX,
-        startY: touch.clientY,
-        startTime: performance.now(),
-        decided: "none",
-      };
-    };
-
-    const onTouchMove = (event: TouchEvent) => {
-      if (!touchState || event.touches.length > 1 || isMenuOpen()) return;
-      const touch = event.touches[0];
-      if (!touch) return;
-      const dx = touch.clientX - touchState.startX;
-      const dy = touch.clientY - touchState.startY;
-
-      if (touchState.decided === "none") {
-        if (Math.abs(dx) > 10 && Math.abs(dx) >= Math.abs(dy)) {
-          touchState.decided = "horizontal";
-          return;
-        }
-        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.15) {
-          touchState.decided = "vertical";
-        }
-      }
-      if (touchState.decided !== "vertical") return;
-
-      // Swiping finger upward (dy < 0) means navigating down/forward (dir = 1)
-      const dir = dy < 0 ? 1 : -1;
-
-      if (canOverlayScrollInDir(getActiveOverlay(), dir)) {
-        return;
-      }
-
-      if ((selected === 0 && dir < 0) || (selected === last && dir > 0)) {
-        if (event.cancelable) event.preventDefault();
-        return;
-      }
-
-      if (event.cancelable) event.preventDefault();
-    };
-
-    const onTouchEnd = (event: TouchEvent) => {
-      if (!touchState) return;
-      const st = touchState;
-      touchState = null;
-      if (isMenuOpen()) return;
-
-      const touch = event.changedTouches[0];
-      if (!touch) return;
-      const dx = touch.clientX - st.startX;
-      const dy = touch.clientY - st.startY;
-      const dir = dy < 0 ? 1 : -1;
-      const now = performance.now();
-
-      if (canOverlayScrollInDir(getActiveOverlay(), dir)) {
-        return;
-      }
-
-      if (Math.abs(dy) < 40 || Math.abs(dy) <= Math.abs(dx) * 1.2) return;
-
-      if ((selected === 0 && dir < 0) || (selected === last && dir > 0)) return;
-      if (busy || now < wheelLockedUntil) return;
-
-      wheelLockedUntil = now + 260;
-      select(selected + dir);
-    };
-
-    const onTouchCancel = () => {
-      touchState = null;
-    };
-
+    const plainClick = (e: MouseEvent) => !e.button && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey;
     const onClick = (event: MouseEvent) => {
-      const dismissFooter =
-        event.target instanceof Element ? event.target.closest<HTMLElement>("[data-footer-dismiss]") : null;
-      if (
-        dismissFooter &&
-        !event.button &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !event.shiftKey
-      ) {
+      const el = event.target instanceof Element ? event.target : null;
+      if (!el || !plainClick(event)) return;
+      if (el.closest("[data-footer-dismiss]")) {
         event.preventDefault();
-        if (footerOpen && !busy) {
-          select(selected - 1);
-        }
+        if (footerOpen) scrollToPos(last - 1, { duration: 0.6 });
         return;
       }
-
-      const openFooter =
-        event.target instanceof Element ? event.target.closest<HTMLElement>("[data-footer-open]") : null;
-      if (
-        openFooter &&
-        !event.button &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !event.shiftKey
-      ) {
+      if (el.closest("[data-footer-open]")) {
         event.preventDefault();
-        if (!footerOpen && !busy && shown === "start") {
-          select(last);
-        }
+        scrollToPos(last, { duration: 0.6 });
         return;
       }
-
-      const nextCue =
-        event.target instanceof Element ? event.target.closest<HTMLElement>("[data-scroll-next]") : null;
-      if (
-        nextCue &&
-        !event.button &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !event.shiftKey
-      ) {
+      if (el.closest("[data-scroll-next]")) {
         event.preventDefault();
-        if (stops[selected].kind === "hub") {
-          select(Math.min(last, selected + 1));
-        }
+        scrollToPos(1, { duration: 0.9 });
         return;
       }
-      const target = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-scene]") : null;
-      const id = target?.dataset.scene as ChapterId;
-      if (!CHAPTER_IDS.includes(id) || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      const id = el.closest<HTMLElement>("[data-scene]")?.dataset.scene as ChapterId | undefined;
+      if (!id || !CHAPTER_IDS.includes(id)) return;
       event.preventDefault();
       if (window.location.hash !== `#${id}`) window.history.pushState(window.history.state, "", `#${id}`);
       goToChapter(id);
     };
 
+    const onLeadRequest = (event: Event) => {
+      const requested = (event as CustomEvent<{ index: number }>).detail?.index;
+      if (typeof requested !== "number" || visual !== "leads") return;
+      const idx = stops.findIndex((s) => s.kind === "chapter" && s.id === "leads" && s.leadIndex === requested);
+      if (idx >= 0) scrollToPos(idx, { duration: 0.6 });
+    };
+
+    let hashRaf = 0;
     const onHash = () => {
       const id = getHashScene();
       if (!id && window.location.hash) return;
@@ -1095,74 +624,47 @@ export function initMappyExperience(): () => void {
       });
     };
 
-    const onPageKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (isMenuOpen()) return;
-      if (event.key === "Escape" && footerOpen && !busy) {
-        event.preventDefault();
-        select(selected - 1);
-        return;
-      }
-      if (event.key !== "PageDown" && event.key !== "PageUp" && event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-      if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable=true], .demo-layout")) return;
-
-      const dir = event.key === "PageDown" || event.key === "ArrowDown" ? 1 : -1;
-      if (canOverlayScrollInDir(getActiveOverlay(), dir)) return;
-      if ((selected === 0 && dir < 0) || (selected === last && dir > 0)) {
-        event.preventDefault();
-        return;
-      }
-
-      event.preventDefault();
-      if (busy) return;
-      const next = selected + dir;
-      if (next >= 0 && next <= last) select(next);
-    };
-
     let lastW = window.innerWidth;
     let lastH = window.innerHeight;
-    let resizeTimer: number | undefined;
+    let resizeTimer = 0;
     const onResize = () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        resizeTimer = undefined;
         const w = window.innerWidth;
         const h = window.innerHeight;
+        // Ignore mobile URL-bar show/hide; only re-layout on real size changes.
         if (Math.abs(w - lastW) <= 2 && Math.abs(h - lastH) < 100) return;
         lastW = w;
         lastH = h;
-        if (shown === "hub") {
-          measure();
-        }
+        const keep = pos;
+        closeVisual(); // re-measure the bubbles on the next render
+        layout();
+        scrollToPos(keep, { immediate: true });
       }, 150);
     };
 
+    // ---------- boot ----------
     overlays.forEach((overlay, key) => {
-      if (key === "solvolab") {
-        overlay.hidden = false;
-        overlay.inert = false;
-      } else {
-        overlay.hidden = true;
-        overlay.inert = true;
-      }
+      overlay.hidden = key !== "solvolab";
+      overlay.inert = key !== "solvolab";
     });
     if (footerLayer) {
       footerLayer.hidden = true;
       footerLayer.inert = true;
       delete footerLayer.dataset.open;
     }
+    layout();
     measure();
     const initial = getHashScene();
     if (initial) {
-      void loadGsap();
-      goToChapter(initial, true);
-    } else {
-      select(0, true, !window.location.hash);
+      void loadGsap().then(() => {
+        if (!destroyed) goToChapter(initial, true);
+      });
     }
+    pos = posFromScroll(window.scrollY);
+    render();
 
-    const warmGsap = () => {
-      void loadGsap();
-    };
+    const warmGsap = () => void loadGsap();
     let idleHandle = 0;
     let idleFallbackTimer = 0;
     if (typeof window.requestIdleCallback === "function") {
@@ -1173,51 +675,44 @@ export function initMappyExperience(): () => void {
 
     document.addEventListener("click", onClick);
     document.addEventListener("mappy:lead-request", onLeadRequest);
-    window.addEventListener("scroll", onWindowScroll, { passive: true });
-    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("wheel", warmGsap, { passive: true, once: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchstart", warmGsap, { passive: true, once: true });
-    window.addEventListener("pointerdown", warmGsap, { passive: true, once: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", onTouchCancel, { passive: true });
-    window.addEventListener("keydown", onPageKey);
-    window.addEventListener("keydown", warmGsap, { passive: true, once: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     window.addEventListener("hashchange", onHash);
     window.addEventListener("popstate", onHash);
 
     return () => {
       destroyed = true;
-      if (idleHandle && typeof window.cancelIdleCallback === "function") {
-        window.cancelIdleCallback(idleHandle);
-      }
-      if (idleFallbackTimer) window.clearTimeout(idleFallbackTimer);
+      if (idleHandle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleHandle);
+      window.clearTimeout(idleFallbackTimer);
+      window.clearTimeout(snapTimer);
+      window.clearTimeout(resizeTimer);
+      window.cancelAnimationFrame(hashRaf);
       document.removeEventListener("click", onClick);
       document.removeEventListener("mappy:lead-request", onLeadRequest);
-      window.removeEventListener("scroll", onWindowScroll);
-      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("wheel", warmGsap);
-      window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchstart", warmGsap);
-      window.removeEventListener("pointerdown", warmGsap);
-      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchcancel", onTouchCancel);
-      window.removeEventListener("keydown", onPageKey);
-      window.removeEventListener("keydown", warmGsap);
+      window.removeEventListener("touchcancel", onTouchEnd);
+      window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("popstate", onHash);
-      window.clearTimeout(resizeTimer);
-      window.cancelAnimationFrame(hashRaf);
-      clearLeadTimer();
-      websiteChange?.kill();
-      leadsChange?.kill();
-      automateChange?.kill();
-      footerChange?.kill();
-      closeLayer();
+      lenis?.destroy();
+      if (window.__lenis === lenis) delete window.__lenis;
+      closeVisual();
+      viewTweens.forEach((tl) => tl.kill());
+      viewTweens.clear();
+      resetFooterVisuals();
+      selected = 0;
+      syncFlags();
       if (footerLayer) {
         footerLayer.hidden = false;
         footerLayer.inert = false;
@@ -1237,16 +732,7 @@ export function initMappyExperience(): () => void {
         delete overlay.dataset.automateView;
         if (gsapInstance) {
           gsapInstance.set(overlay, { clearProps: "visibility,clipPath,zIndex" });
-          if (inner) gsapInstance.set(inner, { clearProps: "visibility,y,transform,transformOrigin" });
-        } else {
-          overlay.style.removeProperty("visibility");
-          overlay.style.removeProperty("clip-path");
-          overlay.style.removeProperty("z-index");
-          if (inner) {
-            inner.style.removeProperty("visibility");
-            inner.style.removeProperty("transform");
-            inner.style.removeProperty("transform-origin");
-          }
+          if (inner) gsapInstance.set(inner, { clearProps: "visibility,opacity,y,transform,transformOrigin" });
         }
       });
       resetClasses();

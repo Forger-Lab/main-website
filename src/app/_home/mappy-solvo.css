@@ -1,7 +1,10 @@
-/* SolvoLab Master Brand Guidelines stylesheet, scoped exclusively for /mappy-solvo */
+/* SolvoLab Master Brand Guidelines stylesheet, scoped exclusively for the home page.
+   With cacheComponents, Next keeps visited pages mounted but hidden (React <Activity> sets
+   `display: none` inline on .mappy-solvo-root), so every html:has() gate must ignore a hidden
+   root — otherwise the home page's scroll lock and theme leak onto inner pages. */
 
 html.mappy-solvo-page,
-html:has(.mappy-solvo-root) {
+html:has(.mappy-solvo-root:not([style*="display: none"])) {
   color-scheme: light;
   --canvas: #F7F3EE;
   --surface: #FFFFFF;
@@ -39,7 +42,7 @@ html:has(.mappy-solvo-root) {
 }
 
 html.mappy-solvo-page body,
-html:has(.mappy-solvo-root) body {
+html:has(.mappy-solvo-root:not([style*="display: none"])) body {
   min-width: 320px;
   overflow-x: clip;
   isolation: isolate;
@@ -53,9 +56,9 @@ html:has(.mappy-solvo-root) body {
 }
 
 html.mappy-solvo-page::-webkit-scrollbar,
-html:has(.mappy-solvo-root)::-webkit-scrollbar,
+html:has(.mappy-solvo-root:not([style*="display: none"]))::-webkit-scrollbar,
 html.mappy-solvo-page body::-webkit-scrollbar,
-html:has(.mappy-solvo-root) body::-webkit-scrollbar {
+html:has(.mappy-solvo-root:not([style*="display: none"])) body::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
@@ -177,7 +180,7 @@ html:has(.mappy-solvo-root) body::-webkit-scrollbar {
 
 /* Top Navbar (shared Header component on /) */
 html.mappy-solvo-page .header,
-html:has(.mappy-solvo-root) .header {
+html:has(.mappy-solvo-root:not([style*="display: none"])) .header {
   --ink: #1A1328;
   z-index: 80;
   font-family: var(--mappy-sans);
@@ -187,7 +190,7 @@ html:has(.mappy-solvo-root) .header {
 }
 
 html.mappy-solvo-page .header .bar.glass,
-html:has(.mappy-solvo-root) .header .bar.glass {
+html:has(.mappy-solvo-root:not([style*="display: none"])) .header .bar.glass {
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(201, 46, 174, 0.28);
   box-shadow: 0 2px 14px rgba(20, 11, 30, 0.10);
@@ -269,7 +272,7 @@ html:has(.mappy-solvo-root) .header .bar.glass {
   display: none;
 }
 
-html:has(.mappy-solvo-root):not(.cinematic-mode):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay:not([data-story-overlay="solvolab"]) {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.cinematic-mode):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay:not([data-story-overlay="solvolab"]) {
   display: none;
 }
 
@@ -284,22 +287,15 @@ html:has(.mappy-solvo-root):not(.cinematic-mode):not(.mobile-cinematic-mode) .ma
 }
 
 /* ---------- Desktop Cinematic Mode ---------- */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) {
   scroll-behavior: auto;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode),
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) body {
-  overflow-y: hidden;
-  height: 100dvh;
-  overscroll-behavior-y: none;
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .map-experience {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .map-experience {
   height: calc(100dvh + var(--story-distance, 0px));
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .map-viewport {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .map-viewport {
   position: sticky;
   top: 0;
   width: 100%;
@@ -308,7 +304,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .map-v
   isolation: isolate;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .canvas-grid {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .canvas-grid {
   position: absolute;
   inset: -6px;
   z-index: 0;
@@ -322,13 +318,13 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .canva
 @media (max-width: 980px) {
 
   html.mappy-solvo-page,
-  html:has(.mappy-solvo-root) {
+  html:has(.mappy-solvo-root:not([style*="display: none"])) {
     --nav-safe-top: 72px;
   }
 }
 
 /* ---------- Story Overlays & Beats (Desktop) ---------- */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -337,7 +333,8 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   display: block;
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* auto, not contain: once a chapter's own content ends, touch scrolling continues into the story. */
+  overscroll-behavior: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
   background: var(--tone);
@@ -345,32 +342,32 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   will-change: clip-path;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay::-webkit-scrollbar {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay[hidden] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay[hidden] {
   display: none !important;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-inner {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-inner {
   position: relative;
   width: 100%;
   height: 100%;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat {
   position: absolute;
   left: clamp(32px, 7vw, 120px);
   right: clamp(32px, 7vw, 120px);
   z-index: 1;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat h1,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat h2,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat p {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat h1,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat h2,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat p {
   max-width: none;
   color: var(--tone-ink);
   letter-spacing: -0.025em;
@@ -378,25 +375,25 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   text-wrap: balance;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat h2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat h2 {
   text-wrap: initial;
   font-kerning: none;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat h1,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat h2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat h1,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat h2 {
   max-width: 14ch;
   font-size: min(clamp(46px, 4.8vw, 86px), 7.8vh);
   font-weight: 700;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat p {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat p {
   max-width: 26ch;
   font-size: min(clamp(36px, 3.8vw, 70px), 6vh);
   font-weight: 500;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat .story-sub {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat .story-sub {
   max-width: 38ch;
   margin-top: clamp(14px, 1.8vh, 28px);
   color: var(--ink-2);
@@ -408,11 +405,11 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 }
 
 /* Chapter 1: SolvoLab Default Hub + Top-to-Bottom Flowchart Card */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] {
   z-index: 1;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
   display: grid;
   height: auto;
   min-height: 100%;
@@ -426,7 +423,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   will-change: transform;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy {
   position: static;
   inset: auto;
   display: flex;
@@ -434,7 +431,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   gap: clamp(16px, 2.2vh, 26px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
   max-width: 14ch;
   font-size: min(clamp(38px, 4vw, 68px), 6.5vh);
 }
@@ -443,7 +440,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   color: var(--accent);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
   max-width: 34ch;
   color: #D8D0E3;
   font-size: min(clamp(18px, 1.75vw, 26px), 2.9vh);
@@ -536,7 +533,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   color: #F7F3EE;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
   position: absolute;
   left: 50%;
   bottom: clamp(12px, 2.2vh, 26px);
@@ -555,7 +552,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   animation: mappy-solvo-chevron-bounce 3.6s ease-in-out 1.4s infinite;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -567,7 +564,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
   width: 82px;
   height: 42px;
   fill: none;
@@ -578,17 +575,17 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.25));
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:hover span,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible span {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:hover span,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible span {
   color: #FFFFFF;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:hover svg,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible svg {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:hover svg,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible svg {
   stroke: #FFFFFF;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible {
   outline: 2px solid #C92EAE;
   outline-offset: 4px;
   border-radius: 10px;
@@ -626,7 +623,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 
 @media (prefers-reduced-motion: reduce) {
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue,
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue,
   html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
     animation: none;
   }
@@ -701,7 +698,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 }
 
 .mappy-solvo-root .solvo-flow-bubble[data-next-step="true"],
-html:has(.mappy-solvo-root):not(.cinematic-mode):not(.mobile-cinematic-mode) .mappy-solvo-root [data-hub-bubble="website"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.cinematic-mode):not(.mobile-cinematic-mode) .mappy-solvo-root [data-hub-bubble="website"] {
   outline: 2.5px solid #1A1328;
   outline-offset: 3px;
   box-shadow: 0 16px 32px -14px rgba(20, 11, 30, 0.34);
@@ -756,12 +753,12 @@ html:has(.mappy-solvo-root):not(.cinematic-mode):not(.mobile-cinematic-mode) .ma
 }
 
 /* Chapter 2: Websites That Stand Out */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-website-view="intro"] .story-beat:is([data-beat="website-cta-1"], [data-beat="website-cta-card"]),
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-website-view="cta"] .story-beat:is([data-beat="attract-a1"], [data-beat="attract-a2"], [data-beat="attract-papers"]) {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-website-view="intro"] .story-beat:is([data-beat="website-cta-1"], [data-beat="website-cta-card"]),
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-website-view="cta"] .story-beat:is([data-beat="attract-a1"], [data-beat="attract-a2"], [data-beat="attract-papers"]) {
   display: none;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-website-view] .story-beat>* {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-website-view] .story-beat>* {
   animation: mappy-solvo-website-enter 360ms var(--mappy-ease) both;
 }
 
@@ -775,7 +772,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   }
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
   display: grid;
   height: auto;
   min-height: 100%;
@@ -790,7 +787,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   padding: max(var(--nav-safe-top), calc(64px + 3dvh)) clamp(24px, 3vw, 48px) clamp(24px, 3.5dvh, 44px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
   display: flex;
   flex-direction: column;
   justify-content: safe center;
@@ -802,18 +799,18 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   padding: max(var(--nav-safe-top), calc(64px + 3.5dvh)) clamp(24px, 4vw, 56px) clamp(28px, 4dvh, 48px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat {
   position: static;
   min-height: 0;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"] .story-beat[data-beat="attract-a1"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"] .story-beat[data-beat="attract-a1"] {
   grid-column: 1;
   grid-row: 1;
   align-self: end;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="website-cta-1"] h2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="website-cta-1"] h2 {
   max-width: 34ch;
   font-size: min(clamp(30px, 3.5vw, 56px), 6vh);
   line-height: 1.24;
@@ -882,7 +879,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   }
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat .website-cta-sub {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat .website-cta-sub {
   display: inline-flex;
   align-items: flex-start;
   gap: 12px;
@@ -903,7 +900,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   overflow: visible;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a1"] h2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a1"] h2 {
   max-width: 20ch;
   font-size: min(clamp(36px, 3.6vw, 62px), 6.4vh);
   line-height: 1.08;
@@ -913,16 +910,16 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   color: var(--accent);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-b1"] h2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-b1"] h2 {
   max-width: 34ch;
   font-size: min(clamp(36px, 3.8vw, 66px), 6.4vh);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="growth-1"] h2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="growth-1"] h2 {
   max-width: 26ch;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a2"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a2"] {
   grid-column: 1;
   grid-row: 2;
   align-self: start;
@@ -931,7 +928,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   gap: 14px;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a2"] p {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a2"] p {
   max-width: 36ch;
   color: var(--ink-2);
   font-size: clamp(19px, 1.65vw, 27px);
@@ -939,7 +936,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   line-height: 1.38;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-papers"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-papers"] {
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: center;
@@ -970,16 +967,16 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 }
 
 /* ---------- Chapter 3: Get Found Intro & Lead quality cards ---------- */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-leads-view="intro"] .story-beat:is([data-beat="leads-1"], [data-beat="leads-cards"]),
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-leads-view="deck"] .story-beat:is([data-beat="leads-intro-1"], [data-beat="leads-intro-2"], [data-beat="leads-intro-media"], [data-beat="leads-intro-logos-top"], [data-beat="leads-intro-logos-bottom"]) {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-leads-view="intro"] .story-beat:is([data-beat="leads-1"], [data-beat="leads-cards"]),
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-leads-view="deck"] .story-beat:is([data-beat="leads-intro-1"], [data-beat="leads-intro-2"], [data-beat="leads-intro-media"], [data-beat="leads-intro-logos-top"], [data-beat="leads-intro-logos-bottom"]) {
   display: none;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-leads-view] .story-beat:not([data-beat="leads-intro-logos-top"]):not([data-beat="leads-intro-logos-bottom"])>* {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-leads-view] .story-beat:not([data-beat="leads-intro-logos-top"]):not([data-beat="leads-intro-logos-bottom"])>* {
   animation: mappy-solvo-website-enter 360ms var(--mappy-ease) both;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
   display: grid;
   height: auto;
   min-height: 100%;
@@ -994,7 +991,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   padding: max(calc(var(--nav-safe-top) + 40px), calc(64px + 5.5dvh)) clamp(24px, 3vw, 48px) clamp(24px, 3.5dvh, 44px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat {
   position: static;
   max-width: none;
   margin-inline: 0;
@@ -1002,7 +999,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   z-index: 3;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat:is([data-beat="leads-intro-logos-top"], [data-beat="leads-intro-logos-bottom"]) {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat:is([data-beat="leads-intro-logos-top"], [data-beat="leads-intro-logos-bottom"]) {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -1092,59 +1089,59 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   }
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip {
   position: absolute;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
   left: 4%;
   top: calc(var(--nav-safe-top) + clamp(24px, 5dvh, 72px));
   rotate: -5deg;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-2 {
   left: 28%;
   top: calc(var(--nav-safe-top) + clamp(16px, 3.2dvh, 52px));
   rotate: 4deg;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-3 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-3 {
   left: 58%;
   top: calc(var(--nav-safe-top) + clamp(28px, 5.8dvh, 82px));
   rotate: -4deg;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-4 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-4 {
   right: 4%;
   top: calc(var(--nav-safe-top) + clamp(18px, 3.8dvh, 58px));
   rotate: 6deg;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-1 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-1 {
   left: 3%;
   bottom: clamp(44px, 10.5vh, 118px);
   rotate: 5deg;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-2 {
   left: 24%;
   bottom: clamp(32px, 7.6vh, 88px);
   rotate: -5deg;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-3 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-3 {
   left: 46%;
   bottom: clamp(48px, 11.2vh, 126px);
   rotate: 3.5deg;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-4 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-4 {
   left: 67%;
   bottom: clamp(34px, 8vh, 92px);
   rotate: -4.5deg;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-5 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-5 {
   right: 3%;
   bottom: clamp(46px, 10.2vh, 114px);
   rotate: 5.5deg;
@@ -1160,19 +1157,19 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads
   }
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-1"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-1"] {
   grid-column: 1;
   grid-row: 1;
   align-self: end;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-1"] h2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-1"] h2 {
   max-width: 20ch;
   font-size: min(clamp(36px, 3.6vw, 62px), 6.4vh);
   line-height: 1.08;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] {
   grid-column: 1;
   grid-row: 2;
   align-self: start;
@@ -1181,16 +1178,19 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   gap: 14px;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] p {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] p {
   max-width: 36ch;
   color: rgba(255, 255, 255, 0.92);
   font-size: clamp(19px, 1.65vw, 27px);
   font-weight: 500;
-  line-height: 1.44;
+  line-height: 1.62;
 }
 
 .mappy-solvo-root .leads-solid-highlight {
   display: inline-block;
+  /* Playfair italic has tall metrics; pin the chip box so stacked chips never touch. */
+  line-height: 1.12;
+  margin-block: 0.06em;
   padding: 0.02em 0.3em 0.07em 0.24em;
   border-radius: 0.16em;
   background: #FFFFFF;
@@ -1203,7 +1203,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   -webkit-box-decoration-break: clone;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-media"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-media"] {
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: center;
@@ -1233,7 +1233,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   object-fit: contain;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"]>.story-inner {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"]>.story-inner {
   display: flex;
   flex-direction: column;
   justify-content: safe center;
@@ -1245,23 +1245,43 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   padding: max(var(--nav-safe-top), calc(64px + 2.5dvh)) clamp(20px, 5vw, 88px) clamp(18px, 3dvh, 36px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"] .story-beat {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"] .story-beat {
   position: static;
   inset: auto;
   max-width: none;
   margin-inline: 0;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-1"] h2 {
+/* Deck view: centre the heading + card stack as one optical column. */
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"]>.story-inner {
+  align-items: center;
+}
+
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"] .story-beat[data-beat="leads-1"] {
+  text-align: center;
+}
+
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"] .story-beat[data-beat="leads-1"] h2,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"] .story-beat[data-beat="leads-1"] h2::after {
+  margin-inline: auto;
+}
+
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"] .story-beat[data-beat="leads-cards"] {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-1"] h2 {
   max-width: 30ch;
   font-size: min(clamp(32px, 3.8vw, 64px), 6.2dvh);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-cards"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-cards"] {
   min-height: 0;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1273,7 +1293,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .featu
   user-select: none;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card h3 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card h3 {
   flex: 0 0 auto;
   color: var(--ink);
   font-size: clamp(24px, 2.4vw, 36px);
@@ -1282,7 +1302,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .featu
   line-height: 1.1;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card>p {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card>p {
   flex: 0 0 auto;
   max-width: 48ch;
   margin-top: 10px;
@@ -1460,7 +1480,8 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .featu
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
-  padding-top: 28px;
+  /* Room for the upcoming cards peeking out below the front card. */
+  padding-bottom: 40px;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   transform: translateX(var(--drag-offset, 0px));
@@ -1472,48 +1493,54 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .featu
 }
 
 .mappy-solvo-root .lead-deck [data-feature-card] {
+  --deck-ease: cubic-bezier(0.22, 1, 0.36, 1);
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
   min-width: 0;
-  opacity: 1;
-  visibility: hidden;
   pointer-events: none;
-  transform: translateY(72px) scale(0.96);
+  transform-origin: 50% 100%;
   transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 420ms;
+    transform 460ms var(--deck-ease),
+    opacity 320ms var(--deck-ease),
+    visibility 0s linear 0s;
 }
 
+/* Front card */
 .mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="active"] {
   opacity: 1;
   visibility: inherit;
   pointer-events: auto;
   transform: translateY(0) scale(1);
-  transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
 }
 
-.mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="past"] {
-  opacity: 1;
+/* Upcoming cards: visibly stacked behind, each one a step lower, smaller and dimmer. */
+.mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="future"] {
   visibility: inherit;
-  pointer-events: none;
-  transform: translateY(calc(var(--stack-depth, 1) * -14px)) scale(calc(1 - var(--stack-depth, 1) * 0.035));
-  transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
+  opacity: calc(1 - var(--stack-depth, 1) * 0.2);
+  transform: translateY(calc(var(--stack-depth, 1) * 20px)) scale(calc(1 - var(--stack-depth, 1) * 0.05));
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card {
+/* Passed cards lift off the top of the deck and fade, then hide. */
+.mappy-solvo-root .lead-deck [data-feature-card][data-stack-state="past"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-48px) scale(1.02);
+  transition:
+    transform 460ms var(--deck-ease),
+    opacity 280ms var(--deck-ease),
+    visibility 0s linear 460ms;
+}
+
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card {
   min-height: clamp(310px, 38dvh, 360px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card h3 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card h3 {
   font-size: clamp(21px, 2.05vw, 28px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card>p {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card>p {
   max-width: none;
   margin-top: 8px;
   font-size: clamp(14px, 1.1vw, 16.5px);
@@ -1610,16 +1637,16 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-
 }
 
 /* ---------- Chapter 4: Deliver Faster (Todo GIF + Noon Bento Showcase) ---------- */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-automate-view="intro"] .story-beat[data-beat="automate-showcase"],
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-automate-view="showcase"] .story-beat:is([data-beat="automate-1"], [data-beat="automate-stage"]) {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-automate-view="intro"] .story-beat[data-beat="automate-showcase"],
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-automate-view="showcase"] .story-beat:is([data-beat="automate-1"], [data-beat="automate-stage"]) {
   display: none;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-automate-view] .story-beat>* {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-automate-view] .story-beat>* {
   animation: mappy-solvo-website-enter 360ms var(--mappy-ease) both;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="intro"]>.story-inner {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="intro"]>.story-inner {
   display: flex;
   flex-direction: column;
   justify-content: safe center;
@@ -1631,7 +1658,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   padding: max(var(--nav-safe-top), calc(64px + 2.8dvh)) clamp(32px, 6vw, 88px) clamp(24px, 3.6dvh, 44px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="showcase"]>.story-inner {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="showcase"]>.story-inner {
   display: flex;
   flex-direction: column;
   justify-content: safe center;
@@ -1642,22 +1669,22 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   padding: max(var(--nav-safe-top), calc(64px + 2.2dvh)) clamp(24px, 3.5vw, 56px) clamp(18px, 2.6dvh, 36px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] {
   position: static;
   width: 100%;
   min-height: 0;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-1"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-1"] {
   position: static;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-1"] h2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-1"] h2 {
   max-width: 44ch;
   font-size: min(clamp(28px, 2.8vw, 46px), 4.8vh);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-stage"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-stage"] {
   position: static;
   display: flex;
   align-items: center;
@@ -1666,7 +1693,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   min-height: 0;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .story-beat .story-sub {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .story-beat .story-sub {
   max-width: 60ch;
   margin-top: clamp(10px, 1.3vh, 16px);
   color: rgba(255, 255, 255, 0.92);
@@ -1722,7 +1749,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   line-height: 1.2;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-showcase-head h2,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-showcase-head h2,
 .mappy-solvo-root .automate-showcase-head h2 {
   max-width: 30ch;
   color: #FFFFFF;
@@ -1807,7 +1834,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   line-height: 1.16;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-noon-summary,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-noon-summary,
 .mappy-solvo-root .automate-noon-summary {
   max-width: 44ch;
   margin-top: 8px;
@@ -2027,7 +2054,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   line-height: 1.18;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-tile p,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-tile p,
 .mappy-solvo-root .automate-tile p {
   max-width: none;
   margin: 4px 0 0;
@@ -2094,7 +2121,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 }
 
 /* ---------- Chapter 6: Merged Final Audit CTA ---------- */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
   display: grid;
   height: auto;
   min-height: 100%;
@@ -2106,18 +2133,18 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   row-gap: clamp(8px, 1.4vh, 18px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat {
   position: static;
   inset: auto;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat>p {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat>p {
   color: #D8D0E3;
   font-size: clamp(20px, min(2.2vw, 3.4vh), 34px);
   max-width: 44ch;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat$="-card"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat$="-card"] {
   margin-top: clamp(8px, 1.4vh, 20px);
 }
 
@@ -2125,7 +2152,7 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-inner {
   display: contents;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
   width: min(56vw, 760px);
   padding: clamp(22px, min(3.5vh, 3vw), 42px);
   border-radius: 28px;
@@ -2135,18 +2162,18 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .price
 }
 
 /* Chapter 6 Audit / Closing Panel */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
   max-width: 24ch;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel {
   width: min(100%, 760px);
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel h3 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel h3 {
   color: var(--ink);
   font-size: clamp(22px, 2vw, 30px);
   font-weight: 700;
@@ -2154,7 +2181,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .legal
   line-height: 1.1;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel>p {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel>p {
   max-width: 48ch;
   margin-top: 10px;
   color: var(--ink-2);
@@ -2226,8 +2253,8 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .legal
   padding-left: 6px;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap p.turnstile-notice,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap p.audit-inline-error,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap p.turnstile-notice,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap p.audit-inline-error,
 .mappy-solvo-root .audit-inline-wrap .turnstile-notice,
 .mappy-solvo-root .audit-inline-wrap .audit-inline-error {
   margin: 0;
@@ -2240,7 +2267,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit
   color: var(--ink-2);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap p.audit-inline-error,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap p.audit-inline-error,
 .mappy-solvo-root .audit-inline-wrap .audit-inline-error {
   width: fit-content;
   padding: 5px 10px;
@@ -2250,8 +2277,8 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit
   color: var(--ink);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap.is-pill p.turnstile-notice,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap.is-pill p.audit-inline-error,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap.is-pill p.turnstile-notice,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap.is-pill p.audit-inline-error,
 .mappy-solvo-root .audit-inline-wrap.is-pill .turnstile-notice,
 .mappy-solvo-root .audit-inline-wrap.is-pill .audit-inline-error {
   margin-left: 6px;
@@ -2336,7 +2363,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit
   gap: 12px;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-done p,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-done p,
 .mappy-solvo-root .audit-inline-done p {
   margin: 0;
   max-width: none;
@@ -2462,7 +2489,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit
 }
 
 /* ---------- Chapter 5: Matter.js Physics Clients Playground ---------- */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"]>.story-inner {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"]>.story-inner {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 2vh;
@@ -2471,21 +2498,21 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   padding: max(var(--nav-safe-top), calc(64px + 2dvh)) clamp(24px, 4vw, 64px) clamp(12px, 2vh, 24px);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-1"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-1"] {
   position: static;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-1"] h2 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-1"] h2 {
   max-width: 26ch;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] {
   position: relative;
   inset: auto;
   min-height: 0;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .faq-playground {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .faq-playground {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -2512,7 +2539,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .faq-p
   pointer-events: none;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
   position: static;
   width: clamp(205px, min(20.5vw, 34vh), 310px);
   aspect-ratio: auto;
@@ -2559,7 +2586,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   letter-spacing: 0.02em;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card h3 {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card h3 {
   font-size: clamp(15px, min(1.3vw, 2.2vh), 22px);
   margin-top: 2px;
 }
@@ -2572,7 +2599,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   color: #A61F8E;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
   max-width: none;
   margin-top: 4px;
   font-size: clamp(11px, min(0.95vw, 1.65vh), 14px);
@@ -2585,7 +2612,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 }
 
 /* ---------- Footer Cue on Final Slide (#start) ---------- */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-beat="start-footer-cue"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-beat="start-footer-cue"] {
   width: min(100%, 760px);
   display: flex;
   justify-content: center;
@@ -2627,7 +2654,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 }
 
 /* ---------- Liquid-Glass Multi-Column Footer ---------- */
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer {
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -2637,20 +2664,20 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
   pointer-events: none;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer:not([data-open="true"]) {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer:not([data-open="true"]) {
   visibility: hidden;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer:not([data-open="true"]) .site-footer {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer:not([data-open="true"]) .site-footer {
   transform: translateY(104%);
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer[data-open="true"] {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer[data-open="true"] {
   visibility: visible;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer[data-open="true"] .site-footer-backdrop,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer[data-open="true"] .site-footer {
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer[data-open="true"] .site-footer-backdrop,
+html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer[data-open="true"] .site-footer {
   pointer-events: auto;
 }
 
@@ -2670,7 +2697,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
   max-height: calc(100dvh - var(--nav-safe-top) - 12px);
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
   border-radius: 32px 32px 0 0;
@@ -2991,7 +3018,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
 
 /* ---------- Short-height Desktops & Compact Laptops (Cinematic Mode) ---------- */
 @media (min-width: 961px) and (max-width: 1180px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
     grid-template-columns: minmax(0, 1fr) minmax(300px, 410px);
     gap: clamp(20px, 3vw, 40px);
     padding-inline: clamp(24px, 4vw, 56px);
@@ -2999,184 +3026,184 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
 }
 
 @media (max-height: 800px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
     padding-block: max(var(--nav-safe-top), 7dvh) max(52px, 6.5dvh);
     gap: clamp(20px, 3vw, 44px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flowchart-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flowchart-card {
     padding: clamp(14px, 1.8dvh, 20px);
     gap: 10px;
     border-radius: 22px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-canvas {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-canvas {
     padding: clamp(12px, 1.6dvh, 18px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble {
     min-height: clamp(38px, 5.4dvh, 50px);
     padding: 8px 14px;
     font-size: clamp(13px, 1vw, 15px);
     border-radius: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble.is-compact {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble.is-compact {
     min-height: clamp(36px, 5dvh, 44px);
     padding: 7px 12px;
     font-size: 13.5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-connector {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-connector {
     height: clamp(14px, 2.2dvh, 24px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-connector svg {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-connector svg {
     height: 18px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-divider {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-divider {
     margin: 10px 0 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .get-mappy-button-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .get-mappy-button-card {
     height: 44px;
     min-height: 44px;
     border-radius: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
     bottom: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
     width: 64px;
     height: 32px;
   }
 }
 
 @media (min-width: 961px) and (max-height: 780px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
     top: calc(max(var(--nav-safe-top), 84px) + clamp(16px, 2.4dvh, 26px));
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-2 {
     top: calc(max(var(--nav-safe-top), 84px) + clamp(12px, 1.6dvh, 20px));
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-3 {
     top: calc(max(var(--nav-safe-top), 84px) + clamp(18px, 2.8dvh, 30px));
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-4 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-4 {
     top: calc(max(var(--nav-safe-top), 84px) + clamp(14px, 1.8dvh, 22px));
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-intro-media img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-intro-media img {
     max-height: clamp(180px, 46dvh, 420px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
     padding-top: max(calc(var(--nav-safe-top) + 12px), 94px);
     padding-bottom: clamp(14px, 2dvh, 24px);
     row-gap: 6px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
     font-size: min(clamp(24px, 2.5vw, 38px), 4.4dvh);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
     padding: clamp(14px, 2dvh, 24px) clamp(18px, 2.4vw, 30px);
     border-radius: 22px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .audit-inline-wrap {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .audit-inline-wrap {
     margin-top: 10px;
     gap: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row {
     margin-top: 12px;
     padding-top: 10px;
     gap: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-panel-foot {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-panel-foot {
     margin-top: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-1 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-1 {
     bottom: clamp(16px, 3.5dvh, 46px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-2 {
     bottom: clamp(12px, 2.5dvh, 34px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-3 {
     bottom: clamp(18px, 4dvh, 50px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-4 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-4 {
     bottom: clamp(14px, 2.8dvh, 36px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-5 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-5 {
     bottom: clamp(16px, 3.5dvh, 44px);
   }
 }
 
 @media (max-height: 820px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-showcase {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-showcase {
     gap: clamp(10px, 1.4dvh, 16px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-card {
     padding: clamp(14px, 2dvh, 22px);
     gap: clamp(10px, 1.5dvh, 16px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale {
     padding: clamp(12px, 1.8dvh, 20px);
     gap: clamp(12px, 1.8dvh, 20px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-pillars {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-pillars {
     gap: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile {
     padding: clamp(11px, 1.5dvh, 16px);
     gap: 7px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow {
     padding: 6px 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow-step {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow-step {
     padding: 3px 8px;
     font-size: 11px;
   }
 }
 
 @media (min-width: 961px) and (max-height: 760px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
     width: clamp(185px, min(19.5vw, 28dvh), 255px);
     padding: 10px 12px;
     border-radius: 16px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card h3 {
     font-size: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-stat {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-stat {
     font-size: 11.5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
     font-size: 11px;
     line-height: 1.28;
   }
@@ -3184,7 +3211,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
 
 /* ---------- Tablet & Small Laptop Responsive (Cinematic Mode) ---------- */
 @media (max-width: 960px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
     grid-template-columns: minmax(0, 1fr);
     align-content: safe center;
     justify-items: center;
@@ -3193,69 +3220,69 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     padding: max(var(--nav-safe-top), 6.5dvh) clamp(20px, 5vw, 48px) max(56px, 7dvh);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy {
     align-items: center;
     text-align: center;
     gap: clamp(10px, 1.5dvh, 18px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
     max-width: 15ch;
     font-size: clamp(32px, 5.2vw, 48px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] h1::after {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] h1::after {
     margin-inline: auto;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvolab-lede-group {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvolab-lede-group {
     align-items: center;
     align-self: center;
     gap: 12px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
     align-self: center;
     max-width: 40ch;
     font-size: clamp(15px, 2.2vw, 19px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flowchart-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flowchart-card {
     max-width: 480px;
     padding: clamp(14px, 1.8dvh, 20px);
     gap: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-canvas {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-canvas {
     padding: clamp(12px, 1.5dvh, 18px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble {
     min-height: clamp(38px, 5dvh, 48px);
     padding: 9px 14px;
     font-size: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble.is-compact {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble.is-compact {
     min-height: 38px;
     padding: 8px 12px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-connector {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-connector {
     height: 18px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-divider {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-divider {
     margin: 10px 0 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .get-mappy-button-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .get-mappy-button-card {
     height: 44px;
     min-height: 44px;
     font-size: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;
     align-content: safe center;
@@ -3265,40 +3292,40 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     padding: max(var(--nav-safe-top), 7dvh) clamp(20px, 5vw, 48px) clamp(20px, 3dvh, 36px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"] .story-beat[data-beat="attract-a1"],
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"] .story-beat[data-beat="attract-a2"],
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"] .story-beat[data-beat="attract-papers"] {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"] .story-beat[data-beat="attract-a1"],
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"] .story-beat[data-beat="attract-a2"],
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"] .story-beat[data-beat="attract-papers"] {
     grid-column: 1;
     grid-row: auto;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a1"] h2 {
     font-size: clamp(28px, 5vw, 44px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a2"] p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a2"] p {
     font-size: clamp(16px, 2.4vw, 21px);
     max-width: 46ch;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .website-problem-media {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .website-problem-media {
     width: min(100%, 580px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .website-problem-media img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .website-problem-media img {
     max-height: clamp(180px, 38dvh, 380px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
     max-width: 720px;
     padding: max(var(--nav-safe-top), 7dvh) clamp(20px, 5vw, 48px) clamp(24px, 3.5dvh, 40px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="website-cta-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="website-cta-1"] h2 {
     font-size: clamp(26px, 4.6vw, 42px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
     display: flex;
     flex-direction: column;
     justify-content: safe center;
@@ -3309,37 +3336,37 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     padding: max(calc(var(--nav-safe-top) + 16px), 88px) clamp(20px, 5vw, 48px) clamp(18px, 2.5dvh, 32px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat {
     align-self: stretch;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat:is([data-beat="leads-intro-logos-top"], [data-beat="leads-intro-logos-bottom"]) {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] .story-beat:is([data-beat="leads-intro-logos-top"], [data-beat="leads-intro-logos-bottom"]) {
     position: static;
     inset: auto;
     z-index: 3;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] [data-beat="leads-intro-logos-top"] {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] [data-beat="leads-intro-logos-top"] {
     order: 1;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] [data-beat="leads-intro-1"] {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] [data-beat="leads-intro-1"] {
     order: 2;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] [data-beat="leads-intro-2"] {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] [data-beat="leads-intro-2"] {
     order: 3;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] [data-beat="leads-intro-media"] {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] [data-beat="leads-intro-media"] {
     order: 4;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] [data-beat="leads-intro-logos-bottom"] {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"] [data-beat="leads-intro-logos-bottom"] {
     order: 5;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-band {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-band {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -3347,164 +3374,164 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     height: auto;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip {
     position: static;
     padding: 6px 12px 6px 9px;
     font-size: 12px;
     gap: 6px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip svg {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip svg {
     width: 17px;
     height: 17px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
     rotate: -3deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-2 {
     rotate: 2.5deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-3 {
     rotate: -2deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-4 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-4 {
     rotate: 3deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-1 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-1 {
     rotate: 2.5deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-2 {
     rotate: -3deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-3 {
     rotate: 2deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-4 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-4 {
     rotate: -2.5deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-5 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-5 {
     rotate: 3deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-1"] h2 {
     font-size: clamp(28px, 5vw, 44px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] p {
     font-size: clamp(16px, 2.3vw, 20px);
     max-width: 44ch;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-intro-media {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-intro-media {
     width: min(100%, 560px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-intro-media img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-intro-media img {
     max-height: clamp(160px, 30dvh, 320px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"]>.story-inner {
     max-width: 720px;
     padding: max(var(--nav-safe-top), 6.5dvh) clamp(20px, 5vw, 48px) clamp(18px, 2.5dvh, 32px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck {
     width: 100%;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card,
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card,
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card {
     padding: clamp(18px, 3vw, 28px);
     border-radius: 26px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card h3,
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card h3,
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card h3 {
     font-size: clamp(20px, 3.6vw, 28px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card>p,
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card>p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card>p,
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card>p {
     font-size: clamp(14px, 2.2vw, 16px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="intro"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="intro"]>.story-inner {
     justify-content: safe center;
     max-width: 720px;
     padding: max(var(--nav-safe-top), 6.5dvh) clamp(20px, 5vw, 48px) clamp(20px, 3dvh, 36px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-1"] h2 {
     font-size: clamp(24px, 4.2vw, 38px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .story-beat .story-sub {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .story-beat .story-sub {
     font-size: clamp(15px, 2.2vw, 18px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-todo-media img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-todo-media img {
     max-height: clamp(180px, 38dvh, 360px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="showcase"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="showcase"]>.story-inner {
     max-width: 760px;
     padding: max(var(--nav-safe-top), 6.5dvh) clamp(18px, 4vw, 40px) clamp(16px, 2.5dvh, 28px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-bento {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-bento {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-pillars {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-pillars {
     grid-template-rows: auto;
     gap: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-card {
     padding: 16px 18px;
     gap: 12px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale {
     padding: 14px 16px;
     gap: 12px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile {
     padding: 13px 16px;
     gap: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"]>.story-inner {
     padding: max(var(--nav-safe-top), 6.5dvh) clamp(14px, 3vw, 32px) clamp(10px, 1.5dvh, 18px);
     gap: 1.2dvh;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
     width: clamp(210px, 37vw, 290px);
     padding: clamp(12px, 1.8vw, 18px);
     border-radius: 18px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
     padding: max(calc(var(--nav-safe-top) + 16px), 88px) clamp(20px, 5vw, 48px) clamp(20px, 3dvh, 36px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
     font-size: clamp(24px, 4.2vw, 36px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
     width: 100%;
     max-width: 680px;
   }
@@ -3557,255 +3584,255 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
 
 /* ---------- Phone Responsive (Cinematic Mode) ---------- */
 @media (max-width: 640px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
     padding: 72px 18px 50px;
     gap: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy {
     gap: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
     font-size: clamp(25px, 6.8vw, 34px);
     line-height: 1.04;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] h1::after {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] h1::after {
     width: 76px;
     margin-top: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvolab-lede-group {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvolab-lede-group {
     gap: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
     font-size: clamp(13px, 3.5vw, 15px);
     line-height: 1.35;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvolab-chips {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvolab-chips {
     gap: 6px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvolab-chips-row {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvolab-chips-row {
     gap: 6px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvolab-chip {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvolab-chip {
     padding: 5px 10px;
     font-size: 11px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flowchart-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flowchart-card {
     padding: 12px 14px;
     border-radius: 20px;
     gap: 8px;
     max-width: 390px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-head img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-head img {
     width: 20px;
     height: 20px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-head span {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-head span {
     font-size: 12.5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-canvas {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-canvas {
     padding: 10px;
     border-radius: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble {
     min-height: clamp(32px, 4.6dvh, 42px);
     padding: 7px 12px;
     font-size: 13px;
     border-radius: 12px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble.is-compact {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-bubble.is-compact {
     min-height: clamp(30px, 4.2dvh, 38px);
     padding: 6px 10px;
     font-size: 12.5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-connector {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-connector {
     height: clamp(10px, 1.6dvh, 16px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-connector svg {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-connector svg {
     width: 16px;
     height: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-divider {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .solvo-flow-divider {
     margin: 6px 0 6px;
     font-size: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .get-mappy-button-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .get-mappy-button-card {
     height: 40px;
     min-height: 40px;
     font-size: 13.5px;
     border-radius: 12px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
     bottom: 6px;
     padding: 4px 10px 0;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
     font-size: 11px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
     width: 48px;
     height: 24px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
     padding: 72px 18px 20px;
     row-gap: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a1"] h2 {
     font-size: clamp(24px, 6.6vw, 34px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a2"] p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="attract-a2"] p {
     font-size: clamp(14px, 3.8vw, 17px);
     line-height: 1.38;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .website-problem-media img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .website-problem-media img {
     max-height: 34dvh;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
     padding: 72px 18px 24px;
     gap: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="website-cta-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="website-cta-1"] h2 {
     font-size: clamp(22px, 6vw, 32px);
     line-height: 1.24;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat .website-cta-sub {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat .website-cta-sub {
     font-size: 15px;
     margin-top: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .website-cta-arrow {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .website-cta-arrow {
     width: 46px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="intro"]>.story-inner {
     padding: max(calc(var(--nav-safe-top) + 12px), 84px) 16px 16px;
     gap: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-band {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-band {
     gap: 10px 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip {
     padding: 5px 10px 5px 8px;
     font-size: 11px;
     gap: 5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
     rotate: -1.5deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-2 {
     rotate: 1.5deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-3 {
     rotate: -1.2deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-4 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-4 {
     rotate: 1.5deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-1 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-1 {
     rotate: 1.5deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-2 {
     rotate: -1.5deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-3 {
     rotate: 1.2deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-4 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-4 {
     rotate: -1.5deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-5 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-bot-5 {
     rotate: 1.5deg;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip svg {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip svg {
     width: 15px;
     height: 15px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-1"] h2 {
     font-size: clamp(24px, 6.8vw, 34px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-intro-2"] p {
     font-size: 14px;
     line-height: 1.44;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-intro-media img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-intro-media img {
     max-height: 24dvh;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"][data-leads-view="deck"]>.story-inner {
     padding: 72px 16px 18px;
     gap: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="leads-1"] h2 {
     font-size: clamp(22px, 6.4vw, 32px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck-track {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck-track {
     padding-top: 22px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card,
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card,
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card {
     min-height: 0;
     padding: 16px;
     border-radius: 20px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card h3,
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card h3,
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card h3 {
     font-size: clamp(18px, 5vw, 23px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card>p,
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card>p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-card>p,
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .feature-card>p {
     font-size: 13.5px;
     margin-top: 6px;
     line-height: 1.4;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-shot {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-deck .feature-shot {
     min-height: auto;
     margin-top: 12px;
     padding: 12px;
@@ -3814,96 +3841,96 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     gap: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-shot-avatar {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-shot-avatar {
     width: 46px;
     height: 46px;
     border-radius: 13px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-shot-metric {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-shot-metric {
     font-size: 20px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-shot-pillflow {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-shot-pillflow {
     flex-flow: row wrap;
     align-items: flex-start;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-shot-pill {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .lead-shot-pill {
     padding: 4px 9px;
     font-size: 11px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="intro"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="intro"]>.story-inner {
     padding: 72px 18px 18px;
     gap: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-1"] h2 {
     font-size: clamp(21px, 5.6vw, 28px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .story-beat .story-sub {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .story-beat .story-sub {
     font-size: 13.5px;
     margin-top: 8px;
     line-height: 1.38;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-todo-media img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-todo-media img {
     max-height: 32dvh;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="showcase"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="showcase"]>.story-inner {
     padding: 72px 14px 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-showcase {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-showcase {
     gap: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-showcase-eyebrow {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-showcase-eyebrow {
     font-size: 10px;
     padding: 3px 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-showcase-head h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-showcase-head h2 {
     font-size: clamp(19px, 5.2vw, 24px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-bento {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-bento {
     gap: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-card {
     padding: 12px 14px;
     gap: 8px;
     border-radius: 16px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-logo {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-logo {
     height: 17px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-meta {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-meta {
     font-size: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-link {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-link {
     padding: 5px 10px;
     font-size: 11px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-copy h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-copy h3 {
     font-size: 16px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-noon-summary {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-noon-summary {
     font-size: 12px;
     margin-top: 4px;
     line-height: 1.35;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -3912,119 +3939,119 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     border-radius: 12px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale-hero strong {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale-hero strong {
     font-size: 20px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale-hero span {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale-hero span {
     font-size: 11px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-months {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-months {
     flex: 1;
     max-width: 165px;
     gap: 6px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-month-track {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-month-track {
     height: 7px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-month-label {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-month-label {
     font-size: 9.5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-pillars {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-pillars {
     gap: 7px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile {
     padding: 10px 12px;
     gap: 6px;
     border-radius: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-icon {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-icon {
     width: 28px;
     height: 28px;
     border-radius: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-icon svg {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-icon svg {
     width: 14px;
     height: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile h3 {
     font-size: 14.5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-tile p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-tile p {
     font-size: 11.5px;
     margin-top: 2px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow {
     padding: 5px 7px;
     gap: 4px;
     border-radius: 9px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow-step {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow-step {
     font-size: 10px;
     padding: 3px 6px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"]>.story-inner {
     padding: 72px 10px 8px;
     gap: 6px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-1"] h2 {
     font-size: clamp(22px, 6vw, 28px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-beat="clients-1"] h2::after {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-beat="clients-1"] h2::after {
     width: 72px;
     margin-top: 6px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
     width: min(calc(45vw - 10px), 178px);
     padding: 9px 10px;
     border-radius: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-logo-row {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-logo-row {
     margin-bottom: 4px;
     gap: 4px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-logo-img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-logo-img {
     height: 15px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-wordmark {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-wordmark {
     font-size: 11.5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-badge {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-badge {
     font-size: 8.5px;
     padding: 2px 6px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card h3 {
     font-size: 12.5px;
     line-height: 1.12;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-stat {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-stat {
     font-size: 10.5px;
     margin-top: 2px;
     line-height: 1.2;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
     font-size: 10px;
     line-height: 1.25;
     margin-top: 2px;
@@ -4034,234 +4061,234 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     overflow: hidden;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
     padding: max(calc(var(--nav-safe-top) + 12px), 84px) 16px 18px;
     row-gap: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
     font-size: clamp(22px, 6.2vw, 30px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat>p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat>p {
     font-size: 13.5px;
     line-height: 1.38;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
     padding: 16px;
     border-radius: 20px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel h3 {
     font-size: 18px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel>p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel>p {
     font-size: 13px;
     margin-top: 6px;
     line-height: 1.38;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-input,
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-submit {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-input,
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-submit {
     height: 44px;
     font-size: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row {
     gap: 10px 14px;
     margin-top: 12px;
     padding-top: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row img {
     max-height: 20px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-wordmark {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-wordmark {
     font-size: 13px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-panel-foot {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-panel-foot {
     margin-top: 10px;
     font-size: 12px;
   }
 }
 
 @media (max-width: 640px) and (max-height: 740px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="showcase"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view="showcase"]>.story-inner {
     justify-content: flex-start;
     padding: 76px 12px 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-showcase {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-showcase {
     gap: 5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-showcase-head {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-showcase-head {
     gap: 4px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-showcase-head h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-showcase-head h2 {
     font-size: 16.5px;
     line-height: 1.06;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-bento {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-bento {
     gap: 6px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-card {
     padding: 9px 11px;
     gap: 5px;
     border-radius: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-copy h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-copy h3 {
     font-size: 14px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-noon-summary {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-noon-summary {
     font-size: 11px;
     line-height: 1.25;
     margin-top: 2px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale {
     padding: 7px 10px;
     gap: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale-hero strong {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale-hero strong {
     font-size: 17px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale-hero span {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-noon-scale-hero span {
     font-size: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-pillars {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-pillars {
     gap: 5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile {
     padding: 7px 10px;
     gap: 4px;
     border-radius: 12px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-icon {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-icon {
     width: 24px;
     height: 24px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-badge {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-badge {
     padding: 3px 7px;
     font-size: 9px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile h3 {
     font-size: 13px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-tile p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="automate-showcase"] .automate-tile p {
     font-size: 10.5px;
     line-height: 1.22;
     margin-top: 1px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow {
     padding: 3px 6px;
     gap: 3px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow-step {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .automate-tile-flow-step {
     font-size: 9.5px;
     padding: 2px 5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card {
     padding: 7px 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card h3 {
     font-size: 11.5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-stat {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .physics-stat {
     font-size: 10px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
     font-size: 9.5px;
     line-height: 1.2;
     -webkit-line-clamp: 2;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"]>.story-inner {
     align-content: start;
     padding: max(calc(var(--nav-safe-top) + 10px), 82px) 14px 12px;
     row-gap: 5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="start-1"] h2 {
     font-size: clamp(19px, 5.4vw, 24px);
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-beat="start-1"] h2::after {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-beat="start-1"] h2::after {
     margin-top: 5px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat>p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat>p {
     font-size: 12px;
     line-height: 1.3;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .price-panel {
     padding: 12px 14px;
     border-radius: 18px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel h3 {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel h3 {
     font-size: 16px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel>p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .legal-panel>p {
     font-size: 11.5px;
     margin-top: 4px;
     line-height: 1.3;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-wrap {
     margin-top: 8px;
     gap: 7px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-input,
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-submit {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-input,
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-inline-submit {
     height: 38px;
     font-size: 13px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row {
     gap: 6px 10px;
     margin-top: 8px;
     padding-top: 8px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row img {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .clients-strip-row img {
     max-height: 16px;
   }
 
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-panel-foot {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .audit-panel-foot {
     margin-top: 6px;
     font-size: 11px;
   }
 }
 
 @media (max-width: 640px) and (min-height: 760px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
+  html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-cards"] .feature-card p {
     -webkit-line-clamp: 3;
   }
 }
