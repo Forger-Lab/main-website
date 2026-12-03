@@ -32,3 +32,31 @@
 .hero-anim.is-paused * {
   animation-play-state: paused !important;
 }
+
+/* ---------- Dark-ground palette ----------
+   The source SVG is drawn for a light page. On the home hero (#140B1E) it is recoloured here,
+   by matching its own colour values, so the markup and timing stay exactly as delivered.
+   Ink -> light ink, cards -> dark surfaces with light outlines, flow and highlights -> the
+   brand's on-dark magenta (#F488E1), icons -> lavender. Delete this block to restore it. */
+.hero-anim text { fill: #F7F3EE; }
+.hero-anim .ha-note { fill: #CFC5DC; }
+.hero-anim .ha-technical { opacity: 0.3; }
+.hero-anim .ha-outline { stroke: #E6DDF0; }
+.hero-anim .ha-route { stroke: #F488E1; }
+
+.hero-anim [fill="#F7F3EE"] { fill: #1C1229; }
+.hero-anim [fill="#ECE6E0"] { fill: #2A1F38; }
+.hero-anim [fill="#FFFFFF"] { fill: #221830; }
+.hero-anim [fill="#EEE8FA"] { fill: #3B1F46; }
+.hero-anim [fill="#140B1E"] { fill: #F7F3EE; }
+.hero-anim [fill="#5E3FD1"] { fill: #B3A4E8; }
+.hero-anim [fill="#B3A4E8"] { fill: #6A4FD8; }
+
+.hero-anim [stroke="#5E3FD1"] { stroke: #F488E1; }
+.hero-anim [stroke="#C92EAE"] { stroke: #F488E1; }
+.hero-anim [stroke="#D9D2DB"] { stroke: #3B2F4C; }
+.hero-anim [stroke="#B8AEC2"] { stroke: #6E6280; }
+.hero-anim [stroke="#645E6C"] { stroke: #8B7EA2; }
+.hero-anim [stroke="#FFFFFF"] { stroke: #140B1E; }
+/* Icon groups set their colour on the <g>; keep them lavender, not magenta. */
+.hero-anim g[stroke="#5E3FD1"][fill="none"] { stroke: #B3A4E8; }

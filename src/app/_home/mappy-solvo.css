@@ -4917,9 +4917,9 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .site-footer-inner
 }
 
 /* ---------- Hero: animated illustration + CTA under the heading ---------- */
-/* The illustration replaces the old "How do we do it?" card. It is drawn for a light ground, so
-   it sits on a canvas-coloured panel; its notes are 16px at 860px wide, so the panel takes the
-   larger share of the hero and is sized from the viewport height to keep the hero on one screen. */
+/* The illustration replaces the old "How do we do it?" card and sits directly on the dark hero
+   (recoloured in hero-animation.css). Its notes are 16px at 860px wide, so it takes the larger
+   share of the hero and is sized from the viewport height to keep the hero on one screen. */
 @media (min-width: 961px) {
   html:has(.mappy-solvo-root:not([style*="display: none"])):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"]>.story-inner {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -4939,10 +4939,6 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .site-footer-inner
   min-width: 0;
   max-width: min(860px, calc((100dvh - 200px) * 1.2647));
   justify-self: center;
-  padding: clamp(6px, 1vw, 14px);
-  border-radius: 28px;
-  background: #F7F3EE;
-  box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.55);
 }
 
 .mappy-solvo-root .hero-anim svg {
@@ -4960,20 +4956,20 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .site-footer-inner
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid rgba(26, 19, 40, 0.18);
+  border: 1px solid rgba(247, 243, 238, 0.28);
   border-radius: 50%;
-  background: #FFFFFF;
-  color: #1A1328;
+  background: rgba(247, 243, 238, 0.06);
+  color: #F7F3EE;
   cursor: pointer;
   transition: border-color 0.14s var(--mappy-ease), background-color 0.14s var(--mappy-ease);
 }
 
 .mappy-solvo-root .hero-anim-toggle:hover {
-  border-color: #5E3FD1;
+  border-color: #F488E1;
 }
 
 .mappy-solvo-root .hero-anim-toggle:focus-visible {
-  outline: 2.5px solid #5E3FD1;
+  outline: 2.5px solid #F488E1;
   outline-offset: 3px;
 }
 
@@ -5027,5 +5023,4 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .hero-visual {
   width: min(100%, 760px);
   max-width: min(100%, 760px);
   margin-inline: auto;
-  border-radius: 20px;
 }
