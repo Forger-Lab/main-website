@@ -5474,13 +5474,14 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 }
 .mappy-solvo-root [data-story-overlay="website"] .ws-media { will-change: transform; transform-style: preserve-3d; }
 
-/* intro heading, split for the entrance + cursor ripple */
-.mappy-solvo-root .ws-title .ws-tline { display: block; white-space: nowrap; perspective: 700px; }
-.mappy-solvo-root .ws-title .ws-w { display: inline-block; }
-.mappy-solvo-root .ws-title .ws-wi { position: relative; display: inline-block; transform-origin: 50% 100%; }
-.mappy-solvo-root .ws-title .ws-c { display: inline-block; }
-.mappy-solvo-root .ws-title .ws-w.is-accent .ws-c {
-  background: var(--sl-logo-gradient);
+/* Scene titles (SceneTitle.tsx): split for the entrance + cursor ripple.
+   Accent words take --sc-accent (default: the logo gradient). */
+.mappy-solvo-root .sc-title .sc-tline { display: block; white-space: nowrap; perspective: 700px; }
+.mappy-solvo-root .sc-title .sc-w { display: inline-block; }
+.mappy-solvo-root .sc-title .sc-wi { position: relative; display: inline-block; transform-origin: 50% 100%; }
+.mappy-solvo-root .sc-title .sc-c { display: inline-block; }
+.mappy-solvo-root .sc-title .sc-w.is-accent .sc-c {
+  background: var(--sc-accent, var(--sl-logo-gradient));
   background-size: var(--gw, 4em) 100%;
   background-position: calc(-1 * var(--gx, 0px)) 0;
   background-repeat: no-repeat;
@@ -5488,7 +5489,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   background-clip: text;
   color: transparent;
 }
-.mappy-solvo-root [data-story-overlay="website"] .ws-title::after {
+.mappy-solvo-root .story-beat .sc-title::after {
   transform: scaleX(var(--rule, 1));
   transform-origin: left center;
 }
@@ -5543,3 +5544,203 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 
 /* native flow (reduced motion / compact): wrappers step aside */
 html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"] :is(.ws-view, .ws-copy) { display: contents; }
+
+/* ==========================================================================
+   Get found chapter, on the design tokens (LeadsScene.tsx)
+   ========================================================================== */
+/* waves sit behind any scene that has them */
+.mappy-solvo-root .story-overlay > .section-waves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mappy-solvo-root .story-overlay:has(> .section-waves) > .story-inner { position: relative; z-index: 1; }
+
+/* Keep the pink the user likes; give it depth: a light pool upper-left,
+   a plum pool lower-right for the lower wave stream to sit in. */
+.mappy-solvo-root [data-story-overlay="leads"] {
+  --sc-accent: linear-gradient(90deg, #2B0A47 0%, #4A1275 55%, #6A1C99 100%);
+  /* pools stay clear of the visual: its GIF has the flat pink baked in */
+  background:
+    radial-gradient(42% 38% at 16% 22%, rgba(255, 170, 228, 0.3), transparent 70%),
+    radial-gradient(48% 40% at 12% 104%, rgba(74, 18, 117, 0.4), transparent 72%),
+    #C92EAE;
+  color: #FFFFFF;
+}
+
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] > .story-inner.ls-stage.ls-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  height: auto;
+  min-height: 100%;
+  max-width: calc(var(--sl-content-max) + 2 * var(--sl-pad-x));
+  margin-inline: auto;
+  gap: 0;
+  padding: var(--sl-pad-top) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-view {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-view.ls-view > .story-beat:not([data-beat^="leads-intro-logos"]),
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-copy.ls-copy > .story-beat {
+  display: block;
+  position: static;
+  grid-column: auto;
+  grid-row: auto;
+  align-self: auto;
+  justify-self: auto;
+  max-width: none;
+  margin-inline: 0;
+  min-height: 0;
+}
+/* chip bands span the whole stage, behind the copy (positions as before) */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-view.ls-view > .story-beat[data-beat^="leads-intro-logos"] {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-view .story-beat:not([data-beat^="leads-intro-logos"]) > * {
+  animation: none;
+}
+
+/* intro: copy + visual as one centred composition */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  column-gap: clamp(32px, 4vw, 72px);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-stack-gap);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-intro-media"] {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+}
+.mappy-solvo-root [data-story-overlay="leads"] .leads-intro-media {
+  width: min(100%, 780px, calc(min(64vh, 540px) * 1152 / 566));
+  will-change: transform;
+}
+/* feather the GIF's edges into the stage */
+.mappy-solvo-root [data-story-overlay="leads"] .leads-intro-media img {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+
+/* type: section heading + lede tokens */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .story-beat:is([data-beat="leads-intro-1"], [data-beat="leads-1"]) h2 {
+  max-width: none;
+  font-family: var(--sl-font-display);
+  font-size: var(--sl-heading-size);
+  font-weight: var(--sl-display-weight);
+  line-height: var(--sl-heading-lh);
+  letter-spacing: var(--sl-heading-track);
+  color: #FFFFFF;
+}
+.mappy-solvo-root [data-story-overlay="leads"] .story-beat:is([data-beat="leads-intro-1"], [data-beat="leads-1"]) h2::after {
+  width: var(--sl-rule-w);
+  height: var(--sl-rule-h);
+  margin-top: var(--sl-rule-gap);
+  background: #FFFFFF;
+  transform: scaleX(var(--rule, 1));
+  transform-origin: left center;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-intro-2"] p {
+  max-width: var(--sl-lede-measure);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--sl-font-body);
+  font-size: var(--sl-lede-size);
+  font-weight: var(--sl-lede-weight);
+  line-height: var(--sl-lede-lh);
+  letter-spacing: var(--sl-lede-track);
+}
+/* highlights: deep plum blocks (the leads cousin of the website's gradient blocks) */
+.mappy-solvo-root [data-story-overlay="leads"] .leads-solid-highlight {
+  padding: 0.02em 0.32em 0.06em;
+  border-radius: 0.3em;
+  background: #2B0A47;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+  box-shadow: 0 8px 22px -10px rgba(43, 10, 71, 0.7);
+}
+
+/* chips: the outer span keeps position + CSS pop/float; the face moves (sticky hover) */
+.mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  pointer-events: auto;
+}
+.mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip .lpc-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px 8px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 28px -12px rgba(20, 11, 30, 0.42), 0 2px 6px -2px rgba(20, 11, 30, 0.16);
+  transition: box-shadow 0.3s var(--sl-ease);
+  will-change: transform;
+}
+.mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip.is-held { z-index: 5; }
+.mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip.is-held .lpc-face {
+  box-shadow: 0 22px 40px -14px rgba(43, 10, 71, 0.6), 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+
+/* deck: centred column, heading on tokens */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(20px, 3vh, 34px);
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-deck > .story-beat[data-beat="leads-cards"] { width: 100%; }
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-1"] { text-align: center; }
+.mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-1"] h2::after { margin-inline: auto; transform-origin: center; }
+
+/* native flow (reduced motion / compact): wrappers step aside */
+html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="leads"] :is(.ls-view, .ls-copy) { display: contents; }
+html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip .lpc-face { display: inline-flex; align-items: center; gap: 8px; }
+.mappy-solvo-root [data-story-overlay="leads"] .ls-deck .lead-deck { margin-inline: auto; }
+
+/* Single-frame scenes: everything happens inside one screen. Anything that
+   flies past the edge (chip bands, hand-off motion) is clipped, never scrolled. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay:is([data-story-overlay="website"], [data-story-overlay="leads"]) {
+  overflow: hidden;
+}
+
+/* Highlight blocks in running text: a tighter line box inside the block so
+   blocks on consecutive lines keep a clear gap between them. */
+.mappy-solvo-root [data-story-overlay="leads"] .leads-solid-highlight {
+  line-height: 1.25;
+  padding: 0.04em 0.34em 0.08em;
+  vertical-align: baseline;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-intro-2"] p {
+  line-height: 1.85;
+}

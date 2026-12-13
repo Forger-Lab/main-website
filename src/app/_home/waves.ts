@@ -149,3 +149,64 @@ export const WEBSITE_WAVES: WaveVariant = {
     },
   ],
 };
+
+const SPARK_WHITE: Stop[] = [
+  [0, "#FFFFFF", 0],
+  [0.2, "#FFFFFF", 0.95],
+  [0.8, "#FFFFFF", 0.95],
+  [1, "#FFFFFF", 0],
+];
+
+/**
+ * Get found — "signals crossing every platform". Unlike the hero (converging
+ * up to the top centre) or Website (plugging into the screen), these have no
+ * focal point: two horizontal streams run the full width, one above the copy
+ * (light, flowing left → right) and one below it (deep plum, flowing
+ * right → left), like the platform chips drifting along two lanes. Each fades
+ * in from one edge and out at the other.
+ */
+export const LEADS_WAVES: WaveVariant = {
+  speed: 0.0003,
+  drift: [26, 10],
+  focus: { cx: 1000, cy: 450, rx: 520, ry: 300, color: "#FFFFFF", opacity: 0.12 },
+  ribbons: [
+    {
+      P0: [-120, 250],
+      P1: [380, 120],
+      P2: [1000, 380],
+      P3: [1560, 200],
+      lines: 12,
+      width: [170, 110],
+      amp: 34,
+      freq: 1.35,
+      stops: [
+        [0, "#FFFFFF", 0],
+        [0.16, "#FFE3F6", 0.5],
+        [0.5, "#FFFFFF", 0.62],
+        [0.84, "#FFE3F6", 0.5],
+        [1, "#FFFFFF", 0],
+      ],
+      sparkStops: SPARK_WHITE,
+      sparks: [2, 6, 9],
+    },
+    {
+      P0: [1560, 720],
+      P1: [1060, 840],
+      P2: [420, 560],
+      P3: [-120, 700],
+      lines: 12,
+      width: [190, 120],
+      amp: 30,
+      freq: 1.2,
+      stops: [
+        [0, "#3B0D63", 0],
+        [0.16, "#4A1275", 0.42],
+        [0.5, "#5E1A8C", 0.55],
+        [0.84, "#4A1275", 0.42],
+        [1, "#3B0D63", 0],
+      ],
+      sparkStops: SPARK_WHITE,
+      sparks: [3, 8],
+    },
+  ],
+};

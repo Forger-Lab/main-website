@@ -127,7 +127,8 @@ export function initMappyExperience(): () => void {
     let flight: GsapTimeline | null = null;
     let websiteChange: GsapTimeline | ReturnType<typeof gsapType.to> | null = null;
     let websiteViewTl: GsapTimeline | null = null;
-    let leadsChange: GsapTimeline | null = null;
+    let leadsChange: GsapTimeline | ReturnType<typeof gsapType.to> | null = null;
+    let leadsViewTl: GsapTimeline | null = null;
     let automateChange: GsapTimeline | null = null;
     let footerChange: GsapTimeline | null = null;
     let leadTimer: number | undefined;
@@ -140,6 +141,22 @@ export function initMappyExperience(): () => void {
     let hashRaf = 0;
     let wheelAccum = 0;
     let wheelLockedUntil = 0;
+    // When the current chain of lock extensions began. A gesture may hold the
+    // lock for at most WHEEL_LOCK_CAP: momentum tails get swallowed, but a user
+    // who keeps scrolling (long strokes, back-to-back swipes, touchpads that
+    // stream evenly) still moves on about once per second instead of getting stuck.
+    let wheelLockAnchor = 0;
+    const WHEEL_LOCK_CAP = 900;
+    // Strongest delta in the current chain. Momentum only decays, so past the
+    // cap a delta must still be a good share of this to count as real scrolling.
+    let wheelChainPeak = 0;
+    const lockWheel = (now: number, ms: number) => {
+      if (now >= wheelLockedUntil) {
+        wheelLockAnchor = now;
+        wheelChainPeak = 0;
+      }
+      wheelLockedUntil = Math.max(wheelLockedUntil, now + ms);
+    };
     let lastWheelTime = 0;
     let lastWheelDelta = 0;
     let lastWheelDir = 0;
@@ -153,8 +170,17 @@ export function initMappyExperience(): () => void {
     // Scroll-scrubbed hub <-> website rise. origin 0 = started on the hub.
     // kind "rise": hub <-> website (drives `flight`)
     // kind "view": website intro <-> cta (drives `websiteViewTl`)
+    type Handoff = {
+      id: SubChapterId;
+      from: number; // stop index of the first view
+      to: number; // stop index of the second view
+      tl: () => GsapTimeline | null;
+      busy: () => boolean;
+      commit: (end: 0 | 1) => void;
+    };
     let scrub: {
       kind: "rise" | "view";
+      handoff?: Handoff;
       origin: 0 | 1;
       target: number;
       tl: GsapTimeline;
@@ -361,43 +387,77 @@ export function initMappyExperience(): () => void {
     }
 
 
+    /**
+     * Get found intro -> card deck, scrubbed like the website hand-off
+     * (0 = intro, 1 = deck). The platform chip bands fly apart (up / down),
+     * the copy and visual drift up and dissolve, then the deck heading and
+     * the cards arrive from below. Class names come from LeadsScene.tsx.
+     */
+    function getLeadsViewTl(): GsapTimeline | null {
+      if (leadsViewTl || !gsapInstance) return leadsViewTl;
+      const gsap = gsapInstance;
+      const ov = overlays.get("leads")!;
+      const top = ov.querySelector('[data-beat="leads-intro-logos-top"]');
+      const bottom = ov.querySelector('[data-beat="leads-intro-logos-bottom"]');
+      const copy = ov.querySelector(".ls-copy");
+      const media = ov.querySelector('[data-beat="leads-intro-media"]');
+      const deckTitle = ov.querySelector('[data-beat="leads-1"]');
+      const deckRule = ov.querySelector('[data-beat="leads-1"] h2');
+      const deck = ov.querySelector('[data-beat="leads-cards"]');
+      const waves = ov.querySelector(".section-waves");
+      if (!copy || !media || !deckTitle || !deck) return null;
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+      if (top) tl.fromTo(top, { y: 0, autoAlpha: 1 }, { y: -180, autoAlpha: 0, duration: 0.44, ease: "power1.in" }, 0);
+      if (bottom) tl.fromTo(bottom, { y: 0, autoAlpha: 1 }, { y: 180, autoAlpha: 0, duration: 0.44, ease: "power1.in" }, 0);
+      tl.fromTo(copy, { y: 0, autoAlpha: 1, filter: "blur(0px)" }, { y: -120, autoAlpha: 0, filter: "blur(8px)", duration: 0.42, ease: "power1.in" }, 0.02)
+        .fromTo(media, { y: 0, autoAlpha: 1, scale: 1 }, { y: -170, autoAlpha: 0, scale: 0.94, duration: 0.46, ease: "power1.in" }, 0.04)
+        .fromTo(
+          deckTitle,
+          { y: 110, autoAlpha: 0, filter: "blur(10px)" },
+          { y: 0, autoAlpha: 1, filter: "blur(0px)", duration: 0.38, ease: "power2.out" },
+          0.48
+        )
+        .fromTo(deck, { y: 130, autoAlpha: 0, scale: 0.96 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.42, ease: "power2.out" }, 0.62);
+      if (deckRule) tl.fromTo(deckRule, { "--rule": 0 }, { "--rule": 1, duration: 0.28, ease: "power2.inOut" }, 0.66);
+      if (waves) tl.fromTo(waves, { y: 0 }, { y: -70, duration: 1.04 }, 0);
+      tl.progress(0);
+      leadsViewTl = tl;
+      return tl;
+    }
+
     function updateLeadsView(animate = false): boolean {
       const overlay = overlays.get("leads")!;
       const stop = stops[selected];
       const view = stop.kind === "chapter" && stop.leadsView === "deck" ? "deck" : "intro";
-      const content = overlay.querySelector<HTMLElement>(".story-inner")!;
-      if (overlay.dataset.leadsView === view && !leadsChange) {
+      const target = view === "deck" ? 1 : 0;
+      const tl = getLeadsViewTl();
+      if (overlay.dataset.leadsView === view && !leadsChange && (!tl || tl.progress() === target)) {
         return false;
       }
       leadsChange?.kill();
       leadsChange = null;
       clearLeadTimer();
       overlay.dataset.leadsView = view;
-      if (view === "deck") {
-        setLeadsIntroActive(false);
-      }
-      if (!animate || !gsapInstance) {
-        if (view === "intro" && !animate) setLeadsIntroActive(false);
-        else if (view === "intro") setLeadsIntroActive(true);
-        clearContentY(content);
+      if (!animate || !tl || !gsapInstance) {
+        tl?.progress(target);
+        // arriving without animation: the flight's reveal cue switches the intro on
+        if (view === "intro") setLeadsIntroActive(animate);
         if (animate) busy = false;
         return true;
       }
-      if (view === "intro") {
-        setLeadsIntroActive(true);
-      }
+      // the chip bands keep their pop state across the hand-off, so coming back
+      // to the intro doesn't replay it; they simply fly back in with the timeline
+      if (view === "intro") setLeadsIntroActive(true);
       busy = true;
-      leadsChange = gsapInstance.timeline({
+      leadsChange = gsapInstance.to(tl, {
+        progress: target,
+        duration: 1.15,
+        ease: "power2.inOut",
         onComplete: () => {
           leadsChange = null;
           busy = false;
         },
       });
-      leadsChange.fromTo(
-        content,
-        { y: view === "deck" ? 18 : -18 },
-        { y: 0, duration: 0.34, ease: "power2.out", clearProps: "y" }
-      );
       return true;
     }
 
@@ -615,7 +675,7 @@ export function initMappyExperience(): () => void {
     }
 
     function closeLayer() {
-      if (shown === "website") document.dispatchEvent(new CustomEvent("mappy:website-leave"));
+      if (shown !== "hub") document.dispatchEvent(new CustomEvent("mappy:scene-leave", { detail: { id: shown } }));
       killScrub();
       flight?.kill();
       flight = null;
@@ -721,18 +781,16 @@ export function initMappyExperience(): () => void {
       const rise = fromHub && RISE_IDS.has(id) && bubble ? buildRise(flight, overlay, bubble) : false;
       flightIsRise = rise;
       const revealAt = rise ? RISE_REVEAL : 0.54;
-      if (id === "website") {
-        // the intro copy assembles while the card is still growing
-        flight.call(
-          () => {
-            if (!flight?.reversed() && !(scrub && scrub.target < (flight?.progress() ?? 0))) {
-              document.dispatchEvent(new CustomEvent("mappy:website-arrive"));
-            }
-          },
-          [],
-          rise ? 0.6 : 0.54
-        );
-      }
+      // the scene's intro assembles while the card is still growing
+      flight.call(
+        () => {
+          if (!flight?.reversed() && !(scrub && scrub.target < (flight?.progress() ?? 0))) {
+            document.dispatchEvent(new CustomEvent("mappy:scene-arrive", { detail: { id } }));
+          }
+        },
+        [],
+        rise ? 0.6 : 0.54
+      );
       if (!rise) {
         gsap.set(overlay, { zIndex: 3, visibility: "visible", clipPath: destination.clip });
         gsap.set(solvoInner, { transformOrigin: destination.origin });
@@ -811,7 +869,7 @@ export function initMappyExperience(): () => void {
         );
       }
       if (instant) {
-        if (id === "website") document.dispatchEvent(new CustomEvent("mappy:website-arrive", { detail: { instant: true } }));
+        document.dispatchEvent(new CustomEvent("mappy:scene-arrive", { detail: { id, instant: true } }));
         flight.progress(1);
         busy = false;
         overlay.style.overflowY = "";
@@ -1077,6 +1135,9 @@ export function initMappyExperience(): () => void {
     const isMenuOpen = () => Boolean(document.querySelector(".mmenu.open"));
 
     const canOverlayScrollInDir = (ov: HTMLElement, dir: number): boolean => {
+      // single-frame scenes clip their overflow (flying elements, short screens): never scroll them
+      const oy = getComputedStyle(ov).overflowY;
+      if (oy === "hidden" || oy === "clip") return false;
       if (ov.scrollHeight <= ov.clientHeight + 4) return false;
       const atTop = ov.scrollTop <= 4;
       const atBottom = ov.scrollTop + ov.clientHeight >= ov.scrollHeight - 4;
@@ -1100,14 +1161,45 @@ export function initMappyExperience(): () => void {
     const scrubDistance = () => Math.min(640, Math.max(380, window.innerHeight * 0.55));
     const WEBSITE_INTRO = 1;
     const WEBSITE_CTA = 2;
-    const VIEW_HANDOFF = 0.42; // ≈ where the intro has finished leaving
+    const VIEW_HANDOFF = 0.42; // ≈ where the first view has finished leaving
+    const LEADS_INTRO = stops.findIndex((st) => st.kind === "chapter" && st.id === "leads" && st.leadsView === "intro");
+    const LEADS_DECK = stops.findIndex((st) => st.kind === "chapter" && st.id === "leads" && st.leadsView === "deck");
+
+    // Two-view scenes: scroll drives the first view leaving, then the second
+    // performs its own arrival (DESIGN.md → Scroll model).
+    const HANDOFFS: Handoff[] = [
+      {
+        id: "website",
+        from: WEBSITE_INTRO,
+        to: WEBSITE_CTA,
+        tl: getWebsiteViewTl,
+        busy: () => !!websiteChange,
+        commit: (end) => {
+          overlays.get("website")!.dataset.websiteView = end === 1 ? "cta" : "intro";
+          setWebsiteCtaActive(end === 1);
+        },
+      },
+      {
+        id: "leads",
+        from: LEADS_INTRO,
+        to: LEADS_DECK,
+        tl: getLeadsViewTl,
+        busy: () => !!leadsChange || leadTimer !== undefined,
+        commit: (end) => {
+          overlays.get("leads")!.dataset.leadsView = end === 1 ? "deck" : "intro";
+          if (end === 1) syncLeadCard(false);
+          else setLeadsIntroActive(true);
+        },
+      },
+    ];
 
     function finishScrub(end: 0 | 1) {
       const s = scrub;
       if (!s) return;
       killScrub();
       wheelAccum = 0;
-      wheelLockedUntil = performance.now() + 320; // swallow the trackpad's momentum tail
+      wheelLockedUntil = 0; // a fresh chain starts with this commit
+      lockWheel(performance.now(), 320); // swallow the trackpad's momentum tail
       const overlay = overlays.get("website")!;
       if (s.kind === "rise") {
         if (end === 1) {
@@ -1123,23 +1215,24 @@ export function initMappyExperience(): () => void {
         }
         return;
       }
-      // view
-      const target = end === 1 ? WEBSITE_CTA : WEBSITE_INTRO;
+      // view hand-off
+      const h = s.handoff!;
+      const target = end === 1 ? h.to : h.from;
       if (selected !== target) markSelected(target);
-      overlay.dataset.websiteView = end === 1 ? "cta" : "intro";
-      setWebsiteCtaActive(end === 1);
-      overlay.style.overflowY = "";
-      overlay.inert = false;
+      h.commit(end);
+      const view = overlays.get(h.id)!;
+      view.style.overflowY = "";
+      view.inert = false;
       busy = false;
     }
 
-    function beginViewScrub(origin: 0 | 1, tl: GsapTimeline) {
-      const overlay = overlays.get("website")!;
+    function beginViewScrub(h: Handoff, origin: 0 | 1, tl: GsapTimeline) {
+      const overlay = overlays.get(h.id)!;
       if (overlay.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
       overlay.inert = true;
       overlay.style.overflowY = "hidden";
       busy = true;
-      scrub = { kind: "view", origin, target: origin, tl, tween: null };
+      scrub = { kind: "view", handoff: h, origin, target: origin, tl, tween: null };
     }
 
     /** Returns true when the wheel event drove a scrubbed transition. */
@@ -1149,7 +1242,10 @@ export function initMappyExperience(): () => void {
         if (busy || (now < wheelLockedUntil && !fresh)) return false;
         const settledInWebsite =
           shown === "website" && flightIsRise && !!flight && flight.progress() === 1 && !websiteChange;
-        const viewTl = settledInWebsite ? getWebsiteViewTl() : null;
+        // a view hand-off can start once its scene has fully opened
+        const handoff = HANDOFFS.find((h) => h.id === shown && (selected === h.from || selected === h.to));
+        const viewTl =
+          handoff && flight && flight.progress() === 1 && !handoff.busy() ? handoff.tl() : null;
 
         if (dir > 0 && selected === 0 && shown === "hub") {
           showSelected(false, "website", true);
@@ -1171,10 +1267,10 @@ export function initMappyExperience(): () => void {
           flight.eventCallback("onReverseComplete", null);
           busy = true;
           scrub = { kind: "rise", origin: 1, target: 1, tl: flight, tween: null };
-        } else if (dir > 0 && selected === WEBSITE_INTRO && viewTl && viewTl.progress() === 0) {
-          beginViewScrub(0, viewTl);
-        } else if (dir < 0 && selected === WEBSITE_CTA && viewTl && viewTl.progress() === 1) {
-          beginViewScrub(1, viewTl);
+        } else if (handoff && viewTl && dir > 0 && selected === handoff.from && viewTl.progress() === 0) {
+          beginViewScrub(handoff, 0, viewTl);
+        } else if (handoff && viewTl && dir < 0 && selected === handoff.to && viewTl.progress() === 1) {
+          beginViewScrub(handoff, 1, viewTl);
         } else {
           return false;
         }
@@ -1253,26 +1349,40 @@ export function initMappyExperience(): () => void {
       event.preventDefault();
 
       const gap = now - lastWheelTime;
+      // a pause, a reversal, or the wheel speeding up again (momentum only ever decays)
       const isNewGesture =
-        gap > 150 || dir !== lastWheelDir || Math.abs(dy) > Math.abs(lastWheelDelta) + 18;
+        gap > 150 || dir !== lastWheelDir || Math.abs(dy) > Math.abs(lastWheelDelta) * 1.5 + 6;
+      const held = now < wheelLockedUntil;
+      if (held) wheelChainPeak = Math.max(wheelChainPeak, Math.abs(dy));
+      const capped = held && now - wheelLockAnchor > WHEEL_LOCK_CAP;
       lastWheelTime = now;
       lastWheelDelta = dy;
       lastWheelDir = dir;
 
-      if (handleScrub(dy, dir, now, isNewGesture && gap > 140)) return;
-
+      // Gate: decide whether this event is part of a gesture that already moved
+      // the story (swallow it) or real intent to move again.
       if (busy) {
+        // an animation is playing: whatever arrives now belongs to the same gesture
         wheelAccum = 0;
-        if (!isNewGesture) wheelLockedUntil = now + 140;
+        lockWheel(now, 140);
         return;
       }
-
-      if (now < wheelLockedUntil) {
-        if (!isNewGesture || gap <= 140) {
-          wheelLockedUntil = Math.max(wheelLockedUntil, now + 110);
+      if (held) {
+        // a dying momentum tail never counts (it only decays, and its last events
+        // arrive irregularly, so gaps alone can't be trusted); a fresh swipe or
+        // sustained scrolling is strong relative to the chain's peak and does
+        const tail = Math.abs(dy) < 4 || Math.abs(dy) < wheelChainPeak * 0.45;
+        // before the cap, anything that isn't clearly a new gesture is the same gesture
+        if (tail || (!capped && (!isNewGesture || gap <= 140))) {
+          lockWheel(now, 110);
           wheelAccum = 0;
           return;
         }
+      }
+
+      if (handleScrub(dy, dir, now, true)) {
+        wheelLockedUntil = 0; // the scrub owns the wheel until it commits
+        return;
       }
 
       if (gap > 200 || (wheelAccum !== 0 && Math.sign(wheelAccum) !== dir)) {
@@ -1282,7 +1392,9 @@ export function initMappyExperience(): () => void {
       if (Math.abs(wheelAccum) < 24) return;
 
       wheelAccum = 0;
-      wheelLockedUntil = now + 260;
+      wheelLockedUntil = 0; // a fresh chain starts with this step
+      lockWheel(now, 260);
+      wheelChainPeak = Math.abs(dy);
       select(selected + dir);
     };
 
@@ -1370,7 +1482,8 @@ export function initMappyExperience(): () => void {
       if ((selected === 0 && dir < 0) || (selected === last && dir > 0)) return;
       if (busy || now < wheelLockedUntil) return;
 
-      wheelLockedUntil = now + 260;
+      wheelLockedUntil = 0;
+      lockWheel(now, 260);
       select(selected + dir);
     };
 

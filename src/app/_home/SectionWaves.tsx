@@ -157,7 +157,7 @@ export default function SectionWaves({ variant, className = "" }: { variant: Wav
                   d={ribbonLine(r, i, 0)}
                   pathLength={1}
                   stroke={`url(#${uid}-g${ri})`}
-                  strokeOpacity={0.35 + 0.65 * Math.sin(Math.PI * t)}
+                  strokeOpacity={Number((0.35 + 0.65 * Math.sin(Math.PI * t)).toFixed(3))}
                 />
               );
             })}

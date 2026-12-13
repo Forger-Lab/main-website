@@ -7,7 +7,8 @@ import HeroTitle from "./HeroTitle";
 import HeroWaves from "./HeroWaves";
 import SectionWaves from "./SectionWaves";
 import WebsiteScene from "./WebsiteScene";
-import { WEBSITE_WAVES } from "./waves";
+import LeadsScene from "./LeadsScene";
+import { LEADS_WAVES, WEBSITE_WAVES } from "./waves";
 import HeroCard from "./HeroCard";
 import "./tokens.css";
 import "./mappy-solvo.css";
@@ -18,7 +19,6 @@ import {
   type LeadCardSpec,
 } from "./data";
 import GravityPlayground from "./GravityPlayground";
-import { GetFoundLogoBand } from "./GetFoundLogos";
 import { AutomateShowcase } from "./AutomateShowcase";
 import { initMappyExperience } from "./engine";
 import { CASES, MARKETS } from "@/lib/cases";
@@ -664,52 +664,8 @@ export default function MappyExperience() {
                 } as React.CSSProperties
               }
             >
-              <div className="story-inner">
-                <div className="story-beat" data-beat="leads-intro-logos-top">
-                  <GetFoundLogoBand band="top" />
-                </div>
-
-                <div className="story-beat" data-beat="leads-intro-1">
-                  <h2>
-                    Be found.
-                    <br />
-                    Be remembered.
-                  </h2>
-                </div>
-
-                <div className="story-beat" data-beat="leads-intro-2">
-                  <p>
-                    Build recognition before <span className="leads-solid-highlight">customers</span> start looking. Make sure they{" "}
-                    <span className="leads-solid-highlight">find you</span> when they do.
-                  </p>
-                </div>
-
-                <div className="story-beat" data-beat="leads-intro-media">
-                  <figure className="leads-intro-media">
-                    <img
-                      src="/gifs/search-and-phone.gif"
-                      alt="Animation showing a customer searching online and seeing a recognizable brand on their phone"
-                      width={1152}
-                      height={566}
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                    />
-                  </figure>
-                </div>
-
-                <div className="story-beat" data-beat="leads-intro-logos-bottom">
-                  <GetFoundLogoBand band="bottom" />
-                </div>
-
-                <div className="story-beat" data-beat="leads-1">
-                  <h2>Show up at the right moment.</h2>
-                </div>
-
-                <div className="story-beat" data-beat="leads-cards">
-                  <LeadDeck />
-                </div>
-              </div>
+              <SectionWaves variant={LEADS_WAVES} />
+              <LeadsScene deck={<LeadDeck />} />
             </div>
 
             {/* Chapter 4: Automate Internal Business Work (Auto-Flowing Flowchart) */}

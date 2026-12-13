@@ -230,7 +230,7 @@ export default function HeroWaves() {
                   pathLength={1}
                   stroke={`url(#${side.grad})`}
                   // brighter through the middle of the ribbon
-                  strokeOpacity={0.35 + 0.65 * Math.sin(Math.PI * t)}
+                  strokeOpacity={Number((0.35 + 0.65 * Math.sin(Math.PI * t)).toFixed(3))}
                 />
               );
             })}
