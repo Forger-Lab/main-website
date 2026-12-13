@@ -104,7 +104,7 @@ export default function Header() {
               </div>
             ))}
           </nav>
-          <div className="bar-cta"><Button href="/contact" liquid>Start a conversation</Button></div>
+          <div className="bar-cta"><Button href="/contact" liquid arrow={false}>Start a conversation</Button></div>
           <button className={`burger${open ? " open" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}><i /><i /></button>
         </div>
       </div>
@@ -122,7 +122,7 @@ export default function Header() {
               {n.label}
             </Link>
           ))}
-          <Button href="/contact" onClick={() => setOpen(false)}>Start a conversation</Button>
+          <Button href="/contact" arrow={false} onClick={() => setOpen(false)}>Start a conversation</Button>
         </nav>
       </div>
     </header>

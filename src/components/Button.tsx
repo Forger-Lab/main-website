@@ -9,6 +9,8 @@ type Props = {
   ghost?: boolean;
   /** Hover fills the button with brand-gradient "water" rising from the bottom. */
   liquid?: boolean;
+  /** Show the trailing arrow (default true). */
+  arrow?: boolean;
   disabled?: boolean;
   onClick?: MouseEventHandler<HTMLElement>;
 };
@@ -20,13 +22,13 @@ const Arrow = () => (
 );
 
 /** Crisp button with label-roll hover. Label is duplicated visually, read once by screen readers. */
-export default function Button({ children, href, type = "button", ghost, liquid, disabled, onClick }: Props) {
+export default function Button({ children, href, type = "button", ghost, liquid, arrow = true, disabled, onClick }: Props) {
   const label = (
     <>
       {liquid && <Liquid />}
       <span className="roll" aria-hidden="true"><span>{children}</span><span>{children}</span></span>
       <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{children}</span>
-      <Arrow />
+      {arrow && <Arrow />}
     </>
   );
   const cls = `btn${ghost ? " ghost" : ""}${liquid ? " btn--liquid liquid-host" : ""}`;

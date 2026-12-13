@@ -454,3 +454,76 @@ html:has(.site-loader) .header nav .nav-item { opacity: 0; }
   bottom: 100%;
   height: 1.3rem;
 }
+
+/* ---------- Nav: smoky glass ----------
+   Translucent + blurred so the scene shows through, tinted dark so white text
+   stays readable on the light inner pages too. */
+.header .bar {
+  background: linear-gradient(180deg, rgba(44, 24, 68, 0.68), rgba(20, 11, 30, 0.6));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 12px 32px -12px rgba(8, 3, 16, 0.55);
+}
+.header .logo .wordmark { color: #FFFFFF; }
+.header .nav-item > a { color: rgba(255, 255, 255, 0.76); }
+.header .nav-item > a i { color: inherit; }
+.header nav a:hover,
+.header .nav-item > a:hover { background: rgba(255, 255, 255, 0.09); color: #FFFFFF; }
+.header .nav-item > a.on { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+
+/* CTA: dark glass pill with a logo-gradient rim and a soft glow; on hover the
+   water fills it with the same gradient. */
+.header .btn--liquid {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(58, 26, 84, 0.9), rgba(26, 12, 40, 0.92)) padding-box,
+    linear-gradient(100deg, #B374DE, #8D00BA 35%, #D00088 70%, #F40096) border-box;
+  color: #FFFFFF;
+  box-shadow: 0 0 22px -6px rgba(240, 98, 192, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: box-shadow 0.4s var(--ease);
+}
+.header .btn--liquid:hover,
+.header .btn--liquid:focus-visible {
+  border-color: transparent;
+  background:
+    linear-gradient(180deg, rgba(58, 26, 84, 0.9), rgba(26, 12, 40, 0.92)) padding-box,
+    linear-gradient(100deg, #B374DE, #8D00BA 35%, #D00088 70%, #F40096) border-box;
+  color: #FFFFFF;
+  box-shadow: 0 0 30px -4px rgba(240, 98, 192, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.header .burger {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.header .burger i { background: #FFFFFF; }
+
+/* Services dropdown in the same glass. */
+.header .dropdown {
+  /* glassy at the top, near-solid toward the bottom so the hero type behind it disappears */
+  background: linear-gradient(180deg, rgba(42, 22, 64, 0.9) 0%, #1A0E28 30%, #110918 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 50px -20px rgba(8, 3, 16, 0.7);
+}
+.header .dropdown a { color: #FFFFFF; }
+.header .dropdown a:hover { background: rgba(255, 255, 255, 0.07); }
+.header .dropdown b { color: #FFFFFF; }
+.header .dropdown .dd-ico {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(192, 139, 234, 0.4);
+  color: #C08BEA;
+}
+.header .dropdown a:is(:hover, :focus-visible) .dd-ico {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: #F062C0;
+}
+.header .dropdown small {
+  /* lighter stops so the gradient keywords read on the dark glass */
+  background-image: linear-gradient(90deg, #C08BEA, #B374DE 25%, #F062C0 40%, #FF7BC8 50%, #F062C0 60%, #B374DE 75%, #C08BEA);
+}

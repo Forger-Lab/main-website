@@ -186,13 +186,6 @@ html:has(.mappy-solvo-root) .header {
   color: var(--ink-2);
 }
 
-html.mappy-solvo-page .header .bar.glass,
-html:has(.mappy-solvo-root) .header .bar.glass {
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(201, 46, 174, 0.28);
-  box-shadow: 0 2px 14px rgba(20, 11, 30, 0.10);
-}
-
 /* ---------- Primary CTA Button ---------- */
 .mappy-solvo-root .get-mappy-button {
   display: inline-flex;
@@ -4992,4 +4985,299 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 .mappy-solvo-root .hero-title[data-state="pre"] { --rule: 0; }
 @media (max-width: 960px) {
   .mappy-solvo-root .hero-title { --rule-origin: center; }
+}
+
+/* ---------- Hero card: isometric slabs (HeroCard.tsx) ---------- */
+.mappy-solvo-root .hero-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vh, 16px);
+  padding: clamp(18px, 2.6vh, 28px) clamp(18px, 2vw, 28px);
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 70% at 30% 30%, rgba(141, 0, 186, 0.26), transparent 62%),
+    linear-gradient(180deg, #1D1031 0%, #140B22 100%);
+  border: 1px solid rgba(201, 46, 174, 0.28);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: #EDE4F7;
+}
+.mappy-solvo-root .hero-card[data-state="pre"] { opacity: 0; }
+
+.mappy-solvo-root .hero-card .hc-eyebrow {
+  margin: 0;
+  font: 700 12px/1 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #EDE4F7;
+}
+
+/* Stage geometry. A slab is a square of --s tilted into isometric view:
+   on screen it becomes a rhombus --w wide and --h tall. */
+.mappy-solvo-root .hero-card .hc-stage {
+  --s: clamp(92px, min(14.5vh, 11vw), 148px);
+  --w: calc(var(--s) * 1.4142);
+  --h: calc(var(--s) * 0.7071);
+  --gap: calc(var(--s) * 0.5);
+  --top: calc(var(--s) * 0.22); /* headroom for the lift */
+  --cx: calc(var(--w) / 2 + 4px); /* stack centre line */
+  position: relative;
+  height: calc(var(--top) + var(--h) + var(--gap) * 2 + 14px);
+}
+
+/* soft spotlight that follows the active slab */
+.mappy-solvo-root .hero-card .hc-glow {
+  position: absolute;
+  left: calc(var(--cx) - var(--w) * 0.75);
+  top: calc(var(--top) + var(--a, 0) * var(--gap) + var(--h) / 2 - var(--w) * 0.75);
+  width: calc(var(--w) * 1.5);
+  height: calc(var(--w) * 1.5);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow, rgba(240, 98, 192, 0.55)), transparent 68%);
+  opacity: 0.6;
+  pointer-events: none;
+  transition: top 0.8s var(--ease), background 0.8s var(--ease);
+}
+
+.mappy-solvo-root .hero-card .hc-slot {
+  position: absolute;
+  left: calc(var(--cx) - var(--s) / 2);
+  top: calc(var(--top) + var(--i) * var(--gap) + var(--h) / 2 - var(--s) / 2);
+  width: var(--s);
+  height: var(--s);
+  z-index: calc(10 - var(--i)); /* upper slabs sit in front */
+}
+/* the lifted slab rises in front of its neighbours */
+.mappy-solvo-root .hero-card .hc-slot:has(.hc-slab.is-active) { z-index: 20; }
+
+.mappy-solvo-root .hero-card .hc-slab {
+  --lift: 0px;
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translateY(var(--lift)) rotateX(60deg) rotateZ(-45deg);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mappy-solvo-root .hero-card .hc-slab.is-active { --lift: calc(var(--s) * -0.09); }
+.mappy-solvo-root .hero-card.is-launching .hc-slab.is-active { --lift: calc(var(--s) * -0.2); }
+
+.mappy-solvo-root .hero-card .hc-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(110, 40, 160, 0.42), rgba(60, 18, 96, 0.5));
+  border: 1.5px solid rgba(179, 116, 222, 0.5);
+  box-shadow: inset 0 0 28px rgba(179, 116, 222, 0.14);
+  transition: background 0.6s var(--ease), border-color 0.6s var(--ease), box-shadow 0.6s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-slab.is-active .hc-face {
+  background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 48%, var(--c3) 100%);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 70px var(--g), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.mappy-solvo-root .hero-card .hc-slab:focus-visible { outline: none; }
+.mappy-solvo-root .hero-card .hc-slab:focus-visible .hc-face { outline: 2px solid #fff; outline-offset: 4px; }
+
+/* icon lies flat on the slab, upright relative to the viewer */
+.mappy-solvo-root .hero-card .hc-icon {
+  width: 46%;
+  transform: rotateZ(45deg);
+}
+.mappy-solvo-root .hero-card .hc-icon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: #C08BEA;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.5s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-icon svg .fill { fill: currentColor; stroke: none; }
+.mappy-solvo-root .hero-card .hc-icon { color: #C08BEA; transition: color 0.5s var(--ease); }
+.mappy-solvo-root .hero-card .hc-slab.is-active .hc-icon { color: #fff; }
+.mappy-solvo-root .hero-card .hc-slab.is-active .hc-icon svg { stroke: #fff; }
+
+/* labels with leader lines running out from under each slab */
+.mappy-solvo-root .hero-card .hc-label {
+  position: absolute;
+  left: var(--cx);
+  right: 0;
+  top: calc(var(--top) + var(--i) * var(--gap) + var(--h) / 2);
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 0 0 calc(var(--w) / 2 + 22px);
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.mappy-solvo-root .hero-card .hc-label::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: calc(var(--w) / 2 + 14px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 55%, color-mix(in srgb, var(--c2) 50%, transparent));
+  transition: background 0.5s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-label.is-active::before {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.85));
+}
+.mappy-solvo-root .hero-card .hc-num {
+  font: 700 12px/1 var(--sans);
+  color: var(--c2);
+  letter-spacing: 0.04em;
+}
+.mappy-solvo-root .hero-card .hc-title {
+  font: 700 clamp(14px, 1.15vw, 17px)/1.2 var(--font-sansation), var(--display);
+  color: rgba(237, 228, 247, 0.55);
+  transform-origin: left center;
+  transition: color 0.5s var(--ease), transform 0.6s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-label.is-active .hc-title {
+  color: #FFFFFF;
+  transform: scale(1.12);
+}
+
+/* caption switches with the active slab; pips show the cycle */
+.mappy-solvo-root .hero-card .hc-caption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mappy-solvo-root .hero-card .hc-caption-text { display: grid; flex: 1; }
+.mappy-solvo-root .hero-card .hc-caption-text p {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: clamp(13px, 1vw, 14.5px);
+  line-height: 1.55;
+  color: rgba(246, 240, 252, 0.94);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-caption-text p.is-active {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.12s;
+}
+.mappy-solvo-root .hero-card .hc-pips { display: flex; flex-direction: column; gap: 5px; }
+.mappy-solvo-root .hero-card .hc-pips span {
+  position: relative;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+}
+.mappy-solvo-root .hero-card .hc-pips span.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pip, #F062C0);
+  transform-origin: top;
+  animation: hc-pip var(--cycle, 3600ms) linear forwards;
+}
+.mappy-solvo-root .hero-card:is(.is-paused, .is-launching) .hc-pips span.is-active::after {
+  animation: none;
+}
+@keyframes hc-pip { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* footer: proof + audit (keep their own chapter hooks) */
+.mappy-solvo-root .hero-card .hc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: clamp(10px, 1.4vh, 14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+/* "Who we work for": a pill with stacked client marks, so it reads as clickable proof. */
+.mappy-solvo-root .hero-card .hc-proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  font: 600 14px/1 var(--sans);
+  color: rgba(246, 240, 252, 0.88);
+  cursor: pointer;
+  transition: background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-proof:hover,
+.mappy-solvo-root .hero-card .hc-proof:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(192, 139, 234, 0.6);
+  color: #FFFFFF;
+}
+.mappy-solvo-root .hero-card .hc-faces { display: inline-flex; }
+.mappy-solvo-root .hero-card .hc-face-logo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 2px #1D1031;
+  overflow: hidden;
+  transition: margin 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mappy-solvo-root .hero-card .hc-face-logo + .hc-face-logo { margin-left: -9px; }
+.mappy-solvo-root .hero-card .hc-face-logo img {
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+}
+/* on hover the marks fan out a little */
+.mappy-solvo-root .hero-card .hc-proof:is(:hover, :focus-visible) .hc-face-logo + .hc-face-logo { margin-left: -3px; }
+.mappy-solvo-root .hero-card .hc-proof:is(:hover, :focus-visible) .hc-face-logo:nth-child(odd) { transform: translateY(-1px) rotate(-6deg); }
+.mappy-solvo-root .hero-card .hc-proof:is(:hover, :focus-visible) .hc-face-logo:nth-child(even) { transform: translateY(1px) rotate(6deg); }
+.mappy-solvo-root .hero-card .hc-audit {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0.62rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 98, 192, 0.55);
+  background: rgba(240, 98, 192, 0.1);
+  font: 600 14px/1 var(--sans);
+  color: #fff;
+  cursor: pointer;
+}
+.mappy-solvo-root .hero-card .hc-audit-label { position: relative; z-index: 1; }
+
+@media (max-width: 960px) {
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .hero-card { max-width: 480px; }
+  .mappy-solvo-root .hero-card .hc-stage { --s: clamp(84px, 16vw, 128px); }
+}
+@media (max-width: 640px) {
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .hero-card {
+    max-width: 390px;
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .mappy-solvo-root .hero-card .hc-stage { --s: clamp(70px, 22vw, 96px); }
+  .mappy-solvo-root .hero-card .hc-title { font-size: 13px; }
+}
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .hero-card {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mappy-solvo-root .hero-card .hc-slab { transition: none; }
 }
