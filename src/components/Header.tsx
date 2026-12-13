@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "./Button";
 import BrandLogo from "./BrandLogo";
+import Liquid from "./Liquid";
 import { SERVICES } from "@/lib/services";
 
 const NAV = [
@@ -90,8 +91,9 @@ export default function Header() {
                 {n.menu && (
                   <div className="dropdown">
                     {SERVICES.map((s) => (
-                      <Link key={s.slug} href={`/services/${s.slug}`}>
+                      <Link key={s.slug} href={`/services/${s.slug}`} className="liquid-host">
                         <span className="dd-ico" aria-hidden="true">
+                          <Liquid />
                           <ServiceIcon slug={s.slug} />
                         </span>
                         <span><b>{s.name}</b><small>{s.eyebrow}</small></span>
@@ -102,7 +104,7 @@ export default function Header() {
               </div>
             ))}
           </nav>
-          <div className="bar-cta"><Button href="/contact">Start a conversation</Button></div>
+          <div className="bar-cta"><Button href="/contact" liquid>Start a conversation</Button></div>
           <button className={`burger${open ? " open" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}><i /><i /></button>
         </div>
       </div>

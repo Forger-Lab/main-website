@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import HeroTitle from "./HeroTitle";
+import HeroWaves from "./HeroWaves";
 import "./mappy-solvo.css";
 import {
   CHAPTER_META,
@@ -698,15 +700,10 @@ export default function MappyExperience() {
                 } as React.CSSProperties
               }
             >
+              <HeroWaves />
               <div className="story-inner">
                 <div className="story-beat solvolab-copy" data-beat="solvolab-1">
-                  <h1>
-                    Be where your
-                    <br />
-                    next <span className="solvolab-hero-accent">customer</span>
-                    <br />
-                    is looking.
-                  </h1>
+                  <HeroTitle />
                   <div className="solvolab-lede-group">
                     <p className="solvolab-lede">
                       From reaching your next customer to simplifying{" "}

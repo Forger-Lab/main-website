@@ -4880,3 +4880,116 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .site-footer-inner
     transform: translateX(0);
   }
 }
+
+/* ---------- Hero title scene (HeroTitle.tsx) ---------- */
+.mappy-solvo-root .hero-title {
+  font-family: var(--font-sansation), var(--display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  max-width: none;
+}
+.mappy-solvo-root .hero-title .ht-line { display: block; white-space: nowrap; }
+.mappy-solvo-root .hero-title .ht-word { display: inline-block; position: relative; }
+.mappy-solvo-root .hero-title .ht-char { display: inline-block; position: relative; }
+/* Hidden until the entrance starts (the intro covers this moment anyway). */
+.mappy-solvo-root .hero-title[data-state="pre"] .ht-char { opacity: 0; }
+
+/* "customer": logo gradient across the whole word, flowing via --flow. */
+.mappy-solvo-root .hero-title .ht-accent .ht-char {
+  background: linear-gradient(90deg, #B374DE, #8D00BA 22%, #D00088 40%, #F40096 50%, #D00088 60%, #8D00BA 78%, #B374DE);
+  background-size: calc(var(--gw, 4em) * 2) 100%;
+  background-position: calc(var(--flow, 0px) - var(--gx, 0px)) 0;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The o's in "looking" are eyes. */
+.mappy-solvo-root .hero-title .ht-pupil {
+  --p: var(--pupil, 0.12em);
+  position: absolute;
+  left: var(--eye-x, 50%);
+  top: var(--eye-y, 62%);
+  width: var(--p);
+  height: var(--p);
+  margin: calc(var(--p) / -2) 0 0 calc(var(--p) / -2);
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(0);
+  pointer-events: none;
+}
+
+/* ---------- Hero type scale ----------
+   Display heading: bigger, tight leading. Supporting copy: smaller, open leading.
+   (Same selectors as the base rules above, so these win by source order.) */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
+  max-width: none;
+  font-size: min(clamp(44px, 5.4vw, 84px), 8.2vh);
+  line-height: 1.02;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
+  max-width: 38ch;
+  font-size: min(clamp(16px, 1.3vw, 20px), 2.45vh);
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+}
+@media (max-width: 960px) {
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
+    font-size: clamp(38px, 6.8vw, 60px);
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
+    font-size: clamp(14px, 1.9vw, 17px);
+    line-height: 1.6;
+  }
+}
+@media (max-width: 640px) {
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
+    font-size: clamp(30px, 9vw, 40px);
+    line-height: 1.04;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
+    font-size: clamp(13px, 3.6vw, 15px);
+    line-height: 1.55;
+  }
+}
+
+/* ---------- Hero backdrop waves (HeroWaves.tsx) ---------- */
+.mappy-solvo-root [data-story-overlay="solvolab"] > .hero-waves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mappy-solvo-root [data-story-overlay="solvolab"] > .story-inner { position: relative; z-index: 1; }
+.mappy-solvo-root .hero-waves .hw-line {
+  fill: none;
+  stroke-width: 1.15;
+  vector-effect: non-scaling-stroke;
+}
+.mappy-solvo-root .hero-waves .hw-pulse {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 0.045 0.955;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+/* ---------- Hero copy choreography (driven by HeroTitle.tsx) ---------- */
+/* Until the entrance starts, the subheading and chips wait off-stage. */
+.mappy-solvo-root .solvolab-copy:has(.hero-title[data-state="pre"]) :is(.solvolab-lede, .solvolab-chip) {
+  opacity: 0;
+}
+/* Accent rule under the heading draws in via --rule (0 → 1). */
+.mappy-solvo-root [data-story-overlay="solvolab"] .hero-title::after {
+  transform: scaleX(var(--rule, 1));
+  transform-origin: var(--rule-origin, left center);
+}
+.mappy-solvo-root .hero-title[data-state="pre"] { --rule: 0; }
+@media (max-width: 960px) {
+  .mappy-solvo-root .hero-title { --rule-origin: center; }
+}

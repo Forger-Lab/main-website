@@ -310,3 +310,147 @@ p { margin: 0; }
     stroke-dashoffset: 0;
   }
 }
+
+/* ---------- Intro loader (src/components/SiteLoader.tsx) ---------- */
+.site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+}
+.site-loader__bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #1d1130 0%, var(--hero-dark) 70%);
+}
+.site-loader__mark {
+  position: relative;
+  width: clamp(96px, 16vmin, 168px);
+  height: auto;
+  overflow: visible;
+  will-change: transform;
+}
+/* Hidden until GSAP builds them, so the finished logo never flashes pre-hydration. */
+.site-loader .ldr-orb,
+.site-loader .ldr-arm,
+.site-loader .ldr-dot { opacity: 0; visibility: hidden; }
+html:has(.site-loader) { overflow: hidden; }
+/* Header pieces stay hidden until the intro brings each one in. */
+html:has(.site-loader) .header .bar,
+html:has(.site-loader) .header .logo .brand-orig-mark,
+html:has(.site-loader) .header .logo .wordmark__text,
+html:has(.site-loader) .header .bar-cta,
+html:has(.site-loader) .header .burger,
+html:has(.site-loader) .header nav .nav-item { opacity: 0; }
+.wordmark__text { display: inline-block; }
+
+/* ---------- Liquid fill (src/components/Liquid.tsx) ---------- */
+/* Water in the logo's gradient rises from the bottom while the nearest
+   .liquid-host is hovered/focused, with a moving two-layer wave crest.
+   Tune per use with --wave-w / --wave-h (tile size of the crest). */
+:root {
+  --logo-gradient: linear-gradient(100deg, #7E2CB4 0%, #8D00BA 32%, #D00088 68%, #F40096 100%);
+}
+.liquid {
+  --liquid-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q20 0 40 6T80 6V12H0Z'/%3E%3C/svg%3E");
+  --wave-w: 80px;
+  --wave-h: 12px;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.liquid > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(100% + var(--wave-h)); /* crest sits above the body */
+  background: var(--logo-gradient);
+  -webkit-mask:
+    var(--liquid-wave) 0 0 / var(--wave-w) var(--wave-h) repeat-x,
+    linear-gradient(#000 0 0) 0 100% / 100% calc(100% - var(--wave-h) + 1px) no-repeat;
+  mask:
+    var(--liquid-wave) 0 0 / var(--wave-w) var(--wave-h) repeat-x,
+    linear-gradient(#000 0 0) 0 100% / 100% calc(100% - var(--wave-h) + 1px) no-repeat;
+  transform: translateY(100%);
+  /* draining back out is quicker than filling */
+  transition: transform 0.55s cubic-bezier(0.55, 0, 0.75, 0.2);
+  animation: liquid-wave 2.4s linear infinite paused;
+  will-change: transform;
+}
+.liquid__back {
+  opacity: 0.5;
+  filter: saturate(1.2) brightness(1.25);
+  animation-duration: 3.4s !important;
+  animation-direction: reverse !important;
+}
+.liquid-host:is(:hover, :focus-visible) .liquid > span {
+  transform: translateY(0);
+  transition: transform 1.4s cubic-bezier(0.38, 0.12, 0.3, 1);
+  animation-play-state: running;
+}
+/* back wave leads slightly so the surface reads as two layers of water */
+.liquid-host:is(:hover, :focus-visible) .liquid__front { transition-delay: 0.08s; }
+@keyframes liquid-wave {
+  to {
+    -webkit-mask-position: var(--wave-w) 0, 0 100%;
+    mask-position: var(--wave-w) 0, 0 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid > span { animation: none; transition-duration: 0.2s !important; }
+}
+
+/* Nav CTA */
+.btn--liquid { isolation: isolate; }
+.btn--liquid .roll,
+.btn--liquid .arrow { position: relative; z-index: 1; }
+.btn--liquid:hover {
+  background: var(--hero-dark);
+  border-color: #8D00BA;
+  transform: none;
+}
+
+/* Services dropdown: icon tiles fill with water, keywords wear the logo gradient. */
+.header .dropdown .dd-ico {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.header .dropdown .dd-ico .liquid { --wave-w: 30px; --wave-h: 6px; }
+.header .dropdown .dd-ico svg { position: relative; z-index: 1; transition: color 0.35s var(--ease); }
+.header .dropdown a:is(:hover, :focus-visible) .dd-ico {
+  background: var(--canvas);
+  color: #fff;
+  border-color: #8D00BA;
+  transition: color 0.35s var(--ease) 0.15s, border-color 0.3s var(--ease);
+}
+/* small tile, quick menu pass: fill faster than the CTA */
+.header .dropdown a:is(:hover, :focus-visible) .dd-ico .liquid > span { transition-duration: 0.9s; }
+.header .dropdown small {
+  /* mirrored so it reads purple→magenta at rest and shimmers back on hover */
+  background: linear-gradient(90deg, #7E2CB4, #8D00BA 25%, #D00088 40%, #F40096 50%, #D00088 60%, #8D00BA 75%, #7E2CB4);
+  background-size: 200% 100%;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 0.9s var(--ease);
+}
+.header .dropdown a:is(:hover, :focus-visible) small { background-position: 100% 0; }
+
+/* Gap between the nav bar and the Services dropdown, with an invisible bridge
+   so the menu doesn't close while the cursor crosses the gap. */
+.header .dropdown { top: calc(100% + 1.2rem); }
+.header .dropdown::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 1.3rem;
+}
