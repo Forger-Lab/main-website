@@ -35,8 +35,8 @@ export const CHAPTER_META: Record<ChapterId, ChapterMeta> = {
     id: "website",
     navLabel: "Websites that standout",
     pillLabel: "Websites that standout",
-    tone: "#ECE2FA",
-    toneInk: "#1A1328",
+    tone: "#140B1E", // dark stage, see tokens.css
+    toneInk: "#F7F3EE",
     bubbleInk: "#1A1328",
     bubbleBg: "#ECE2FA",
     bubbleBorder: "rgba(94, 63, 209, 0.18)",

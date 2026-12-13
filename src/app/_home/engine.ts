@@ -125,7 +125,8 @@ export function initMappyExperience(): () => void {
     let shown: SubChapterId | "hub" = "hub";
     let busy = false;
     let flight: GsapTimeline | null = null;
-    let websiteChange: GsapTimeline | null = null;
+    let websiteChange: GsapTimeline | ReturnType<typeof gsapType.to> | null = null;
+    let websiteViewTl: GsapTimeline | null = null;
     let leadsChange: GsapTimeline | null = null;
     let automateChange: GsapTimeline | null = null;
     let footerChange: GsapTimeline | null = null;
@@ -150,10 +151,16 @@ export function initMappyExperience(): () => void {
     const RISE_REVEAL = 1.12; // where the rise timeline hands over to the chapter
     let flightIsRise = false;
     // Scroll-scrubbed hub <-> website rise. origin 0 = started on the hub.
+    // kind "rise": hub <-> website (drives `flight`)
+    // kind "view": website intro <-> cta (drives `websiteViewTl`)
     let scrub: {
+      kind: "rise" | "view";
       origin: 0 | 1;
       target: number;
+      tl: GsapTimeline;
       tween: ReturnType<typeof gsapType.to> | null;
+      /** past the hand-off point: the rest plays on its own, wheel is ignored */
+      committing?: boolean;
     } | null = null;
 
     function resetRise() {
@@ -280,44 +287,79 @@ export function initMappyExperience(): () => void {
       document.dispatchEvent(new CustomEvent("mappy:automate-showcase-active", { detail: { active } }));
     }
 
+    /**
+     * Website intro -> cta, as one timeline that scroll scrubs (0 = intro,
+     * 1 = cta). The intro copy and screen drift up and dissolve; the cta lines
+     * rise from below one by one, the gradient highlights sweep in, then the
+     * form. Class names come from WebsiteScene.tsx.
+     */
+    function getWebsiteViewTl(): GsapTimeline | null {
+      if (websiteViewTl || !gsapInstance) return websiteViewTl;
+      const gsap = gsapInstance;
+      const ov = overlays.get("website")!;
+      const copy = ov.querySelector(".ws-copy");
+      const media = ov.querySelector(".ws-media-beat");
+      const waves = ov.querySelector(".section-waves");
+      const lines = ov.querySelectorAll(".ws-cta-line");
+      const hls = ov.querySelectorAll(".ws-hl");
+      const sub = ov.querySelector(".ws-cta-sub");
+      const form = ov.querySelector(".ws-cta-form");
+      if (!copy || !media || !lines.length) return null;
+      const ctaTitle = ov.querySelector(".ws-cta-title");
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+      // first half: the intro leaves, upward…
+      tl.fromTo(copy, { y: 0, autoAlpha: 1, filter: "blur(0px)" }, { y: -120, autoAlpha: 0, filter: "blur(8px)", duration: 0.42, ease: "power1.in" }, 0)
+        .fromTo(media, { y: 0, autoAlpha: 1, scale: 1 }, { y: -170, autoAlpha: 0, scale: 0.94, duration: 0.46, ease: "power1.in" }, 0.03)
+        // …second half: the cta arrives from below, line by line
+        .fromTo(
+          lines,
+          { y: 110, autoAlpha: 0, filter: "blur(10px)" },
+          { y: 0, autoAlpha: 1, filter: "blur(0px)", duration: 0.36, ease: "power2.out", stagger: 0.08 },
+          0.48
+        )
+        .fromTo(hls, { "--hl": 0 }, { "--hl": 1, duration: 0.24, ease: "power2.inOut", stagger: 0.14 }, 0.68);
+      if (ctaTitle) tl.fromTo(ctaTitle, { "--cta-rule": 0 }, { "--cta-rule": 1, duration: 0.26, ease: "power2.inOut" }, 0.74);
+      if (sub) tl.fromTo(sub, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.28, ease: "power2.out" }, 0.78);
+      if (form) tl.fromTo(form, { y: 70, autoAlpha: 0, scale: 0.97 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 0.84);
+      if (waves) tl.fromTo(waves, { y: 0 }, { y: -70, duration: 1.14 }, 0);
+      tl.progress(0);
+      websiteViewTl = tl;
+      return tl;
+    }
+
     function updateWebsiteView(animate = false) {
       const overlay = overlays.get("website")!;
       const stop = stops[selected];
       const view = stop.kind === "chapter" && stop.websiteView === "cta" ? "cta" : "intro";
-      const content = overlay.querySelector<HTMLElement>(".story-inner")!;
-      if (overlay.dataset.websiteView === view && !websiteChange) {
+      const target = view === "cta" ? 1 : 0;
+      const tl = getWebsiteViewTl();
+      if (overlay.dataset.websiteView === view && !websiteChange && (!tl || tl.progress() === target)) {
         if (animate) busy = false;
         return;
       }
       websiteChange?.kill();
       websiteChange = null;
       overlay.dataset.websiteView = view;
-      if (view === "intro") {
-        setWebsiteCtaActive(false);
-      }
-      if (!animate || !gsapInstance) {
-        if (view === "cta" && !animate) setWebsiteCtaActive(false);
-        else if (view === "cta") setWebsiteCtaActive(true);
-        clearContentY(content);
+      if (view === "intro") setWebsiteCtaActive(false);
+      if (!animate || !tl || !gsapInstance) {
+        tl?.progress(target);
+        if (view === "cta") setWebsiteCtaActive(animate);
         if (animate) busy = false;
         return;
       }
-      if (view === "cta") {
-        setWebsiteCtaActive(true);
-      }
+      if (view === "cta") setWebsiteCtaActive(true);
       busy = true;
-      websiteChange = gsapInstance.timeline({
+      websiteChange = gsapInstance.to(tl, {
+        progress: target,
+        duration: 1.15,
+        ease: "power2.inOut",
         onComplete: () => {
           websiteChange = null;
           busy = false;
         },
       });
-      websiteChange.fromTo(
-        content,
-        { y: view === "cta" ? 18 : -18 },
-        { y: 0, duration: 0.34, ease: "power2.out", clearProps: "y" }
-      );
     }
+
 
     function updateLeadsView(animate = false): boolean {
       const overlay = overlays.get("leads")!;
@@ -573,6 +615,7 @@ export function initMappyExperience(): () => void {
     }
 
     function closeLayer() {
+      if (shown === "website") document.dispatchEvent(new CustomEvent("mappy:website-leave"));
       killScrub();
       flight?.kill();
       flight = null;
@@ -678,6 +721,18 @@ export function initMappyExperience(): () => void {
       const rise = fromHub && RISE_IDS.has(id) && bubble ? buildRise(flight, overlay, bubble) : false;
       flightIsRise = rise;
       const revealAt = rise ? RISE_REVEAL : 0.54;
+      if (id === "website") {
+        // the intro copy assembles while the card is still growing
+        flight.call(
+          () => {
+            if (!flight?.reversed() && !(scrub && scrub.target < (flight?.progress() ?? 0))) {
+              document.dispatchEvent(new CustomEvent("mappy:website-arrive"));
+            }
+          },
+          [],
+          rise ? 0.6 : 0.54
+        );
+      }
       if (!rise) {
         gsap.set(overlay, { zIndex: 3, visibility: "visible", clipPath: destination.clip });
         gsap.set(solvoInner, { transformOrigin: destination.origin });
@@ -756,6 +811,7 @@ export function initMappyExperience(): () => void {
         );
       }
       if (instant) {
+        if (id === "website") document.dispatchEvent(new CustomEvent("mappy:website-arrive", { detail: { instant: true } }));
         flight.progress(1);
         busy = false;
         overlay.style.overflowY = "";
@@ -1033,77 +1089,125 @@ export function initMappyExperience(): () => void {
       }
     };
 
-    // ---- scroll-scrubbed rise: hub <-> website -------------------------------
-    // Works like a ScrollTrigger scrub: wheel distance maps straight onto the
-    // rise timeline's progress. Nothing auto-completes; stop scrolling and the
-    // card stops where it is. Only reaching either end commits the scene.
+    // ---- scroll-scrubbed transitions ----------------------------------------
+    // Work like a ScrollTrigger scrub: wheel distance maps straight onto a
+    // timeline's progress. Nothing auto-completes; stop scrolling and the scene
+    // holds where it is. Only reaching either end commits.
+    //   rise: hub (0) <-> website intro (1), drives `flight`
+    //   view: website intro (0) <-> website cta (1), drives `websiteViewTl`
     const SCRUB_SMOOTH = 0.55; // seconds of catch-up, like `scrub: 0.55`
     // about two flicks of a trackpad / a handful of wheel notches end to end
     const scrubDistance = () => Math.min(640, Math.max(380, window.innerHeight * 0.55));
+    const WEBSITE_INTRO = 1;
+    const WEBSITE_CTA = 2;
+    const VIEW_HANDOFF = 0.42; // ≈ where the intro has finished leaving
 
     function finishScrub(end: 0 | 1) {
-      if (!scrub) return;
+      const s = scrub;
+      if (!s) return;
       killScrub();
       wheelAccum = 0;
       wheelLockedUntil = performance.now() + 320; // swallow the trackpad's momentum tail
-      if (end === 1) {
-        if (selected !== 1) markSelected(1);
-        const overlay = overlays.get("website")!;
-        flight?.eventCallback("onReverseComplete", afterReverse);
-        overlay.style.overflowY = "";
-        overlay.inert = false;
-        busy = false;
-      } else {
-        if (selected !== 0) markSelected(0);
-        closeLayer();
-        showSelected(false);
+      const overlay = overlays.get("website")!;
+      if (s.kind === "rise") {
+        if (end === 1) {
+          if (selected !== WEBSITE_INTRO) markSelected(WEBSITE_INTRO);
+          flight?.eventCallback("onReverseComplete", afterReverse);
+          overlay.style.overflowY = "";
+          overlay.inert = false;
+          busy = false;
+        } else {
+          if (selected !== 0) markSelected(0);
+          closeLayer();
+          showSelected(false);
+        }
+        return;
       }
+      // view
+      const target = end === 1 ? WEBSITE_CTA : WEBSITE_INTRO;
+      if (selected !== target) markSelected(target);
+      overlay.dataset.websiteView = end === 1 ? "cta" : "intro";
+      setWebsiteCtaActive(end === 1);
+      overlay.style.overflowY = "";
+      overlay.inert = false;
+      busy = false;
     }
 
-    /** Returns true when the wheel event drove the scrubbed rise. */
+    function beginViewScrub(origin: 0 | 1, tl: GsapTimeline) {
+      const overlay = overlays.get("website")!;
+      if (overlay.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+      overlay.inert = true;
+      overlay.style.overflowY = "hidden";
+      busy = true;
+      scrub = { kind: "view", origin, target: origin, tl, tween: null };
+    }
+
+    /** Returns true when the wheel event drove a scrubbed transition. */
     function handleScrub(dy: number, dir: number, now: number, fresh: boolean): boolean {
       if (!gsapInstance) return false;
       if (!scrub) {
         if (busy || (now < wheelLockedUntil && !fresh)) return false;
+        const settledInWebsite =
+          shown === "website" && flightIsRise && !!flight && flight.progress() === 1 && !websiteChange;
+        const viewTl = settledInWebsite ? getWebsiteViewTl() : null;
+
         if (dir > 0 && selected === 0 && shown === "hub") {
           showSelected(false, "website", true);
           if (!flight || !flightIsRise) {
             // nothing to scrub (e.g. the slab isn't measurable): play it normally
             if (flight) {
               flight.eventCallback("onReverseComplete", afterReverse);
-              markSelected(1);
+              markSelected(WEBSITE_INTRO);
               flight.timeScale(1).play();
             }
             return true;
           }
-          scrub = { origin: 0, target: 0, tween: null };
-        } else if (
-          dir < 0 &&
-          selected === 1 &&
-          shown === "website" &&
-          flightIsRise &&
-          flight &&
-          flight.progress() === 1 &&
-          !websiteChange
-        ) {
+          scrub = { kind: "rise", origin: 0, target: 0, tl: flight, tween: null };
+        } else if (dir < 0 && selected === WEBSITE_INTRO && settledInWebsite && flight) {
           const overlay = overlays.get("website")!;
           if (overlay.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
           overlay.inert = true;
           overlay.style.overflowY = "hidden";
           flight.eventCallback("onReverseComplete", null);
           busy = true;
-          scrub = { origin: 1, target: 1, tween: null };
+          scrub = { kind: "rise", origin: 1, target: 1, tl: flight, tween: null };
+        } else if (dir > 0 && selected === WEBSITE_INTRO && viewTl && viewTl.progress() === 0) {
+          beginViewScrub(0, viewTl);
+        } else if (dir < 0 && selected === WEBSITE_CTA && viewTl && viewTl.progress() === 1) {
+          beginViewScrub(1, viewTl);
         } else {
           return false;
         }
       }
 
-      const s = scrub;
-      if (!flight) return true;
+      const s = scrub as typeof scrub | null; // assigned by the branches above
+      if (!s) return false;
+      if (s.committing) return true;
       s.target = Math.max(0, Math.min(1, s.target + dy / scrubDistance()));
+
+      // View hand-off: the scroll drives the intro leaving; once it's mostly
+      // gone, the cta performs its own arrival (text shouldn't hang on the wheel).
+      if (s.kind === "view") {
+        const end: 0 | 1 | null =
+          s.origin === 0 && s.target >= VIEW_HANDOFF ? 1 : s.origin === 1 && s.target <= 1 - VIEW_HANDOFF ? 0 : null;
+        if (end !== null) {
+          s.committing = true;
+          s.target = end;
+          s.tween?.kill();
+          const remaining = Math.abs(end - s.tl.progress());
+          s.tween = gsapInstance.to(s.tl, {
+            progress: end,
+            duration: 0.45 + remaining * 0.9,
+            ease: end === 1 ? "power1.out" : "power2.inOut",
+            onComplete: () => finishScrub(end),
+          });
+          return true;
+        }
+      }
+
       const target = s.target;
       s.tween?.kill();
-      s.tween = gsapInstance.to(flight, {
+      s.tween = gsapInstance.to(s.tl, {
         progress: target,
         duration: SCRUB_SMOOTH,
         ease: "power2.out",

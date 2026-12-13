@@ -1,0 +1,148 @@
+/* ==========================================================================
+   SolvoLab design tokens
+   --------------------------------------------------------------------------
+   NORTH STAR: the home hero (HeroTitle.tsx, HeroWaves.tsx, HeroCard.tsx).
+   Every section of the home story pulls its type, colour, spacing, surfaces
+   and motion from here so it reads as one film. If a section needs something
+   new, add a token here first rather than a one-off value in the section.
+
+   Section recipe (see the Website chapter for a worked example):
+     1. Dark stage: background var(--sl-bg), text var(--sl-ink).
+     2. Heading in Sansation  -> var(--sl-font-display) + --sl-heading-*.
+        One phrase in the logo gradient -> .sl-gradient-text.
+        112px accent rule under it (--sl-rule-*).
+     3. Supporting copy        -> --sl-lede-*  (smaller, open leading).
+     4. Backdrop: <SectionWaves variant="..."> — same line language as the
+        hero, but every section gets its OWN direction / convergence point
+        (variants live in waves.ts).
+     5. Surfaces: dark glass card (--sl-card-*), never flat white.
+        Inputs: glass fill + gradient rim (--sl-glass-fill / --sl-rim).
+        Primary action in a section: filled logo gradient, white text.
+   ========================================================================== */
+
+:root {
+  /* ---- Colour: stage ---------------------------------------------------- */
+  --sl-bg: #140B1E;              /* hero stage */
+  --sl-bg-deep: #0E0716;         /* deepest shade, vignettes */
+  --sl-bg-raised: #1D1031;       /* top of a card */
+  --sl-ink: #F7F3EE;             /* headings */
+  --sl-ink-2: #D8D0E3;           /* supporting copy */
+  --sl-ink-3: rgba(216, 208, 227, 0.62); /* captions, meta */
+  --sl-ink-strong: #FFFFFF;      /* highlighted words in copy */
+  --sl-hairline: rgba(255, 255, 255, 0.1);
+
+  /* ---- Colour: brand (from the logo) ----------------------------------- */
+  --sl-orchid: #B374DE;
+  --sl-violet: #8D00BA;
+  --sl-magenta: #D00088;
+  --sl-pink: #F40096;
+  --sl-accent: #C92EAE;          /* rules, single-colour accents */
+  --sl-logo-gradient: linear-gradient(90deg, #B374DE 0%, #8D00BA 30%, #D00088 65%, #F40096 100%);
+  /* text gradient, symmetric so it can flow (background-position animates) */
+  --sl-text-gradient: linear-gradient(90deg, #B374DE, #8D00BA 22%, #D00088 40%, #F40096 50%, #D00088 60%, #8D00BA 78%, #B374DE);
+
+  /* ---- Colour: one tone per service (hero card slabs) ------------------- */
+  --sl-tone-website-1: #F8A6DD;  --sl-tone-website-2: #F062C0;  --sl-tone-website-3: #E0129B;
+  --sl-tone-leads-1: #BDB4FF;    --sl-tone-leads-2: #7C6BFF;    --sl-tone-leads-3: #5E3FD1;
+  --sl-tone-automate-1: #E6B8FF; --sl-tone-automate-2: #B66BF2; --sl-tone-automate-3: #8D00BA;
+
+  /* ---- Type ------------------------------------------------------------- */
+  --sl-font-display: var(--font-sansation), var(--display);
+  --sl-font-body: var(--mappy-sans, var(--sans));
+
+  /* Hero display (h1) — the biggest thing on the site, tight leading. */
+  --sl-display-size: min(clamp(44px, 5.4vw, 84px), 8.2vh);
+  --sl-display-lh: 1.02;
+  --sl-display-track: -0.01em;
+  --sl-display-weight: 700;
+
+  /* Section headings (h2) — same voice as the hero, one step down. */
+  --sl-heading-size: min(clamp(40px, 4.7vw, 74px), 7.4vh);
+  --sl-heading-lh: 1.04;
+  --sl-heading-track: -0.01em;
+  --sl-heading-measure: 16ch;
+
+  /* Supporting copy — smaller than you'd think, open leading. */
+  --sl-lede-size: min(clamp(16px, 1.3vw, 20px), 2.45vh);
+  --sl-lede-lh: 1.6;
+  --sl-lede-track: -0.005em;
+  --sl-lede-weight: 500;
+  --sl-lede-measure: 38ch;
+
+  /* Eyebrow / label (e.g. "HOW DO WE DO IT?") */
+  --sl-eyebrow-size: 12px;
+  --sl-eyebrow-track: 0.16em;
+  --sl-eyebrow-weight: 700;
+
+  /* Accent rule under headings */
+  --sl-rule-w: 112px;
+  --sl-rule-h: 2px;
+  --sl-rule-gap: clamp(12px, 1.6vh, 20px);
+
+  /* ---- Space & layout ---------------------------------------------------- */
+  --sl-stack-gap: clamp(16px, 2.2vh, 26px);      /* heading → lede → chips */
+  --sl-col-gap: clamp(28px, 4vw, 64px);
+  --sl-content-max: 1240px;
+  --sl-pad-x: clamp(28px, 5vw, 88px);
+  --sl-pad-top: max(var(--nav-safe-top, 84px), 8dvh);
+  --sl-pad-bottom: max(60px, 7.5dvh);
+
+  /* ---- Surfaces ---------------------------------------------------------- */
+  --sl-card-radius: 28px;
+  --sl-card-bg:
+    radial-gradient(120% 70% at 30% 30%, rgba(141, 0, 186, 0.26), transparent 62%),
+    linear-gradient(180deg, #1D1031 0%, #140B22 100%);
+  --sl-card-border: 1px solid rgba(201, 46, 174, 0.28);
+  --sl-card-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --sl-chip-radius: 999px;
+  /* smoky glass (nav bar, form fields) */
+  --sl-glass-bg: linear-gradient(180deg, rgba(44, 24, 68, 0.68), rgba(20, 11, 30, 0.6));
+  --sl-glass-blur: blur(18px) saturate(160%);
+  /* gradient rim: background: var(--sl-glass-fill) padding-box, var(--sl-rim) border-box */
+  --sl-glass-fill: linear-gradient(180deg, #24133A, #170C24);
+  --sl-rim: linear-gradient(135deg, #B374DE, #8D00BA 35%, #D00088 70%, #F40096);
+  --sl-glow: 0 10px 34px -10px rgba(244, 0, 150, 0.55);
+
+  /* ---- Backdrop waves (SectionWaves / HeroWaves) ------------------------ */
+  --sl-wave-stroke: 1.15;
+  --sl-wave-spark-stroke: 1.8;
+  --sl-wave-spark-dash: 0.045 0.955;
+
+  /* ---- Motion ------------------------------------------------------------ */
+  --sl-ease: cubic-bezier(0.22, 1, 0.36, 1);      /* settle */
+  --sl-ease-out: cubic-bezier(0.23, 1, 0.32, 1);  /* quick out */
+  --sl-dur-fast: 0.18s;
+  --sl-dur: 0.6s;
+}
+
+@media (max-width: 960px) {
+  :root {
+    --sl-display-size: clamp(38px, 6.8vw, 60px);
+    --sl-heading-size: clamp(34px, 6vw, 52px);
+    --sl-lede-size: clamp(14px, 1.9vw, 17px);
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --sl-display-size: clamp(30px, 9vw, 40px);
+    --sl-display-lh: 1.04;
+    --sl-heading-size: clamp(28px, 8vw, 36px);
+    --sl-heading-lh: 1.06;
+    --sl-lede-size: clamp(13px, 3.6vw, 15px);
+    --sl-lede-lh: 1.55;
+  }
+}
+
+/* ---- Shared utilities ---------------------------------------------------- */
+
+/* A phrase in the logo gradient (static version of the hero's "customer"). */
+.sl-gradient-text {
+  background: var(--sl-logo-gradient);
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

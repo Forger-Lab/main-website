@@ -5,7 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import HeroTitle from "./HeroTitle";
 import HeroWaves from "./HeroWaves";
+import SectionWaves from "./SectionWaves";
+import WebsiteScene from "./WebsiteScene";
+import { WEBSITE_WAVES } from "./waves";
 import HeroCard from "./HeroCard";
+import "./tokens.css";
 import "./mappy-solvo.css";
 import {
   CHAPTER_META,
@@ -28,134 +32,6 @@ import {
 } from "@/lib/site";
 import SuccessCheck from "@/components/SuccessCheck";
 import TurnstileWidget, { type TurnstileWidgetHandle } from "@/components/TurnstileWidget";
-
-const WEBSITE_CTA_PREFIX = "But does your ";
-const WEBSITE_CTA_HIGHLIGHT = "website";
-const WEBSITE_CTA_SUFFIX = " say that?";
-const WEBSITE_CTA_LINE2 = WEBSITE_CTA_PREFIX + WEBSITE_CTA_HIGHLIGHT + WEBSITE_CTA_SUFFIX;
-
-function WebsiteCtaHeadline() {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const [typedCount, setTypedCount] = useState(0);
-  const [caretState, setCaretState] = useState<"idle" | "typing" | "blinking" | "done">("idle");
-
-  useLayoutEffect(() => {
-    let startTimer: number | undefined;
-    let typeInterval: number | undefined;
-    let blinkTimer: number | undefined;
-    let mobileTriggered = false;
-
-    const clearTimers = () => {
-      if (startTimer !== undefined) {
-        window.clearTimeout(startTimer);
-        startTimer = undefined;
-      }
-      if (typeInterval !== undefined) {
-        window.clearInterval(typeInterval);
-        typeInterval = undefined;
-      }
-      if (blinkTimer !== undefined) {
-        window.clearTimeout(blinkTimer);
-        blinkTimer = undefined;
-      }
-    };
-
-    const startTyping = () => {
-      clearTimers();
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        setTypedCount(WEBSITE_CTA_LINE2.length);
-        setCaretState("done");
-        return;
-      }
-      setTypedCount(0);
-      setCaretState("typing");
-      startTimer = window.setTimeout(() => {
-        startTimer = undefined;
-        let current = 0;
-        typeInterval = window.setInterval(() => {
-          current += 1;
-          setTypedCount(current);
-          if (current >= WEBSITE_CTA_LINE2.length) {
-            if (typeInterval !== undefined) {
-              window.clearInterval(typeInterval);
-              typeInterval = undefined;
-            }
-            setCaretState("blinking");
-            blinkTimer = window.setTimeout(() => {
-              blinkTimer = undefined;
-              setCaretState("done");
-            }, 1080);
-          }
-        }, 38);
-      }, 140);
-    };
-
-    const resetTyping = () => {
-      clearTimers();
-      setTypedCount(0);
-      setCaretState("idle");
-    };
-
-    const onActiveChange = (event: Event) => {
-      const active = Boolean((event as CustomEvent<{ active: boolean }>).detail?.active);
-      if (active) startTyping();
-      else resetTyping();
-    };
-
-    document.addEventListener("mappy:website-cta-active", onActiveChange);
-
-    const el = headingRef.current;
-    const io = el
-      ? new IntersectionObserver(
-        (entries, observer) => {
-          if (!document.documentElement.classList.contains("mobile-cinematic-mode") || mobileTriggered) return;
-          if (entries.some((entry) => entry.isIntersecting)) {
-            mobileTriggered = true;
-            startTyping();
-            observer.disconnect();
-          }
-        },
-        { threshold: 0.35 }
-      )
-      : null;
-    if (el && io) io.observe(el);
-
-    return () => {
-      clearTimers();
-      document.removeEventListener("mappy:website-cta-active", onActiveChange);
-      io?.disconnect();
-    };
-  }, []);
-
-  const prefixTyped = WEBSITE_CTA_PREFIX.slice(0, typedCount);
-  const highlightTyped = WEBSITE_CTA_HIGHLIGHT.slice(0, Math.max(0, typedCount - WEBSITE_CTA_PREFIX.length));
-  const suffixTyped = WEBSITE_CTA_SUFFIX.slice(
-    0,
-    Math.max(0, typedCount - WEBSITE_CTA_PREFIX.length - WEBSITE_CTA_HIGHLIGHT.length)
-  );
-
-  return (
-    <h2 ref={headingRef} aria-label={`You might be the better business. ${WEBSITE_CTA_LINE2}`}>
-      <span>
-        You might be the <span className="website-solid-highlight">better business.</span>
-      </span>
-      <br />
-      <span className="website-type-line">
-        <span className="website-type-ghost" aria-hidden="true">
-          {WEBSITE_CTA_PREFIX}
-          <span className="website-solid-highlight">{WEBSITE_CTA_HIGHLIGHT}</span>
-          {WEBSITE_CTA_SUFFIX}
-        </span>
-        <span className="website-type-live" aria-hidden="true">
-          {prefixTyped}
-          {highlightTyped && <span className="website-solid-highlight">{highlightTyped}</span>}
-          {suffixTyped}
-          <span className="website-type-caret" data-state={caretState} />
-        </span>
-      </span>
-    </h2>
-  );
-}
 
 function LeadShotPreview({ card }: { card: LeadCardSpec }) {
   const pillsByVariant: Record<LeadCardSpec["variant"], { label: string; href?: string }[]> = {
@@ -768,67 +644,10 @@ export default function MappyExperience() {
                 } as React.CSSProperties
               }
             >
-              <div className="story-inner">
-                <div className="story-beat" data-beat="attract-a1">
-                  <h2>
-                    Your <span className="website-heading-accent">website speaks</span>
-                    <br />
-                    before you do.
-                  </h2>
-                </div>
-
-                <div className="story-beat" data-beat="attract-a2">
-                  <p>
-                    Look different for the right reasons. We create digital experiences that reflect who you are and make
-                    your business worth exploring.
-                  </p>
-                </div>
-
-                <div className="story-beat" data-beat="attract-papers">
-                  <figure className="website-problem-media">
-                    <img
-                      src="/gifs/where-the-lead-goes.gif"
-                      alt="Animation showing a visitor leaving a brochure-style website and switching to a competitor"
-                      width={800}
-                      height={540}
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                    />
-                  </figure>
-                </div>
-
-                <div className="story-beat" data-beat="website-cta-1">
-                  <WebsiteCtaHeadline />
-                  <p className="website-cta-sub">
-                    <span>Let us take a look</span>
-                    <svg
-                      className="website-cta-arrow"
-                      viewBox="0 0 88 52"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M6 12C34 8 60 18 66 44"
-                        stroke="currentColor"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M55 37L67 46L76 34"
-                        stroke="currentColor"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </p>
-                </div>
-
-                <div className="story-beat" data-beat="website-cta-card">
-                  <AuditInlineForm variant="pill" source="Homepage — Website Audit" deferUntil="website-cta" />
-                </div>
-              </div>
+              <SectionWaves variant={WEBSITE_WAVES} />
+              <WebsiteScene
+                ctaForm={<AuditInlineForm variant="pill" source="Homepage — Website Audit" deferUntil="website-cta" />}
+              />
             </div>
 
             {/* Chapter 3: Automate Lead Quality */}

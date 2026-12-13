@@ -4915,36 +4915,18 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .site-footer-inner
 
 /* ---------- Hero type scale ----------
    Display heading: bigger, tight leading. Supporting copy: smaller, open leading.
+   Values live in tokens.css (the hero is the North Star for every section).
    (Same selectors as the base rules above, so these win by source order.) */
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
   max-width: none;
-  font-size: min(clamp(44px, 5.4vw, 84px), 8.2vh);
-  line-height: 1.02;
+  font-size: var(--sl-display-size);
+  line-height: var(--sl-display-lh);
 }
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
-  max-width: 38ch;
-  font-size: min(clamp(16px, 1.3vw, 20px), 2.45vh);
-  line-height: 1.6;
-  letter-spacing: -0.005em;
-}
-@media (max-width: 960px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
-    font-size: clamp(38px, 6.8vw, 60px);
-  }
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
-    font-size: clamp(14px, 1.9vw, 17px);
-    line-height: 1.6;
-  }
-}
-@media (max-width: 640px) {
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
-    font-size: clamp(30px, 9vw, 40px);
-    line-height: 1.04;
-  }
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
-    font-size: clamp(13px, 3.6vw, 15px);
-    line-height: 1.55;
-  }
+  max-width: var(--sl-lede-measure);
+  font-size: var(--sl-lede-size);
+  line-height: var(--sl-lede-lh);
+  letter-spacing: var(--sl-lede-track);
 }
 
 /* ---------- Hero backdrop waves (HeroWaves.tsx) ---------- */
@@ -5300,3 +5282,264 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
     inset 0 0 0 calc(1.5px / var(--rise-k, 1)) rgba(255, 255, 255, 0.38),
     inset 0 0 calc(60px / var(--rise-k, 1)) rgba(255, 255, 255, 0.16);
 }
+
+/* ==========================================================================
+   Website chapter, on the design tokens (tokens.css). Hero = North Star.
+   ========================================================================== */
+.mappy-solvo-root [data-story-overlay="website"] {
+  /* re-point the legacy ink variables so every child (CTA view, form) goes dark-stage */
+  --ink: var(--sl-ink);
+  --ink-2: var(--sl-ink-2);
+  --ink-3: var(--sl-ink-3);
+  --tone-ink: var(--sl-ink);
+  background:
+    radial-gradient(70% 60% at 72% 52%, rgba(141, 0, 186, 0.16), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(126, 44, 180, 0.12), transparent 70%),
+    var(--sl-bg);
+  color: var(--sl-ink);
+}
+.mappy-solvo-root [data-story-overlay="website"] > .section-waves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mappy-solvo-root [data-story-overlay="website"] > .story-inner { position: relative; z-index: 1; }
+.mappy-solvo-root .section-waves .sw-line {
+  fill: none;
+  stroke-width: var(--sl-wave-stroke);
+  vector-effect: non-scaling-stroke;
+}
+.mappy-solvo-root .section-waves .sw-spark {
+  fill: none;
+  stroke-width: var(--sl-wave-spark-stroke);
+  stroke-linecap: round;
+  stroke-dasharray: var(--sl-wave-spark-dash);
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+/* Layout: same content width and gutters as the hero, so the left text edge
+   lines up across the cut. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
+  max-width: calc(var(--sl-content-max) + 2 * var(--sl-pad-x));
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  column-gap: var(--sl-col-gap);
+  row-gap: var(--sl-stack-gap);
+  padding: var(--sl-pad-top) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
+  padding: var(--sl-pad-top) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+
+/* Heading: Sansation, section heading scale. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="attract-a1"] h2,
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="website-cta-1"] h2 {
+  max-width: var(--sl-heading-measure);
+  font-family: var(--sl-font-display);
+  font-size: var(--sl-heading-size);
+  font-weight: var(--sl-display-weight);
+  line-height: var(--sl-heading-lh);
+  letter-spacing: var(--sl-heading-track);
+  color: var(--sl-ink);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="website-cta-1"] h2 {
+  max-width: 22ch;
+}
+.mappy-solvo-root [data-story-overlay="website"] [data-beat="attract-a1"] h2::after,
+.mappy-solvo-root [data-story-overlay="website"] [data-beat="website-cta-1"] h2::after {
+  width: var(--sl-rule-w);
+  height: var(--sl-rule-h);
+  margin-top: var(--sl-rule-gap);
+  background: var(--sl-accent);
+}
+
+/* Supporting copy: the hero lede. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="attract-a2"] p,
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat .website-cta-sub {
+  max-width: var(--sl-lede-measure);
+  color: var(--sl-ink-2);
+  font-family: var(--sl-font-body);
+  font-size: var(--sl-lede-size);
+  font-weight: var(--sl-lede-weight);
+  line-height: var(--sl-lede-lh);
+  letter-spacing: var(--sl-lede-track);
+}
+
+/* The showcase sits on the stage like a lit screen the waves plug into. */
+.mappy-solvo-root [data-story-overlay="website"] .website-problem-media {
+  width: min(100%, 760px, calc(min(66vh, 560px) * 800 / 540));
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(240, 98, 192, 0.32);
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.03),
+    0 40px 120px -36px rgba(224, 18, 155, 0.5),
+    0 24px 60px -30px rgba(0, 0, 0, 0.8);
+}
+.mappy-solvo-root [data-story-overlay="website"] .website-problem-media img {
+  max-height: calc(100dvh - 200px);
+}
+
+/* CTA view: highlight blocks and the audit pill on the dark stage */
+.mappy-solvo-root [data-story-overlay="website"] .website-solid-highlight {
+  background: var(--sl-logo-gradient);
+  color: var(--sl-ink-strong);
+}
+.mappy-solvo-root [data-story-overlay="website"] .website-type-caret,
+.mappy-solvo-root [data-story-overlay="website"] .website-cta-arrow { color: var(--sl-tone-website-2); }
+.mappy-solvo-root [data-story-overlay="website"] .website-type-caret { background: var(--sl-tone-website-2); }
+
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill {
+  border: 1.5px solid transparent;
+  background: var(--sl-glass-fill) padding-box, var(--sl-rim) border-box;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.8), 0 0 40px -18px rgba(240, 98, 192, 0.5);
+}
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill:focus-within {
+  border-color: transparent;
+  box-shadow: 0 0 0 4px rgba(240, 98, 192, 0.18), 0 24px 60px -24px rgba(0, 0, 0, 0.8), 0 0 48px -14px rgba(240, 98, 192, 0.6);
+}
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill .audit-inline-input {
+  color: var(--sl-ink);
+}
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill .audit-inline-input::placeholder {
+  color: rgba(216, 208, 227, 0.5);
+}
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill .audit-inline-submit,
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill .audit-inline-submit:disabled:hover {
+  border: 0;
+  background: var(--sl-logo-gradient);
+  color: var(--sl-ink-strong);
+  box-shadow: var(--sl-glow);
+}
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill .audit-inline-submit:hover {
+  background: var(--sl-logo-gradient);
+  filter: brightness(1.12) saturate(1.1);
+  box-shadow: 0 14px 40px -10px rgba(244, 0, 150, 0.75);
+}
+.mappy-solvo-root [data-story-overlay="website"] .website-heading-accent.sl-gradient-text { color: transparent; }
+
+/* ---------- Website stage: both views stacked (WebsiteScene.tsx) ----------
+   The intro and the cta share one grid cell; the engine's scroll-scrubbed
+   timeline swaps them (intro drifts up and out, cta rises in from below). */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] > .story-inner.ws-stage.ws-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  height: auto;
+  min-height: 100%;
+  max-width: calc(var(--sl-content-max) + 2 * var(--sl-pad-x));
+  margin-inline: auto;
+  gap: 0;
+  padding: var(--sl-pad-top) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-view {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+/* the old per-view display toggles and CSS entrance are replaced by GSAP */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-view.ws-view > .story-beat,
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-copy.ws-copy > .story-beat {
+  display: block;
+  position: static;
+  grid-column: auto;
+  grid-row: auto;
+  align-self: auto;
+  justify-self: auto;
+  min-height: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-view .story-beat > * {
+  animation: none;
+}
+
+/* intro: copy and screen as one composition, vertically centred together */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  column-gap: clamp(32px, 4vw, 72px);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-stack-gap);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-media-beat.ws-media-beat {
+  display: flex;
+  justify-content: center;
+}
+.mappy-solvo-root [data-story-overlay="website"] .ws-media { will-change: transform; transform-style: preserve-3d; }
+
+/* intro heading, split for the entrance + cursor ripple */
+.mappy-solvo-root .ws-title .ws-tline { display: block; white-space: nowrap; perspective: 700px; }
+.mappy-solvo-root .ws-title .ws-w { display: inline-block; }
+.mappy-solvo-root .ws-title .ws-wi { position: relative; display: inline-block; transform-origin: 50% 100%; }
+.mappy-solvo-root .ws-title .ws-c { display: inline-block; }
+.mappy-solvo-root .ws-title .ws-w.is-accent .ws-c {
+  background: var(--sl-logo-gradient);
+  background-size: var(--gw, 4em) 100%;
+  background-position: calc(-1 * var(--gx, 0px)) 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.mappy-solvo-root [data-story-overlay="website"] .ws-title::after {
+  transform: scaleX(var(--rule, 1));
+  transform-origin: left center;
+}
+
+/* cta: a centred closing statement */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(22px, 3.2vh, 36px);
+  text-align: center;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="website-cta-1"] h2.ws-cta-title {
+  max-width: none;
+  margin-inline: auto;
+}
+.mappy-solvo-root .ws-cta-title .ws-cta-line { display: block; }
+.mappy-solvo-root .ws-cta-title .ws-cta-line + .ws-cta-line { margin-top: 0.06em; }
+.mappy-solvo-root [data-story-overlay="website"] [data-beat="website-cta-1"] h2.ws-cta-title::after {
+  margin-inline: auto;
+  transform: scaleX(var(--cta-rule, 1));
+  opacity: var(--cta-rule, 1);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat .website-cta-sub.ws-cta-sub {
+  display: flex;
+  justify-content: center;
+  margin-inline: auto;
+  max-width: none;
+}
+.mappy-solvo-root [data-story-overlay="website"] .ws-cta-form .audit-inline-wrap { margin-inline: auto; }
+.mappy-solvo-root [data-story-overlay="website"] .ws-cta-form :is(.turnstile-notice, .audit-inline-error) { margin-inline: auto !important; text-align: center; }
+
+/* highlight blocks: the gradient sweeps in behind the words (--hl 0 → 1) */
+.mappy-solvo-root .ws-hl {
+  position: relative;
+  display: inline-block;
+  padding: 0.02em 0.22em 0.08em;
+  color: var(--sl-ink-strong);
+  isolation: isolate;
+}
+.mappy-solvo-root .ws-hl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 0.16em;
+  background: var(--sl-logo-gradient);
+  box-shadow: 0 10px 40px -12px rgba(244, 0, 150, 0.55);
+  transform: scaleX(var(--hl, 1));
+  transform-origin: left center;
+}
+
+/* native flow (reduced motion / compact): wrappers step aside */
+html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"] :is(.ws-view, .ws-copy) { display: contents; }
