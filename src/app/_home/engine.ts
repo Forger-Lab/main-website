@@ -144,6 +144,40 @@ export function initMappyExperience(): () => void {
     let lastWheelDir = 0;
     const destinations = new Map<SubChapterId, { clip: string; origin: string }>();
 
+    // Chapters that open out of an isometric slab on the hero card: the slab
+    // stands up, then grows into the full section.
+    const RISE_IDS: ReadonlySet<SubChapterId> = new Set<SubChapterId>(["website", "leads", "automate"]);
+    const RISE_REVEAL = 1.12; // where the rise timeline hands over to the chapter
+    let flightIsRise = false;
+    // Scroll-scrubbed hub <-> website rise. origin 0 = started on the hub.
+    let scrub: {
+      origin: 0 | 1;
+      target: number;
+      tween: ReturnType<typeof gsapType.to> | null;
+    } | null = null;
+
+    function resetRise() {
+      flightIsRise = false;
+      overlays.forEach((overlay) => {
+        if (!overlay.hasAttribute("data-rising")) return;
+        overlay.removeAttribute("data-rising");
+        overlay.style.removeProperty("transform");
+        overlay.style.removeProperty("transform-origin");
+        overlay.style.removeProperty("--rise-skin");
+        overlay.style.removeProperty("--rise-skin-o");
+        overlay.style.removeProperty("--rise-k");
+      });
+      solvoOverlay.querySelectorAll<HTMLElement>("[data-hub-bubble]").forEach((el) => {
+        el.style.removeProperty("visibility");
+      });
+    }
+
+    function killScrub() {
+      if (!scrub) return;
+      scrub.tween?.kill();
+      scrub = null;
+    }
+
     const footerLayer = document.querySelector<HTMLElement>("[data-home-footer-layer]");
     const footerPanel = footerLayer?.querySelector<HTMLElement>("[data-home-footer]") ?? null;
     const footerBackdrop = footerLayer?.querySelector<HTMLElement>("[data-home-footer-backdrop]") ?? null;
@@ -151,6 +185,7 @@ export function initMappyExperience(): () => void {
     const clearSolvoInnerTransform = () => {
       solvoInner.style.removeProperty("transform");
       solvoInner.style.removeProperty("transform-origin");
+      solvoInner.style.removeProperty("opacity");
     };
 
     const clearContentY = (el: HTMLElement) => {
@@ -538,8 +573,10 @@ export function initMappyExperience(): () => void {
     }
 
     function closeLayer() {
+      killScrub();
       flight?.kill();
       flight = null;
+      resetRise();
       leadsChange?.kill();
       leadsChange = null;
       automateChange?.kill();
@@ -559,7 +596,7 @@ export function initMappyExperience(): () => void {
         overlay.inert = true;
         if (gsapInstance) {
           gsapInstance.set(overlay, { clearProps: "visibility,clipPath,zIndex" });
-          if (inner) gsapInstance.set(inner, { clearProps: "visibility,y" });
+          if (inner) gsapInstance.set(inner, { clearProps: "visibility,y,opacity" });
         } else {
           overlay.style.removeProperty("visibility");
           overlay.style.removeProperty("clip-path");
@@ -578,7 +615,7 @@ export function initMappyExperience(): () => void {
       busy = false;
     }
 
-    function showSelected(instant: boolean, id = chapterOf(stops[selected])) {
+    function showSelected(instant: boolean, id = chapterOf(stops[selected]), scrubbed = false) {
       if (id === "hub" || id === "solvolab") {
         clearSolvoInnerTransform();
         solvoOverlay.scrollTop = 0;
@@ -599,8 +636,9 @@ export function initMappyExperience(): () => void {
       }
 
       const gsap = gsapInstance;
+      const fromHub = shown === "hub";
 
-      if (shown === "hub") {
+      if (fromHub) {
         measure();
       }
 
@@ -634,27 +672,38 @@ export function initMappyExperience(): () => void {
           overlay.inert = id === "start" && footerOpen;
           setPhysics(id === "clients");
         },
-        onReverseComplete: () => {
-          closeLayer();
-          showSelected(false);
-        },
+        onReverseComplete: afterReverse,
       });
-      gsap.set(overlay, { zIndex: 3, visibility: "visible", clipPath: destination.clip });
-      gsap.set(solvoInner, { transformOrigin: destination.origin });
-      flight
-        .fromTo(solvoInner, { scale: 1 }, { scale: 1.12, duration: 0.54 }, 0)
-        .fromTo(
-          overlay,
-          { clipPath: destination.clip },
-          { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.54 },
-          0
-        );
-      if (inner) {
+      const bubble = solvoOverlay.querySelector<HTMLElement>(`[data-hub-bubble="${id}"]`);
+      const rise = fromHub && RISE_IDS.has(id) && bubble ? buildRise(flight, overlay, bubble) : false;
+      flightIsRise = rise;
+      const revealAt = rise ? RISE_REVEAL : 0.54;
+      if (!rise) {
+        gsap.set(overlay, { zIndex: 3, visibility: "visible", clipPath: destination.clip });
+        gsap.set(solvoInner, { transformOrigin: destination.origin });
+        flight
+          .fromTo(solvoInner, { scale: 1 }, { scale: 1.12, duration: 0.54 }, 0)
+          .fromTo(
+            overlay,
+            { clipPath: destination.clip },
+            { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.54 },
+            0
+          );
+        if (inner) {
+          flight.fromTo(
+            inner,
+            { visibility: "hidden", y: 12 },
+            { visibility: "visible", y: 0, duration: 0.24, ease: "power2.out" },
+            0.54
+          );
+        }
+      } else if (inner) {
+        // the chapter's copy surfaces as the slab's colour skin melts away
         flight.fromTo(
           inner,
-          { visibility: "hidden", y: 12 },
-          { visibility: "visible", y: 0, duration: 0.24, ease: "power2.out" },
-          0.54
+          { visibility: "hidden", opacity: 0, y: 18 },
+          { visibility: "visible", opacity: 1, y: 0, duration: 0.5, ease: "power2.out" },
+          0.3
         );
       }
       if (id === "website") {
@@ -665,7 +714,7 @@ export function initMappyExperience(): () => void {
               if (!flight?.reversed()) setWebsiteCtaActive(true);
             },
             [],
-            0.54
+            revealAt
           );
         }
       }
@@ -677,7 +726,7 @@ export function initMappyExperience(): () => void {
               if (!flight?.reversed()) setLeadsIntroActive(true);
             },
             [],
-            0.54
+            revealAt
           );
         }
       }
@@ -694,7 +743,7 @@ export function initMappyExperience(): () => void {
             }
           },
           [],
-          0.54
+          revealAt
         );
       }
       if (id === "clients") {
@@ -703,7 +752,7 @@ export function initMappyExperience(): () => void {
             if (!flight?.reversed()) setPhysics(true);
           },
           [],
-          0.54
+          revealAt
         );
       }
       if (instant) {
@@ -726,10 +775,110 @@ export function initMappyExperience(): () => void {
           setAutomateIntroActive(!isShowcase);
         }
         if (id === "clients") setPhysics(true);
+      } else if (scrubbed) {
+        // the wheel drives this timeline; keep the hub from snapping back mid-scrub
+        busy = true;
+        flight.eventCallback("onReverseComplete", null);
       } else {
         busy = true;
         flight.timeScale(1).play();
       }
+    }
+
+    function afterReverse() {
+      closeLayer();
+      showSelected(false);
+    }
+
+    /**
+     * The slab on the hero card is lying flat (isometric). Map the full-screen
+     * chapter overlay onto that slab, then let it stand up and grow into the
+     * section. Returns false if there is nothing to measure.
+     */
+    function buildRise(tl: GsapTimeline, overlay: HTMLElement, bubble: HTMLElement): boolean {
+      const vpRect = viewport!.getBoundingClientRect();
+      const W = vpRect.width;
+      const H = vpRect.height;
+      const side = bubble.offsetWidth;
+      if (!W || !H || !side) return false;
+      const r = bubble.getBoundingClientRect();
+      const Q = Math.min(W, H); // the overlay starts clipped to a centred square
+      const ix = (W - Q) / 2;
+      const iy = (H - Q) / 2;
+      const k0 = side / Q;
+      const dx = r.left + r.width / 2 - vpRect.left - W / 2;
+      const dy = r.top + r.height / 2 - vpRect.top - H / 2;
+      const kMid = Math.min(H * 0.5, W * 0.42) / Q;
+
+      const cs = getComputedStyle(bubble);
+      const c1 = cs.getPropertyValue("--c1").trim() || "#F8A6DD";
+      const c2 = cs.getPropertyValue("--c2").trim() || "#F062C0";
+      const c3 = cs.getPropertyValue("--c3").trim() || "#E0129B";
+
+      const st = { x: dx, y: dy, rx: 60, rz: -45, k: k0, ix, iy, r: 16 / k0, skin: 1 };
+      const draw = () => {
+        const settled = st.k >= 0.9999 && Math.abs(st.x) < 0.01 && Math.abs(st.y) < 0.01;
+        overlay.style.transform = settled
+          ? ""
+          : `translate3d(${st.x}px, ${st.y}px, 0) rotateX(${st.rx}deg) rotateZ(${st.rz}deg) scale(${st.k})`;
+        overlay.style.clipPath = `inset(${st.iy}px ${st.ix}px round ${st.r}px)`;
+        overlay.style.setProperty("--rise-skin-o", String(st.skin));
+        overlay.style.setProperty("--rise-k", String(st.k));
+      };
+
+      overlay.setAttribute("data-rising", "");
+      overlay.style.transformOrigin = "50% 50%";
+      overlay.style.setProperty("--rise-skin", `linear-gradient(135deg, ${c1} 0%, ${c2} 48%, ${c3} 100%)`);
+      overlay.style.zIndex = "3";
+      overlay.style.visibility = "visible";
+      bubble.style.visibility = "hidden"; // the overlay *is* the slab now
+      draw();
+
+      const hero = solvoInner!;
+      hero.style.transformOrigin = "50% 50%";
+      tl.fromTo(
+        st,
+        { x: dx, y: dy, rx: 60, rz: -45, k: k0, r: 16 / k0 },
+        {
+          x: dx * 0.55,
+          y: dy * 0.35,
+          rx: 0,
+          rz: 0,
+          k: kMid,
+          r: 26 / kMid,
+          duration: 0.5,
+          ease: "sine.inOut",
+          onUpdate: draw,
+        },
+        0
+      )
+        .fromTo(
+          st,
+          { x: dx * 0.55, y: dy * 0.35, k: kMid, ix, iy, r: 26 / kMid },
+          { x: 0, y: 0, k: 1, ix: 0, iy: 0, r: 0, duration: 0.62, ease: "sine.inOut", onUpdate: draw, immediateRender: false },
+          0.5
+        )
+        // as it stands up the colour thins, so the section shows through the card…
+        .fromTo(
+          st,
+          { skin: 1 },
+          { skin: 0.42, duration: 0.3, ease: "power1.inOut", onUpdate: draw, immediateRender: false },
+          0.26
+        )
+        // …and melts away completely as it fills the screen
+        .fromTo(
+          st,
+          { skin: 0.42 },
+          { skin: 0, duration: 0.42, ease: "power1.inOut", onUpdate: draw, immediateRender: false },
+          0.62
+        )
+        .fromTo(
+          hero,
+          { scale: 1, opacity: 1 },
+          { scale: 0.94, opacity: 0.5, duration: RISE_REVEAL, ease: "power2.inOut" },
+          0
+        );
+      return true;
     }
 
     function present() {
@@ -817,7 +966,7 @@ export function initMappyExperience(): () => void {
       }
     }
 
-    function select(index: number, instant = false, syncHash = true) {
+    function markSelected(index: number, syncHash = true) {
       selected = Math.max(0, Math.min(last, index));
       const stop = stops[selected];
       const railId: ChapterId = stop.kind === "hub" ? "solvolab" : stop.id;
@@ -827,6 +976,11 @@ export function initMappyExperience(): () => void {
         window.history.replaceState(window.history.state, "", `#${railId}`);
       }
       document.dispatchEvent(new CustomEvent("mappy:scenechange", { detail: { id: railId } }));
+    }
+
+    function select(index: number, instant = false, syncHash = true) {
+      killScrub();
+      markSelected(index, syncHash);
 
       if (instant) {
         websiteChange?.kill();
@@ -879,6 +1033,88 @@ export function initMappyExperience(): () => void {
       }
     };
 
+    // ---- scroll-scrubbed rise: hub <-> website -------------------------------
+    // Works like a ScrollTrigger scrub: wheel distance maps straight onto the
+    // rise timeline's progress. Nothing auto-completes; stop scrolling and the
+    // card stops where it is. Only reaching either end commits the scene.
+    const SCRUB_SMOOTH = 0.55; // seconds of catch-up, like `scrub: 0.55`
+    // about two flicks of a trackpad / a handful of wheel notches end to end
+    const scrubDistance = () => Math.min(640, Math.max(380, window.innerHeight * 0.55));
+
+    function finishScrub(end: 0 | 1) {
+      if (!scrub) return;
+      killScrub();
+      wheelAccum = 0;
+      wheelLockedUntil = performance.now() + 320; // swallow the trackpad's momentum tail
+      if (end === 1) {
+        if (selected !== 1) markSelected(1);
+        const overlay = overlays.get("website")!;
+        flight?.eventCallback("onReverseComplete", afterReverse);
+        overlay.style.overflowY = "";
+        overlay.inert = false;
+        busy = false;
+      } else {
+        if (selected !== 0) markSelected(0);
+        closeLayer();
+        showSelected(false);
+      }
+    }
+
+    /** Returns true when the wheel event drove the scrubbed rise. */
+    function handleScrub(dy: number, dir: number, now: number, fresh: boolean): boolean {
+      if (!gsapInstance) return false;
+      if (!scrub) {
+        if (busy || (now < wheelLockedUntil && !fresh)) return false;
+        if (dir > 0 && selected === 0 && shown === "hub") {
+          showSelected(false, "website", true);
+          if (!flight || !flightIsRise) {
+            // nothing to scrub (e.g. the slab isn't measurable): play it normally
+            if (flight) {
+              flight.eventCallback("onReverseComplete", afterReverse);
+              markSelected(1);
+              flight.timeScale(1).play();
+            }
+            return true;
+          }
+          scrub = { origin: 0, target: 0, tween: null };
+        } else if (
+          dir < 0 &&
+          selected === 1 &&
+          shown === "website" &&
+          flightIsRise &&
+          flight &&
+          flight.progress() === 1 &&
+          !websiteChange
+        ) {
+          const overlay = overlays.get("website")!;
+          if (overlay.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+          overlay.inert = true;
+          overlay.style.overflowY = "hidden";
+          flight.eventCallback("onReverseComplete", null);
+          busy = true;
+          scrub = { origin: 1, target: 1, tween: null };
+        } else {
+          return false;
+        }
+      }
+
+      const s = scrub;
+      if (!flight) return true;
+      s.target = Math.max(0, Math.min(1, s.target + dy / scrubDistance()));
+      const target = s.target;
+      s.tween?.kill();
+      s.tween = gsapInstance.to(flight, {
+        progress: target,
+        duration: SCRUB_SMOOTH,
+        ease: "power2.out",
+        onComplete: () => {
+          if (target === 1) finishScrub(1);
+          else if (target === 0) finishScrub(0);
+        },
+      });
+      return true;
+    }
+
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || isMenuOpen()) return;
       const scale = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1;
@@ -890,6 +1126,16 @@ export function initMappyExperience(): () => void {
 
       const dir = dy > 0 ? 1 : -1;
       const now = performance.now();
+
+      if (scrub) {
+        // mid-scrub, every wheel tick belongs to the rise
+        event.preventDefault();
+        lastWheelTime = now;
+        lastWheelDelta = dy;
+        lastWheelDir = dir;
+        handleScrub(dy, dir, now, false);
+        return;
+      }
 
       if (canOverlayScrollInDir(getActiveOverlay(), dir)) {
         return;
@@ -908,6 +1154,8 @@ export function initMappyExperience(): () => void {
       lastWheelTime = now;
       lastWheelDelta = dy;
       lastWheelDir = dir;
+
+      if (handleScrub(dy, dir, now, isNewGesture && gap > 140)) return;
 
       if (busy) {
         wheelAccum = 0;

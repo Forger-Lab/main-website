@@ -5281,3 +5281,22 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .hero-card {
 @media (prefers-reduced-motion: reduce) {
   .mappy-solvo-root .hero-card .hc-slab { transition: none; }
 }
+
+/* ---------- Slab rise: the chapter overlay starts life as the slab ---------- */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay[data-rising] {
+  will-change: transform, clip-path;
+  backface-visibility: hidden;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay[data-rising]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--rise-skin);
+  opacity: var(--rise-skin-o, 0);
+  /* the slab's light rim, kept at a constant on-screen width while scaled */
+  box-shadow:
+    inset 0 0 0 calc(1.5px / var(--rise-k, 1)) rgba(255, 255, 255, 0.38),
+    inset 0 0 calc(60px / var(--rise-k, 1)) rgba(255, 255, 255, 0.16);
+}
