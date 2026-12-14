@@ -1,9 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "./Button";
 import BrandLogo from "./BrandLogo";
+import Liquid from "./Liquid";
+import MobileNav from "./MobileNav";
 import { SERVICES } from "@/lib/services";
 
 const NAV = [
@@ -74,6 +76,17 @@ export default function Header() {
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
+  const closeMenu = useCallback(() => setOpen(false), []);
+
+  // the menu is small-screen only: if the window widens past the burger, close it
+  useEffect(() => {
+    if (!open) return;
+    const mq = window.matchMedia("(min-width: 981px)");
+    const onChange = () => mq.matches && setOpen(false);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [open]);
+
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
@@ -90,8 +103,9 @@ export default function Header() {
                 {n.menu && (
                   <div className="dropdown">
                     {SERVICES.map((s) => (
-                      <Link key={s.slug} href={`/services/${s.slug}`}>
+                      <Link key={s.slug} href={`/services/${s.slug}`} className="liquid-host">
                         <span className="dd-ico" aria-hidden="true">
+                          <Liquid />
                           <ServiceIcon slug={s.slug} />
                         </span>
                         <span><b>{s.name}</b><small>{s.eyebrow}</small></span>
@@ -102,27 +116,11 @@ export default function Header() {
               </div>
             ))}
           </nav>
-          <div className="bar-cta"><Button href="/contact">Start a conversation</Button></div>
+          <div className="bar-cta"><Button href="/contact" liquid arrow={false}>Start a conversation</Button></div>
           <button className={`burger${open ? " open" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}><i /><i /></button>
         </div>
       </div>
-      <div className={`mmenu${open ? " open" : ""}`} aria-hidden={!open}>
-        <nav aria-label="Mobile">
-          {[{ href: "/", label: "Home" }, ...NAV, ...SERVICES.map((s) => ({ href: `/services/${s.slug}`, label: s.name, sub: true }))].map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={"sub" in n ? "sub" : ""}
-              data-scene={path === "/" && n.href === "/" ? "solvolab" : undefined}
-              tabIndex={open ? 0 : -1}
-              onClick={() => setOpen(false)}
-            >
-              {n.label}
-            </Link>
-          ))}
-          <Button href="/contact" onClick={() => setOpen(false)}>Start a conversation</Button>
-        </nav>
-      </div>
+      <MobileNav open={open} onClose={closeMenu} links={NAV} path={path} />
     </header>
   );
 }

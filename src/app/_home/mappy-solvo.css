@@ -186,13 +186,6 @@ html:has(.mappy-solvo-root) .header {
   color: var(--ink-2);
 }
 
-html.mappy-solvo-page .header .bar.glass,
-html:has(.mappy-solvo-root) .header .bar.glass {
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(201, 46, 174, 0.28);
-  box-shadow: 0 2px 14px rgba(20, 11, 30, 0.10);
-}
-
 /* ---------- Primary CTA Button ---------- */
 .mappy-solvo-root .get-mappy-button {
   display: inline-flex;
@@ -534,105 +527,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   background: rgba(166, 31, 142, 0.22);
   border-color: rgba(242, 126, 222, 0.76);
   color: #F7F3EE;
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(12px, 2.2vh, 26px);
-  transform: translateX(-50%);
-  z-index: 4;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  padding: 6px 14px 2px;
-  border: 0;
-  background: transparent;
-  color: rgba(247, 243, 238, 0.82);
-  cursor: pointer;
-  opacity: 1;
-  animation: mappy-solvo-chevron-bounce 3.6s ease-in-out 1.4s infinite;
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  line-height: 1;
-  margin-bottom: -4px;
-  color: rgba(247, 243, 238, 0.82);
-  opacity: 1;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
-  width: 82px;
-  height: 42px;
-  fill: none;
-  stroke: rgba(247, 243, 238, 0.82);
-  stroke-width: 4.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.25));
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:hover span,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible span {
-  color: #FFFFFF;
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:hover svg,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible svg {
-  stroke: #FFFFFF;
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible {
-  outline: 2px solid #C92EAE;
-  outline-offset: 4px;
-  border-radius: 10px;
-}
-
-@keyframes mappy-solvo-chevron-bounce {
-
-  0%,
-  58%,
-  100% {
-    translate: 0 0;
-    opacity: 1;
-  }
-
-  68% {
-    translate: 0 10px;
-    opacity: 1;
-  }
-
-  76% {
-    translate: 0 0;
-    opacity: 1;
-  }
-
-  83% {
-    translate: 0 6px;
-    opacity: 1;
-  }
-
-  90% {
-    translate: 0 0;
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue,
-  html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
-    animation: none;
-  }
-}
-
-.mappy-solvo-root .solvo-flowchart-card {
+}.mappy-solvo-root .solvo-flowchart-card {
   width: 100%;
   padding: clamp(18px, 2.2vh, 24px);
   border-radius: 28px;
@@ -2641,8 +2536,8 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
   visibility: hidden;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer:not([data-open="true"]) .site-footer {
-  transform: translateY(104%);
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer:not([data-open="true"]) .site-footer-sheet {
+  transform: translateY(calc(104% + var(--footer-bend-h)));
 }
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer[data-open="true"] {
@@ -3043,17 +2938,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     height: 44px;
     min-height: 44px;
     border-radius: 14px;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
-    bottom: 8px;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
-    width: 64px;
-    height: 32px;
-  }
-}
+  }}
 
 @media (min-width: 961px) and (max-height: 780px) {
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
@@ -3651,23 +3536,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     min-height: 40px;
     font-size: 13.5px;
     border-radius: 12px;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
-    bottom: 6px;
-    padding: 4px 10px 0;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
-    font-size: 11px;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
-    width: 48px;
-    height: 24px;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
+  }html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
     padding: 72px 18px 20px;
     row-gap: 10px;
   }
@@ -3682,7 +3551,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .website-problem-media img {
-    max-height: 34dvh;
+    max-height: 28dvh;
   }
 
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
@@ -4327,47 +4196,7 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat.solvol
   font-size: 18px;
   line-height: 1.45;
   max-width: 34ch;
-}
-
-html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  margin: 8px auto 0;
-  padding: 6px 14px 2px;
-  border: 0;
-  background: transparent;
-  color: rgba(247, 243, 238, 0.82);
-  cursor: pointer;
-  opacity: 1;
-  animation: mappy-solvo-chevron-bounce 3.6s ease-in-out 1.4s infinite;
-}
-
-html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  line-height: 1;
-  margin-bottom: -4px;
-  color: rgba(247, 243, 238, 0.82);
-  opacity: 1;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-}
-
-html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
-  width: 72px;
-  height: 38px;
-  fill: none;
-  stroke: rgba(247, 243, 238, 0.82);
-  stroke-width: 4.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.25));
-}
-
-html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .solvo-flowchart-card {
+}html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .solvo-flowchart-card {
   width: min(100%, 760px);
   margin-inline: auto;
 }
@@ -4742,141 +4571,1873 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .site-footer-inner
   padding-bottom: clamp(24px, 5vw, 36px);
 }
 
-/* ---------- Right-Side Section Navigation Rail ---------- */
+/* ---------- Section rail: binder index tabs ----------
+   Coloured divider tabs sticking out of the page edge, like a ring binder.
+   Each tab wears its section's stage colour (--sr-tab) with a light edge
+   stripe (--sr-edge) so the two dark stages stay apart. Resting tabs peek a
+   sliver; the current one sticks out with its number; hovering the rail
+   shows every number and hovering a tab slides it out to its name. Tabs are
+   sized to their content and translated by (100% − peek), so the peek is the
+   same for every label length. */
 .mappy-solvo-root .story-rail {
+  --sr-peek: 18px;
+  --sr-peek-num: 52px;
   position: fixed;
   right: 0;
   top: 50%;
   z-index: 35;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.mappy-solvo-root .story-rail::before { content: none; }
+.mappy-solvo-root .story-rail[data-visible="true"] { pointer-events: auto; }
+
+.mappy-solvo-root .sr-list {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 24px 0 0 24px;
-  overflow: hidden;
-  background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.5) 100%
-  );
-  backdrop-filter: blur(22px) saturate(165%) brightness(1.04);
-  -webkit-backdrop-filter: blur(22px) saturate(165%) brightness(1.04);
-  border: 1.5px solid rgba(255, 255, 255, 0.8);
-  border-right: 0;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    inset 1px 0 0 rgba(255, 255, 255, 0.65),
-    0 20px 44px -14px rgba(20, 11, 30, 0.34),
-    0 0 0 1px rgba(20, 11, 30, 0.08);
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(100%, -50%, 0);
-  transition:
-    transform 0.36s var(--mappy-ease),
-    opacity 0.26s ease,
-    box-shadow 0.28s var(--mappy-ease);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
+.mappy-solvo-root .sr-list li { display: flex; justify-content: flex-end; }
 
-.mappy-solvo-root .story-rail[data-visible="true"] {
-  opacity: 1;
-  transform: translate3d(calc(100% - 58px), -50%, 0);
-  pointer-events: auto;
-}
-
-.mappy-solvo-root .story-rail[data-visible="true"]:hover,
-.mappy-solvo-root .story-rail[data-visible="true"]:focus-within {
-  transform: translate3d(0, -50%, 0);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 1px 0 0 rgba(255, 255, 255, 0.75),
-    0 26px 56px -14px rgba(20, 11, 30, 0.42),
-    0 0 0 1px rgba(20, 11, 30, 0.1);
-}
-
-.mappy-solvo-root .story-rail-btn {
-  width: 224px;
-  min-height: 46px;
-  padding: 10px 18px;
-  border-radius: 15px;
-  background: var(--bubble-bg, var(--tone));
-  border: 1px solid var(--bubble-border, transparent);
-  color: var(--bubble-ink, var(--ink));
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-  text-align: left;
+.mappy-solvo-root .story-rail .story-rail-btn {
+  --sr-shift: calc(100% + 24px);
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  gap: 14px;
+  width: max-content;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 22px 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background:
+    linear-gradient(100deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%),
+    var(--sr-tab);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    -8px 10px 22px -10px rgba(8, 3, 14, 0.7);
+  color: #FFFFFF;
   cursor: pointer;
-  box-shadow: 0 8px 20px -12px rgba(20, 11, 30, 0.34);
-  transform: translateX(18px);
+  overflow: hidden;
+  transform: translate3d(var(--sr-shift), 0, 0);
   transition:
-    transform 0.28s var(--mappy-ease),
-    box-shadow 0.24s var(--mappy-ease);
+    transform 0.55s var(--sl-ease) calc(var(--i, 0) * 0.05s),
+    box-shadow 0.3s var(--sl-ease);
 }
-
+/* edge stripe: the coloured lip of the divider */
+.mappy-solvo-root .story-rail-btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--sr-edge);
+  box-shadow: 0 0 10px var(--sr-edge);
+}
+.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn {
+  --sr-shift: calc(100% - var(--sr-peek));
+}
+.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn[aria-current="location"],
+.mappy-solvo-root .story-rail[data-visible="true"]:is(:hover, :focus-within) .story-rail-btn {
+  --sr-shift: calc(100% - var(--sr-peek-num));
+}
+.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn:is(:hover, :focus-visible) {
+  --sr-shift: 0px;
+  transition-delay: 0s;
+}
+.mappy-solvo-root .story-rail[data-visible="true"]:is(:hover, :focus-within) .story-rail-btn {
+  transition-delay: 0s;
+}
 .mappy-solvo-root .story-rail-btn[aria-current="location"] {
-  transform: translateX(0);
-  outline: 2px solid #1A1328;
-  outline-offset: 2px;
-  box-shadow: 0 12px 26px -12px rgba(20, 11, 30, 0.42);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    -10px 12px 28px -10px var(--sr-edge),
+    -4px 0 18px -6px var(--sr-edge);
+}
+.mappy-solvo-root .story-rail-btn:focus-visible { outline: none; }
+.mappy-solvo-root .story-rail-btn:focus-visible .sr-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.mappy-solvo-root .story-rail-btn[data-scene="start"][aria-current="location"] {
-  outline-color: #5E3FD1;
+.mappy-solvo-root .sr-num {
+  min-width: 22px;
+  font-family: var(--sl-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0.7;
 }
-
-.mappy-solvo-root .story-rail-label {
+.mappy-solvo-root .story-rail-btn[aria-current="location"] .sr-num { opacity: 1; }
+.mappy-solvo-root .sr-name {
+  font-family: var(--sl-font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-}
-
-.mappy-solvo-root .story-rail[data-visible="true"]:hover .story-rail-btn,
-.mappy-solvo-root .story-rail[data-visible="true"]:focus-within .story-rail-btn {
-  transform: translateX(0);
-}
-
-.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn:hover {
-  transform: translateX(-3px);
-  box-shadow: 0 14px 28px -12px rgba(20, 11, 30, 0.45);
-}
-
-.mappy-solvo-root .story-rail[data-visible="true"]:hover .story-rail-label,
-.mappy-solvo-root .story-rail[data-visible="true"]:focus-within .story-rail-label {
-  opacity: 1;
-  transition-delay: 0.05s;
-}
-
-.mappy-solvo-root .story-rail-btn:focus-visible {
-  outline: 3px solid var(--signal);
-  outline-offset: 3px;
 }
 
 @media (max-width: 640px) {
-  .mappy-solvo-root .story-rail {
-    gap: 8px;
-    padding: 8px;
-    border-radius: 18px 0 0 18px;
-  }
+  .mappy-solvo-root .story-rail { --sr-peek: 10px; --sr-peek-num: 42px; }
+  .mappy-solvo-root .story-rail .story-rail-btn { min-height: 34px; padding: 0 16px 0 14px; gap: 10px; }
+  .mappy-solvo-root .sr-num, .mappy-solvo-root .sr-name { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mappy-solvo-root .story-rail .story-rail-btn { transition: none; }
+}
 
-  .mappy-solvo-root .story-rail[data-visible="true"] {
-    transform: translate3d(calc(100% - 40px), -50%, 0);
-  }
+/* ---------- Hero title scene (HeroTitle.tsx) ---------- */
+.mappy-solvo-root .hero-title {
+  font-family: var(--font-sansation), var(--display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  max-width: none;
+}
+.mappy-solvo-root .hero-title .ht-line { display: block; white-space: nowrap; }
+.mappy-solvo-root .hero-title .ht-word { display: inline-block; position: relative; }
+.mappy-solvo-root .hero-title .ht-char { display: inline-block; position: relative; }
+/* Hidden until the entrance starts (the intro covers this moment anyway). */
+.mappy-solvo-root .hero-title[data-state="pre"] .ht-char { opacity: 0; }
 
-  .mappy-solvo-root .story-rail-btn {
-    width: 196px;
-    min-height: 40px;
-    padding: 8px 14px;
-    border-radius: 12px;
-    font-size: 13.5px;
-    transform: translateX(12px);
-  }
+/* "customer": logo gradient across the whole word, flowing via --flow. */
+.mappy-solvo-root .hero-title .ht-accent .ht-char {
+  background: linear-gradient(90deg, #B374DE, #8D00BA 22%, #D00088 40%, #F40096 50%, #D00088 60%, #8D00BA 78%, #B374DE);
+  background-size: calc(var(--gw, 4em) * 2) 100%;
+  background-position: calc(var(--flow, 0px) - var(--gx, 0px)) 0;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
-  .mappy-solvo-root .story-rail-btn[aria-current="location"] {
-    transform: translateX(0);
+/* The o's in "looking" are eyes. */
+.mappy-solvo-root .hero-title .ht-pupil {
+  --p: var(--pupil, 0.12em);
+  position: absolute;
+  left: var(--eye-x, 50%);
+  top: var(--eye-y, 62%);
+  width: var(--p);
+  height: var(--p);
+  margin: calc(var(--p) / -2) 0 0 calc(var(--p) / -2);
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(0);
+  pointer-events: none;
+}
+
+/* ---------- Hero type scale ----------
+   Display heading: bigger, tight leading. Supporting copy: smaller, open leading.
+   Values live in tokens.css (the hero is the North Star for every section).
+   (Same selectors as the base rules above, so these win by source order.) */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy h1 {
+  max-width: none;
+  font-size: var(--sl-display-size);
+  line-height: var(--sl-display-lh);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat.solvolab-copy .solvolab-lede {
+  max-width: var(--sl-lede-measure);
+  font-size: var(--sl-lede-size);
+  line-height: var(--sl-lede-lh);
+  letter-spacing: var(--sl-lede-track);
+}
+
+/* ---------- Hero backdrop waves (HeroWaves.tsx) ---------- */
+.mappy-solvo-root [data-story-overlay="solvolab"] > .hero-waves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mappy-solvo-root [data-story-overlay="solvolab"] > .story-inner { position: relative; z-index: 1; }
+.mappy-solvo-root .hero-waves .hw-line {
+  fill: none;
+  stroke-width: 1.15;
+  vector-effect: non-scaling-stroke;
+}
+.mappy-solvo-root .hero-waves .hw-pulse {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 0.045 0.955;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+/* ---------- Hero copy choreography (driven by HeroTitle.tsx) ---------- */
+/* Until the entrance starts, the subheading and chips wait off-stage. */
+.mappy-solvo-root .solvolab-copy:has(.hero-title[data-state="pre"]) :is(.solvolab-lede, .solvolab-chip) {
+  opacity: 0;
+}
+/* Accent rule under the heading draws in via --rule (0 → 1). */
+.mappy-solvo-root [data-story-overlay="solvolab"] .hero-title::after {
+  transform: scaleX(var(--rule, 1));
+  transform-origin: var(--rule-origin, left center);
+}
+.mappy-solvo-root .hero-title[data-state="pre"] { --rule: 0; }
+@media (max-width: 960px) {
+  .mappy-solvo-root .hero-title { --rule-origin: center; }
+}
+
+/* ---------- Hero card: isometric slabs (HeroCard.tsx) ---------- */
+.mappy-solvo-root .hero-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vh, 16px);
+  padding: clamp(18px, 2.6vh, 28px) clamp(18px, 2vw, 28px);
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 70% at 30% 30%, rgba(141, 0, 186, 0.26), transparent 62%),
+    linear-gradient(180deg, #1D1031 0%, #140B22 100%);
+  border: 1px solid rgba(201, 46, 174, 0.28);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: #EDE4F7;
+}
+.mappy-solvo-root .hero-card[data-state="pre"] { opacity: 0; }
+
+.mappy-solvo-root .hero-card .hc-eyebrow {
+  margin: 0;
+  font: 700 12px/1 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #EDE4F7;
+}
+
+/* Stage geometry. A slab is a square of --s tilted into isometric view:
+   on screen it becomes a rhombus --w wide and --h tall. */
+.mappy-solvo-root .hero-card .hc-stage {
+  --s: clamp(92px, min(14.5vh, 11vw), 148px);
+  --w: calc(var(--s) * 1.4142);
+  --h: calc(var(--s) * 0.7071);
+  --gap: calc(var(--s) * 0.5);
+  --top: calc(var(--s) * 0.22); /* headroom for the lift */
+  --cx: calc(var(--w) / 2 + 4px); /* stack centre line */
+  position: relative;
+  height: calc(var(--top) + var(--h) + var(--gap) * 2 + 14px);
+}
+
+/* soft spotlight that follows the active slab */
+.mappy-solvo-root .hero-card .hc-glow {
+  position: absolute;
+  left: calc(var(--cx) - var(--w) * 0.75);
+  top: calc(var(--top) + var(--a, 0) * var(--gap) + var(--h) / 2 - var(--w) * 0.75);
+  width: calc(var(--w) * 1.5);
+  height: calc(var(--w) * 1.5);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow, rgba(240, 98, 192, 0.55)), transparent 68%);
+  opacity: 0.6;
+  pointer-events: none;
+  transition: top 0.8s var(--ease), background 0.8s var(--ease);
+}
+
+.mappy-solvo-root .hero-card .hc-slot {
+  position: absolute;
+  left: calc(var(--cx) - var(--s) / 2);
+  top: calc(var(--top) + var(--i) * var(--gap) + var(--h) / 2 - var(--s) / 2);
+  width: var(--s);
+  height: var(--s);
+  z-index: calc(10 - var(--i)); /* upper slabs sit in front */
+}
+/* the lifted slab rises in front of its neighbours */
+.mappy-solvo-root .hero-card .hc-slot:has(.hc-slab.is-active) { z-index: 20; }
+
+.mappy-solvo-root .hero-card .hc-slab {
+  --lift: 0px;
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translateY(var(--lift)) rotateX(60deg) rotateZ(-45deg);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mappy-solvo-root .hero-card .hc-slab.is-active { --lift: calc(var(--s) * -0.09); }
+.mappy-solvo-root .hero-card.is-launching .hc-slab.is-active { --lift: calc(var(--s) * -0.2); }
+
+.mappy-solvo-root .hero-card .hc-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(110, 40, 160, 0.42), rgba(60, 18, 96, 0.5));
+  border: 1.5px solid rgba(179, 116, 222, 0.5);
+  box-shadow: inset 0 0 28px rgba(179, 116, 222, 0.14);
+  transition: background 0.6s var(--ease), border-color 0.6s var(--ease), box-shadow 0.6s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-slab.is-active .hc-face {
+  background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 48%, var(--c3) 100%);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 70px var(--g), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.mappy-solvo-root .hero-card .hc-slab:focus-visible { outline: none; }
+.mappy-solvo-root .hero-card .hc-slab:focus-visible .hc-face { outline: 2px solid #fff; outline-offset: 4px; }
+
+/* icon lies flat on the slab, upright relative to the viewer */
+.mappy-solvo-root .hero-card .hc-icon {
+  width: 46%;
+  transform: rotateZ(45deg);
+}
+.mappy-solvo-root .hero-card .hc-icon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: #C08BEA;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.5s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-icon svg .fill { fill: currentColor; stroke: none; }
+.mappy-solvo-root .hero-card .hc-icon { color: #C08BEA; transition: color 0.5s var(--ease); }
+.mappy-solvo-root .hero-card .hc-slab.is-active .hc-icon { color: #fff; }
+.mappy-solvo-root .hero-card .hc-slab.is-active .hc-icon svg { stroke: #fff; }
+
+/* ---- icon motion: on the highlighted slab (.is-live), cycle or hover.
+   Icon space is the SVG's own 48x48, so "up" is up on the icon as it lies on
+   the slab. Everything rests at its drawn pose; nothing loops in idle. */
+.mappy-solvo-root .hero-card .hc-icon svg :is(.i-star, .i-tw, .i-lens, .i-pin, .i-bolt, .i-wind) {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.mappy-solvo-root .hero-card .hc-icon .i-extra { opacity: 0; }
+
+/* Websites: the star breathes, the small lights twinkle out of step */
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-star { animation: hc-star 2.2s ease-in-out infinite; }
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-tw { animation: hc-twinkle var(--t, 1.6s) ease-in-out var(--d, 0s) infinite; }
+@keyframes hc-star {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(0.84) rotate(-8deg); }
+  60% { transform: scale(1.1) rotate(6deg); }
+}
+@keyframes hc-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  30% { transform: scale(0.15) rotate(45deg); opacity: 0.2; }
+  55% { transform: scale(1.45) rotate(90deg); opacity: 1; }
+  75% { transform: scale(0.8) rotate(90deg); opacity: 0.85; }
+}
+
+/* Get found: the lens sweeps over the pin, which bobs as it's found */
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-lens { animation: hc-scan 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-pin { animation: hc-pin 2.4s ease-in-out infinite; }
+@keyframes hc-scan {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, -3px) rotate(-6deg); }
+  45% { transform: translate(4px, -4px) rotate(5deg); }
+  70% { transform: translate(5px, 4px) rotate(3deg); }
+  85% { transform: translate(-3px, 3px) rotate(-3deg); }
+}
+@keyframes hc-pin {
+  0%, 88%, 100% { transform: translateY(0); }
+  94% { transform: translateY(-3px); }
+}
+
+/* Deliver faster: the bolt jolts up and down, wind streaks past it */
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-bolt { animation: hc-jolt 0.5s steps(1, end) infinite, hc-bob 1s ease-in-out infinite; }
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-wind { animation: hc-wind var(--t, 0.7s) linear var(--d, 0s) infinite; }
+@keyframes hc-jolt {
+  0% { translate: 0 0; }
+  20% { translate: 0.6px -1.6px; }
+  45% { translate: -0.4px 1.2px; }
+  70% { translate: 0.3px -0.8px; }
+}
+@keyframes hc-bob {
+  0%, 100% { transform: translateY(2.5px); }
+  50% { transform: translateY(-3.5px); }
+}
+@keyframes hc-wind {
+  0% { transform: translateX(7px) scaleX(0.3); opacity: 0; }
+  25% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateX(-8px) scaleX(1.25); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mappy-solvo-root .hero-card .hc-icon svg * { animation: none !important; }
+}
+
+/* labels with leader lines running out from under each slab */
+.mappy-solvo-root .hero-card .hc-label {
+  position: absolute;
+  left: var(--cx);
+  right: 0;
+  top: calc(var(--top) + var(--i) * var(--gap) + var(--h) / 2);
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 0 0 calc(var(--w) / 2 + 22px);
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.mappy-solvo-root .hero-card .hc-label::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: calc(var(--w) / 2 + 14px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 55%, color-mix(in srgb, var(--c2) 50%, transparent));
+  transition: background 0.5s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-label.is-active::before {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.85));
+}
+.mappy-solvo-root .hero-card .hc-num {
+  font: 700 12px/1 var(--sans);
+  color: var(--c2);
+  letter-spacing: 0.04em;
+}
+.mappy-solvo-root .hero-card .hc-title {
+  font: 700 clamp(14px, 1.15vw, 17px)/1.2 var(--font-sansation), var(--display);
+  color: rgba(237, 228, 247, 0.55);
+  transform-origin: left center;
+  transition: color 0.5s var(--ease), transform 0.6s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-label.is-active .hc-title {
+  color: #FFFFFF;
+  transform: scale(1.12);
+}
+
+/* caption switches with the active slab; pips show the cycle */
+.mappy-solvo-root .hero-card .hc-caption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mappy-solvo-root .hero-card .hc-caption-text { display: grid; flex: 1; }
+.mappy-solvo-root .hero-card .hc-caption-text p {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: clamp(13px, 1vw, 14.5px);
+  line-height: 1.55;
+  color: rgba(246, 240, 252, 0.94);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-caption-text p.is-active {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.12s;
+}
+.mappy-solvo-root .hero-card .hc-pips { display: flex; flex-direction: column; gap: 5px; }
+.mappy-solvo-root .hero-card .hc-pips span {
+  position: relative;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+}
+.mappy-solvo-root .hero-card .hc-pips span.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pip, #F062C0);
+  transform-origin: top;
+  animation: hc-pip var(--cycle, 3600ms) linear forwards;
+}
+.mappy-solvo-root .hero-card:is(.is-paused, .is-launching, .is-holding) .hc-pips span.is-active::after {
+  animation: none;
+}
+@keyframes hc-pip { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* footer: proof + audit (keep their own chapter hooks) */
+.mappy-solvo-root .hero-card .hc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: clamp(10px, 1.4vh, 14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+/* "Who we work for": a pill with stacked client marks, so it reads as clickable proof. */
+.mappy-solvo-root .hero-card .hc-proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  font: 600 14px/1 var(--sans);
+  color: rgba(246, 240, 252, 0.88);
+  cursor: pointer;
+  transition: background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+.mappy-solvo-root .hero-card .hc-proof:hover,
+.mappy-solvo-root .hero-card .hc-proof:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(192, 139, 234, 0.6);
+  color: #FFFFFF;
+}
+.mappy-solvo-root .hero-card .hc-faces { display: inline-flex; }
+.mappy-solvo-root .hero-card .hc-face-logo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 2px #1D1031;
+  overflow: hidden;
+  transition: margin 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mappy-solvo-root .hero-card .hc-face-logo + .hc-face-logo { margin-left: -9px; }
+.mappy-solvo-root .hero-card .hc-face-logo img {
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+}
+/* on hover the marks fan out a little */
+.mappy-solvo-root .hero-card .hc-proof:is(:hover, :focus-visible) .hc-face-logo + .hc-face-logo { margin-left: -3px; }
+.mappy-solvo-root .hero-card .hc-proof:is(:hover, :focus-visible) .hc-face-logo:nth-child(odd) { transform: translateY(-1px) rotate(-6deg); }
+.mappy-solvo-root .hero-card .hc-proof:is(:hover, :focus-visible) .hc-face-logo:nth-child(even) { transform: translateY(1px) rotate(6deg); }
+.mappy-solvo-root .hero-card .hc-audit {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0.62rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 98, 192, 0.55);
+  background: rgba(240, 98, 192, 0.1);
+  font: 600 14px/1 var(--sans);
+  color: #fff;
+  cursor: pointer;
+}
+.mappy-solvo-root .hero-card .hc-audit-label { position: relative; z-index: 1; }
+
+@media (max-width: 960px) {
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .hero-card { max-width: 480px; }
+  .mappy-solvo-root .hero-card .hc-stage { --s: clamp(84px, 16vw, 128px); }
+}
+@media (max-width: 640px) {
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .hero-card {
+    max-width: 390px;
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .mappy-solvo-root .hero-card .hc-stage { --s: clamp(70px, 22vw, 96px); }
+  .mappy-solvo-root .hero-card .hc-title { font-size: 13px; }
+}
+html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .hero-card {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mappy-solvo-root .hero-card .hc-slab { transition: none; }
+}
+
+/* ---------- Slab rise: the chapter overlay starts life as the slab ---------- */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay[data-rising] {
+  will-change: transform, clip-path;
+  backface-visibility: hidden;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay[data-rising]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--rise-skin);
+  opacity: var(--rise-skin-o, 0);
+  /* the slab's light rim, kept at a constant on-screen width while scaled */
+  box-shadow:
+    inset 0 0 0 calc(1.5px / var(--rise-k, 1)) rgba(255, 255, 255, 0.38),
+    inset 0 0 calc(60px / var(--rise-k, 1)) rgba(255, 255, 255, 0.16);
+}
+
+/* ==========================================================================
+   Website chapter, on the design tokens (tokens.css). Hero = North Star.
+   ========================================================================== */
+.mappy-solvo-root [data-story-overlay="website"] {
+  /* re-point the legacy ink variables so every child (CTA view, form) goes dark-stage */
+  --ink: var(--sl-ink);
+  --ink-2: var(--sl-ink-2);
+  --ink-3: var(--sl-ink-3);
+  --tone-ink: var(--sl-ink);
+  background:
+    radial-gradient(70% 60% at 72% 52%, rgba(141, 0, 186, 0.16), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(126, 44, 180, 0.12), transparent 70%),
+    var(--sl-bg);
+  color: var(--sl-ink);
+}
+.mappy-solvo-root [data-story-overlay="website"] > .section-waves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mappy-solvo-root [data-story-overlay="website"] > .story-inner { position: relative; z-index: 1; }
+.mappy-solvo-root .section-waves .sw-line {
+  fill: none;
+  stroke-width: var(--sl-wave-stroke);
+  vector-effect: non-scaling-stroke;
+}
+.mappy-solvo-root .section-waves .sw-spark {
+  fill: none;
+  stroke-width: var(--sl-wave-spark-stroke);
+  stroke-linecap: round;
+  stroke-dasharray: var(--sl-wave-spark-dash);
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+/* Layout: same content width and gutters as the hero, so the left text edge
+   lines up across the cut. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
+  max-width: calc(var(--sl-content-max) + 2 * var(--sl-pad-x));
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  column-gap: var(--sl-col-gap);
+  row-gap: var(--sl-stack-gap);
+  padding: var(--sl-pad-top) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="cta"]>.story-inner {
+  padding: var(--sl-pad-top) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+
+/* Heading: Sansation, section heading scale. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="attract-a1"] h2,
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="website-cta-1"] h2 {
+  max-width: var(--sl-heading-measure);
+  font-family: var(--sl-font-display);
+  font-size: var(--sl-heading-size);
+  font-weight: var(--sl-display-weight);
+  line-height: var(--sl-heading-lh);
+  letter-spacing: var(--sl-heading-track);
+  color: var(--sl-ink);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="website-cta-1"] h2 {
+  max-width: 22ch;
+}
+.mappy-solvo-root [data-story-overlay="website"] [data-beat="attract-a1"] h2::after,
+.mappy-solvo-root [data-story-overlay="website"] [data-beat="website-cta-1"] h2::after {
+  width: var(--sl-rule-w);
+  height: var(--sl-rule-h);
+  margin-top: var(--sl-rule-gap);
+  background: var(--sl-accent);
+}
+
+/* Supporting copy: the hero lede. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="attract-a2"] p,
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat .website-cta-sub {
+  max-width: var(--sl-lede-measure);
+  color: var(--sl-ink-2);
+  font-family: var(--sl-font-body);
+  font-size: var(--sl-lede-size);
+  font-weight: var(--sl-lede-weight);
+  line-height: var(--sl-lede-lh);
+  letter-spacing: var(--sl-lede-track);
+}
+
+/* The showcase sits on the stage like a lit screen the waves plug into. */
+.mappy-solvo-root [data-story-overlay="website"] .website-problem-media {
+  width: min(100%, 760px, calc(min(66vh, 560px) * 800 / 540));
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(240, 98, 192, 0.32);
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.03),
+    0 40px 120px -36px rgba(224, 18, 155, 0.5),
+    0 24px 60px -30px rgba(0, 0, 0, 0.8);
+}
+.mappy-solvo-root [data-story-overlay="website"] .website-problem-media img {
+  max-height: calc(100dvh - 200px);
+}
+
+/* CTA view: highlight blocks and the audit pill on the dark stage */
+.mappy-solvo-root [data-story-overlay="website"] .website-solid-highlight {
+  background: var(--sl-logo-gradient);
+  color: var(--sl-ink-strong);
+}
+.mappy-solvo-root [data-story-overlay="website"] .website-type-caret,
+.mappy-solvo-root [data-story-overlay="website"] .website-cta-arrow { color: var(--sl-tone-website-2); }
+.mappy-solvo-root [data-story-overlay="website"] .website-type-caret { background: var(--sl-tone-website-2); }
+
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill {
+  border: 1.5px solid transparent;
+  background: var(--sl-glass-fill) padding-box, var(--sl-rim) border-box;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.8), 0 0 40px -18px rgba(240, 98, 192, 0.5);
+}
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill:focus-within {
+  border-color: transparent;
+  box-shadow: 0 0 0 4px rgba(240, 98, 192, 0.18), 0 24px 60px -24px rgba(0, 0, 0, 0.8), 0 0 48px -14px rgba(240, 98, 192, 0.6);
+}
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill .audit-inline-input {
+  color: var(--sl-ink);
+}
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill .audit-inline-input::placeholder {
+  color: rgba(216, 208, 227, 0.5);
+}
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill .audit-inline-submit,
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill .audit-inline-submit:disabled:hover {
+  border: 0;
+  background: var(--sl-logo-gradient);
+  color: var(--sl-ink-strong);
+  box-shadow: var(--sl-glow);
+}
+.mappy-solvo-root [data-story-overlay="website"] .audit-inline-form.is-pill .audit-inline-submit:hover {
+  background: var(--sl-logo-gradient);
+  filter: brightness(1.12) saturate(1.1);
+  box-shadow: 0 14px 40px -10px rgba(244, 0, 150, 0.75);
+}
+.mappy-solvo-root [data-story-overlay="website"] .website-heading-accent.sl-gradient-text { color: transparent; }
+
+/* ---------- Website stage: both views stacked (WebsiteScene.tsx) ----------
+   The intro and the cta share one grid cell; the engine's scroll-scrubbed
+   timeline swaps them (intro drifts up and out, cta rises in from below). */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] > .story-inner.ws-stage.ws-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  height: auto;
+  min-height: 100%;
+  max-width: calc(var(--sl-content-max) + 2 * var(--sl-pad-x));
+  margin-inline: auto;
+  gap: 0;
+  padding: var(--sl-pad-top) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-view {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+/* the old per-view display toggles and CSS entrance are replaced by GSAP */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-view.ws-view > .story-beat,
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-copy.ws-copy > .story-beat {
+  display: block;
+  position: static;
+  grid-column: auto;
+  grid-row: auto;
+  align-self: auto;
+  justify-self: auto;
+  min-height: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-view .story-beat > * {
+  animation: none;
+}
+
+/* intro: copy and screen as one composition, vertically centred together */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  column-gap: clamp(32px, 4vw, 72px);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-stack-gap);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-media-beat.ws-media-beat {
+  display: flex;
+  justify-content: center;
+}
+.mappy-solvo-root [data-story-overlay="website"] .ws-media { will-change: transform; transform-style: preserve-3d; }
+
+/* Scene titles (SceneTitle.tsx): split for the entrance + cursor ripple.
+   Accent words take --sc-accent (default: the logo gradient). */
+.mappy-solvo-root .sc-title .sc-tline { display: block; white-space: nowrap; perspective: 700px; }
+.mappy-solvo-root .sc-title .sc-w { display: inline-block; }
+.mappy-solvo-root .sc-title .sc-wi { position: relative; display: inline-block; transform-origin: 50% 100%; }
+.mappy-solvo-root .sc-title .sc-c { display: inline-block; }
+.mappy-solvo-root .sc-title .sc-w.is-accent .sc-c {
+  background: var(--sc-accent, var(--sl-logo-gradient));
+  background-size: var(--gw, 4em) 100%;
+  background-position: calc(-1 * var(--gx, 0px)) 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.mappy-solvo-root .story-beat .sc-title::after {
+  transform: scaleX(var(--rule, 1));
+  transform-origin: left center;
+}
+
+/* cta: a centred closing statement */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(22px, 3.2vh, 36px);
+  text-align: center;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat[data-beat="website-cta-1"] h2.ws-cta-title {
+  max-width: none;
+  margin-inline: auto;
+}
+.mappy-solvo-root .ws-cta-title .ws-cta-line { display: block; }
+.mappy-solvo-root .ws-cta-title .ws-cta-line + .ws-cta-line { margin-top: 0.06em; }
+.mappy-solvo-root [data-story-overlay="website"] [data-beat="website-cta-1"] h2.ws-cta-title::after {
+  margin-inline: auto;
+  transform: scaleX(var(--cta-rule, 1));
+  opacity: var(--cta-rule, 1);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .story-beat .website-cta-sub.ws-cta-sub {
+  display: flex;
+  justify-content: center;
+  margin-inline: auto;
+  max-width: none;
+}
+.mappy-solvo-root [data-story-overlay="website"] .ws-cta-form .audit-inline-wrap { margin-inline: auto; }
+.mappy-solvo-root [data-story-overlay="website"] .ws-cta-form :is(.turnstile-notice, .audit-inline-error) { margin-inline: auto !important; text-align: center; }
+
+/* highlight blocks: the gradient sweeps in behind the words (--hl 0 → 1) */
+.mappy-solvo-root .ws-hl {
+  position: relative;
+  display: inline-block;
+  padding: 0.02em 0.22em 0.08em;
+  color: var(--sl-ink-strong);
+  isolation: isolate;
+}
+.mappy-solvo-root .ws-hl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 0.16em;
+  background: var(--sl-logo-gradient);
+  box-shadow: 0 10px 40px -12px rgba(244, 0, 150, 0.55);
+  transform: scaleX(var(--hl, 1));
+  transform-origin: left center;
+}
+
+/* native flow (reduced motion / compact): wrappers step aside */
+html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="website"] :is(.ws-view, .ws-copy) { display: contents; }
+
+/* ==========================================================================
+   Get found chapter, on the design tokens (LeadsScene.tsx)
+   ========================================================================== */
+/* waves sit behind any scene that has them */
+.mappy-solvo-root .story-overlay > .section-waves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mappy-solvo-root .story-overlay:has(> .section-waves) > .story-inner { position: relative; z-index: 1; }
+
+/* Keep the pink the user likes; give it depth: a light pool upper-left,
+   a plum pool lower-right for the lower wave stream to sit in. */
+.mappy-solvo-root [data-story-overlay="leads"] {
+  --sc-accent: linear-gradient(90deg, #2B0A47 0%, #4A1275 55%, #6A1C99 100%);
+  /* pools stay clear of the visual: its GIF has the flat pink baked in */
+  background:
+    radial-gradient(42% 38% at 16% 22%, rgba(255, 170, 228, 0.3), transparent 70%),
+    radial-gradient(48% 40% at 12% 104%, rgba(74, 18, 117, 0.4), transparent 72%),
+    #C92EAE;
+  color: #FFFFFF;
+}
+
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] > .story-inner.ls-stage.ls-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  height: auto;
+  min-height: 100%;
+  max-width: calc(var(--sl-content-max) + 2 * var(--sl-pad-x));
+  margin-inline: auto;
+  gap: 0;
+  padding: var(--sl-pad-top) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-view {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-view.ls-view > .story-beat:not([data-beat^="leads-intro-logos"]),
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-copy.ls-copy > .story-beat {
+  display: block;
+  position: static;
+  grid-column: auto;
+  grid-row: auto;
+  align-self: auto;
+  justify-self: auto;
+  max-width: none;
+  margin-inline: 0;
+  min-height: 0;
+}
+/* chip bands span the whole stage, behind the copy (positions as before) */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-view.ls-view > .story-beat[data-beat^="leads-intro-logos"] {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-view .story-beat:not([data-beat^="leads-intro-logos"]) > * {
+  animation: none;
+}
+
+/* intro: copy + visual as one centred composition */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  column-gap: clamp(32px, 4vw, 72px);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-stack-gap);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-intro-media"] {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+}
+.mappy-solvo-root [data-story-overlay="leads"] .leads-intro-media {
+  width: min(100%, 780px, calc(min(64vh, 540px) * 1152 / 566));
+  will-change: transform;
+}
+/* feather the GIF's edges into the stage */
+.mappy-solvo-root [data-story-overlay="leads"] .leads-intro-media img {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+
+/* type: section heading + lede tokens */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .story-beat:is([data-beat="leads-intro-1"], [data-beat="leads-1"]) h2 {
+  max-width: none;
+  font-family: var(--sl-font-display);
+  font-size: var(--sl-heading-size);
+  font-weight: var(--sl-display-weight);
+  line-height: var(--sl-heading-lh);
+  letter-spacing: var(--sl-heading-track);
+  color: #FFFFFF;
+}
+.mappy-solvo-root [data-story-overlay="leads"] .story-beat:is([data-beat="leads-intro-1"], [data-beat="leads-1"]) h2::after {
+  width: var(--sl-rule-w);
+  height: var(--sl-rule-h);
+  margin-top: var(--sl-rule-gap);
+  background: #FFFFFF;
+  transform: scaleX(var(--rule, 1));
+  transform-origin: left center;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-intro-2"] p {
+  max-width: var(--sl-lede-measure);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--sl-font-body);
+  font-size: var(--sl-lede-size);
+  font-weight: var(--sl-lede-weight);
+  line-height: var(--sl-lede-lh);
+  letter-spacing: var(--sl-lede-track);
+}
+/* highlights: deep plum blocks (the leads cousin of the website's gradient blocks) */
+.mappy-solvo-root [data-story-overlay="leads"] .leads-solid-highlight {
+  padding: 0.02em 0.32em 0.06em;
+  border-radius: 0.3em;
+  background: #2B0A47;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+  box-shadow: 0 8px 22px -10px rgba(43, 10, 71, 0.7);
+}
+
+/* chips: the outer span keeps position + CSS pop/float; the face moves (sticky hover) */
+.mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  pointer-events: auto;
+}
+.mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip .lpc-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px 8px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 28px -12px rgba(20, 11, 30, 0.42), 0 2px 6px -2px rgba(20, 11, 30, 0.16);
+  transition: box-shadow 0.3s var(--sl-ease);
+  will-change: transform;
+}
+.mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip.is-held { z-index: 5; }
+.mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip.is-held .lpc-face {
+  box-shadow: 0 22px 40px -14px rgba(43, 10, 71, 0.6), 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+
+/* deck: centred column, heading on tokens */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(20px, 3vh, 34px);
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-deck > .story-beat[data-beat="leads-cards"] { width: 100%; }
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-1"] { text-align: center; }
+.mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-1"] h2::after { margin-inline: auto; transform-origin: center; }
+
+/* native flow (reduced motion / compact): wrappers step aside */
+html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="leads"] :is(.ls-view, .ls-copy) { display: contents; }
+html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip .lpc-face { display: inline-flex; align-items: center; gap: 8px; }
+.mappy-solvo-root [data-story-overlay="leads"] .ls-deck .lead-deck { margin-inline: auto; }
+
+/* Single-frame scenes: everything happens inside one screen. Anything that
+   flies past the edge (chip bands, hand-off motion) is clipped, never scrolled. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay:is([data-story-overlay="website"], [data-story-overlay="leads"]) {
+  overflow: hidden;
+}
+
+/* Highlight blocks in running text: a tighter line box inside the block so
+   blocks on consecutive lines keep a clear gap between them. */
+.mappy-solvo-root [data-story-overlay="leads"] .leads-solid-highlight {
+  line-height: 1.25;
+  padding: 0.04em 0.34em 0.08em;
+  vertical-align: baseline;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .story-beat[data-beat="leads-intro-2"] p {
+  line-height: 1.85;
+}
+
+/* ==========================================================================
+   Deliver faster chapter, on the design tokens (AutomateScene.tsx)
+   ========================================================================== */
+/* Keep the violet-blue stage; light pools for depth, a soft lane of light
+   where the waves run through the to-do list. */
+.mappy-solvo-root [data-story-overlay="automate"] {
+  --sc-accent: linear-gradient(90deg, #FFD9F3 0%, #F8A6DD 45%, #E6B8FF 100%);
+  background:
+    radial-gradient(40% 36% at 14% 18%, rgba(230, 184, 255, 0.22), transparent 70%),
+    radial-gradient(46% 40% at 8% 104%, rgba(43, 18, 120, 0.45), transparent 72%),
+    #5E3FD1;
+  color: #FFFFFF;
+}
+
+/* Both views stacked in one grid cell; the engine's scroll-scrubbed timeline
+   swaps them (intro drifts up and out, showcase rises in from below). */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view] > .story-inner.as-stage.as-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  /* exactly one frame: a tall view never stretches the cell and drags the other off-centre */
+  height: 100%;
+  min-height: 0;
+  max-width: calc(var(--sl-content-max) + 2 * var(--sl-pad-x));
+  margin-inline: auto;
+  gap: 0;
+  padding: var(--sl-pad-top) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view] .as-stage > :is(.as-intro, .story-beat[data-beat="automate-showcase"]) {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view] .as-stage > .story-beat[data-beat="automate-showcase"] {
+  display: block;
+  position: static;
+  width: 100%;
+  min-height: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view] .as-intro > .story-beat[data-beat] {
+  display: flex;
+}
+/* motion belongs to GSAP here: no CSS entrance on the beats or the tiles */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"][data-automate-view] .as-stage .story-beat > * {
+  animation: none;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .automate-showcase[data-active] .automate-tile {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  animation: none;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .as-intro {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--sl-col-gap);
+  min-width: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .as-intro > .story-beat {
+  display: flex;
+  position: static;
+  min-height: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .as-copy {
+  flex-direction: column;
+  gap: var(--sl-stack-gap);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .as-intro > .story-beat[data-beat="automate-stage"] {
+  justify-content: center;
+  width: 100%;
+}
+
+/* type: section heading + lede tokens */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .story-beat[data-beat="automate-1"] h2.sc-title {
+  max-width: none;
+  margin: 0;
+  font-family: var(--sl-font-display);
+  font-size: var(--sl-heading-size);
+  font-weight: var(--sl-display-weight);
+  line-height: var(--sl-heading-lh);
+  letter-spacing: var(--sl-heading-track);
+  color: #FFFFFF;
+}
+.mappy-solvo-root [data-story-overlay="automate"] [data-beat="automate-1"] h2.sc-title::after {
+  width: var(--sl-rule-w);
+  height: var(--sl-rule-h);
+  margin-top: var(--sl-rule-gap);
+  background: #FFFFFF;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .story-beat[data-beat="automate-1"] .as-lede {
+  max-width: var(--sl-lede-measure);
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--sl-font-body);
+  font-size: var(--sl-lede-size);
+  font-weight: var(--sl-lede-weight);
+  line-height: var(--sl-lede-lh);
+  letter-spacing: var(--sl-lede-track);
+}
+
+/* The to-do list is the subject of this frame: it takes everything the
+   narrow copy column leaves, and tilts toward the cursor. The GIF's side
+   margins are the stage purple, so they're cropped away (object-fit: cover
+   at the paper's own proportions) to give the paper the space. */
+.mappy-solvo-root [data-story-overlay="automate"] .automate-todo-media {
+  width: 100%;
+  max-width: 820px;
+  will-change: transform;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .automate-todo-media img {
+  width: 100%;
+  max-height: calc(100dvh - var(--sl-pad-top) - var(--sl-pad-bottom));
+  aspect-ratio: 952 / 566;
+  object-fit: cover;
+  object-position: 50% 50%;
+  /* trim the last strip of baked-in purple so the paper's own edge is the edge */
+  clip-path: inset(3.1% 1% 4% 1%);
+  /* a hand-placed prop, not a screenshot */
+  rotate: -1.2deg;
+}
+/* the shadow lives on the figure so the img's clip doesn't cut it off */
+.mappy-solvo-root [data-story-overlay="automate"] .automate-todo-media {
+  filter: drop-shadow(0 28px 40px rgba(24, 10, 80, 0.42)) drop-shadow(0 4px 10px rgba(24, 10, 80, 0.25));
+}
+
+/* narrow screens: copy above the list, still one frame (the six-line
+   heading column fits beside the list down to small laptops) */
+@media (max-width: 780px) {
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .as-intro {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sl-stack-gap);
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .automate-todo-media {
+    width: auto;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .automate-todo-media img {
+    width: auto;
+    max-height: 30dvh;
   }
 }
+
+/* showcase view: heading and eyebrow on the same type system */
+.mappy-solvo-root [data-story-overlay="automate"] .automate-showcase-head {
+  gap: clamp(10px, 1.4vh, 16px);
+}
+.mappy-solvo-root [data-story-overlay="automate"] .automate-showcase-head .automate-showcase-eyebrow {
+  padding: 5px 12px;
+  font-family: var(--sl-font-body);
+  font-size: var(--sl-eyebrow-size);
+  font-weight: var(--sl-eyebrow-weight);
+  letter-spacing: var(--sl-eyebrow-track);
+  line-height: 1.2;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="automate"] .story-beat[data-beat="automate-showcase"] .automate-showcase-head h2,
+.mappy-solvo-root [data-story-overlay="automate"] .automate-showcase-head h2 {
+  max-width: none;
+  margin: 0;
+  font-family: var(--sl-font-display);
+  font-size: var(--sl-subheading-size);
+  font-weight: var(--sl-display-weight);
+  line-height: var(--sl-heading-lh);
+  letter-spacing: var(--sl-heading-track);
+  color: #FFFFFF;
+}
+
+/* native flow (reduced motion / compact): wrappers step aside */
+html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="automate"] .as-intro { display: contents; }
+html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="automate"] .as-lede {
+  font-size: var(--sl-lede-size);
+  line-height: var(--sl-lede-lh);
+}
+
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay[data-story-overlay="automate"] {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Who we work for (clients), type + spacing on the design tokens
+   ========================================================================== */
+/* Same content width, gutters and nav clearance as every other scene, so the
+   heading's left edge lines up across the cut. The heading gets a beat of air
+   under the nav; the physics area takes the rest of the frame. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] > .story-inner {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--sl-stack-gap);
+  max-width: calc(var(--sl-content-max) + 2 * var(--sl-pad-x));
+  padding: calc(var(--sl-pad-top) + var(--sl-head-air)) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+
+/* heading: section heading tokens, one phrase in the logo gradient */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-1"] h2 {
+  max-width: none;
+  margin: 0;
+  font-family: var(--sl-font-display);
+  font-size: var(--sl-heading-size);
+  font-weight: var(--sl-display-weight);
+  line-height: var(--sl-heading-lh);
+  letter-spacing: var(--sl-heading-track);
+  color: #1A1328;
+}
+.mappy-solvo-root [data-story-overlay="clients"] [data-beat="clients-1"] h2::after {
+  width: var(--sl-rule-w);
+  height: var(--sl-rule-h);
+  margin-top: var(--sl-rule-gap);
+  background: var(--sl-accent);
+}
+
+/* ---- The Deal (ClientsScene.tsx): a flat 4 x 2 grid on the content edges.
+   The deal and the hover/drag only ever transform .cd-card; the grid itself
+   never moves, so the resting state is always aligned and readable. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] {
+  display: grid;
+  align-content: center;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .cd-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--sl-col-gap);
+  row-gap: clamp(18px, 3.4vh, 36px);
+  align-items: stretch;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .cd-slot {
+  position: relative;
+  perspective: 1400px;
+  transition: opacity 0.45s var(--sl-ease), filter 0.45s var(--sl-ease);
+}
+.mappy-solvo-root [data-story-overlay="clients"] .cd-card {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  touch-action: pan-y;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mappy-solvo-root [data-story-overlay="clients"] .cd-card { cursor: grab; }
+  .mappy-solvo-root [data-story-overlay="clients"] .cd-card:active { cursor: grabbing; }
+}
+.mappy-solvo-root [data-story-overlay="clients"] .cd-face {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card.cd-front {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  transition: box-shadow 0.45s var(--sl-ease), border-color 0.45s var(--sl-ease);
+}
+/* card back: a proper playing-card back in the brand palette. Orchid → violet
+   face (lighter than the stage so the deck reads against it), a fine diamond
+   lattice, an inset frame line, and the true-colour mark on a pale lilac
+   medallion (the mark is violet/magenta/pink and would vanish on violet). */
+.mappy-solvo-root [data-story-overlay="clients"] .cd-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: clamp(18px, 2vw, 26px);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background:
+    radial-gradient(70% 55% at 50% 45%, rgba(255, 201, 238, 0.35), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 14px),
+    linear-gradient(150deg, #C68BEB 0%, #A33FD6 42%, #8D00BA 72%, #B0109E 100%);
+  box-shadow: 0 22px 44px -22px rgba(30, 0, 60, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transform: rotateY(180deg);
+}
+/* inset frame, like the border printed on a card back */
+.mappy-solvo-root [data-story-overlay="clients"] .cd-back::before {
+  content: "";
+  position: absolute;
+  inset: clamp(8px, 0.9vw, 12px);
+  border-radius: clamp(12px, 1.4vw, 18px);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .cd-medallion {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 6vw, 92px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #FFFFFF, #F6E9FF 60%, #EBD5FA);
+  box-shadow:
+    0 0 0 5px rgba(255, 255, 255, 0.22),
+    0 10px 30px -8px rgba(60, 0, 90, 0.55);
+}
+.mappy-solvo-root [data-story-overlay="clients"] .cd-medallion img {
+  width: 64%;
+  height: auto;
+}
+/* sheen that follows the cursor across the lifted card */
+.mappy-solvo-root [data-story-overlay="clients"] .cd-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(201, 46, 174, 0.14), rgba(141, 0, 186, 0.05) 32%, transparent 58%);
+  opacity: 0;
+  transition: opacity 0.45s var(--sl-ease);
+}
+/* rack focus: the card you're on comes forward, the rest step back */
+.mappy-solvo-root [data-story-overlay="clients"] .cd-slot.is-active { z-index: 5; }
+.mappy-solvo-root [data-story-overlay="clients"] .cd-slot.is-active .cd-sheen { opacity: 1; }
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .cd-slot.is-active .feature-card.cd-front {
+  border-color: rgba(201, 46, 174, 0.9);
+  box-shadow: 0 34px 60px -26px rgba(94, 20, 120, 0.45), 0 0 0 4px rgba(201, 46, 174, 0.1);
+}
+.mappy-solvo-root [data-story-overlay="clients"] .cd-grid.is-focus .cd-slot:not(.is-active) {
+  opacity: 0.5;
+  filter: blur(1.5px) saturate(0.7);
+}
+@media (max-width: 860px) {
+  .mappy-solvo-root [data-story-overlay="clients"] .cd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* titles in Sansation like the hero card, copy in the body face */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card h3 {
+  font-family: var(--sl-font-display);
+  font-weight: var(--sl-display-weight);
+  letter-spacing: var(--sl-heading-track);
+  line-height: 1.15;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card :is(p, .physics-stat) {
+  font-family: var(--sl-font-body);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card p {
+  line-height: 1.5;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-badge {
+  font-weight: var(--sl-eyebrow-weight);
+  letter-spacing: 0.06em;
+}
+
+/* ---- one card anatomy for all eight (consistency pass).
+   A fixed mark slot sized by height, not by the logo's width, so square marks
+   (ArchiTech, ACET, Bukhari) read as large as wide wordmarks (Vigilant, noon).
+   The two non-client cards fill the same slot: four markets' flags, and our
+   own mark for "Ideal Fit". Title is one line (it shrinks to the card, never
+   wraps), the stat always reserves two lines, so every summary starts on the
+   same baseline across the row. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card.cd-front {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-logo-row {
+  --mark-h: clamp(26px, min(2.5vw, 3.9vh), 38px);
+  height: var(--mark-h);
+  margin-bottom: clamp(10px, 1.6vh, 16px);
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-mark {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-logo-img {
+  height: 100%;
+  width: auto;
+  max-width: min(128px, 44cqi);
+  object-fit: contain;
+  object-position: left center;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-wordmark {
+  font-size: calc(var(--mark-h) * 0.55);
+  line-height: 1;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  white-space: nowrap;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-flag {
+  display: block;
+  height: 1.15em;
+  width: auto;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(26, 19, 40, 0.12);
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-badge-flags {
+  display: inline-flex;
+}
+/* UK & Ireland: the two flags overlap like stacked cards */
+.mappy-solvo-root [data-story-overlay="clients"] .physics-badge-flags .physics-flag + .physics-flag {
+  margin-left: -0.45em;
+  box-shadow: 0 0 0 1px rgba(26, 19, 40, 0.12), -1.5px 0 0 #F7F3EE;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.45vw, 7px);
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row .physics-flag {
+  height: calc(var(--mark-h) * 0.58);
+  border-radius: 3px;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card h3 {
+  font-size: min(clamp(15px, min(1.3vw, 2.2vh), 22px), 6.9cqi);
+  white-space: nowrap;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .physics-stat {
+  line-height: 1.3;
+  min-height: 2.6em;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row .physics-flag { flex: none; }
+/* narrow cards (phones): the market badge becomes flag-only so the logo keeps
+   its room; the name stays for screen readers and as the badge's tooltip.
+   The five-flag row overlaps like a fanned hand to fit. */
+@container (max-width: 230px) {
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-badge-text.is-market {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row { gap: 0; }
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row .physics-flag { height: calc(var(--mark-h) * 0.58); }
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-logo-row {
+    --mark-h: 20px;
+    margin-bottom: 5px;
+  }
+  /* five flags already say "Global Reach"; on a narrow card they say it alone */
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-badge.is-reach { display: none; }
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row .physics-flag + .physics-flag {
+    margin-left: -4px;
+    box-shadow: 0 0 0 1px rgba(26, 19, 40, 0.12), -1.5px 0 0 #FFFFFF;
+  }
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-logo-img { max-width: 62cqi; }
+  /* legibility beats one-line titles at this size */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card h3 {
+    font-size: 12.5px;
+    white-space: normal;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .physics-stat {
+    min-height: 0;
+    line-height: 1.2;
+  }
+}
+
+/* ---- Who we work for: brand-violet stage (was light beige) ----------------
+   Depth like the other coloured stages: a warm pink pool low centre where the
+   deck rises and the waves fan out from, an orchid lift top-left behind the
+   heading, deep plum in the lower corners. */
+.mappy-solvo-root [data-story-overlay="clients"] {
+  --sc-accent: linear-gradient(90deg, #FFE3F6 0%, #FFB3E6 50%, #F8A6DD 100%);
+  background:
+    radial-gradient(46% 38% at 50% 108%, rgba(244, 0, 150, 0.38), transparent 72%),
+    radial-gradient(40% 34% at 12% 14%, rgba(230, 184, 255, 0.24), transparent 70%),
+    radial-gradient(38% 42% at 0% 100%, rgba(43, 6, 74, 0.55), transparent 72%),
+    radial-gradient(38% 42% at 100% 100%, rgba(43, 6, 74, 0.55), transparent 72%),
+    #8D00BA;
+  color: #FFFFFF;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-1"] h2 {
+  color: #FFFFFF;
+}
+.mappy-solvo-root [data-story-overlay="clients"] [data-beat="clients-1"] h2::after {
+  background: #FFFFFF;
+}
+/* the flat-colour card shadows were tuned for beige; deepen them for violet */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card.cd-front {
+  box-shadow: 0 22px 44px -22px rgba(30, 0, 60, 0.6);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay[data-story-overlay="clients"] {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Get your free audit (start), on the design tokens (StartScene.tsx)
+   ========================================================================== */
+/* Dark stage (the user likes it) with an afterglow: a warm magenta glow
+   rising from below the horizon waves, breathing slowly, and a violet lift
+   top-left behind the heading. */
+.mappy-solvo-root [data-story-overlay="start"] {
+  background:
+    radial-gradient(40% 34% at 14% 16%, rgba(141, 0, 186, 0.22), transparent 70%),
+    var(--sl-bg);
+  color: var(--sl-ink);
+  isolation: isolate;
+}
+.mappy-solvo-root [data-story-overlay="start"]::before {
+  content: "";
+  position: absolute;
+  inset: auto -10% -38% -10%;
+  height: 90%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 50% at 50% 70%, rgba(244, 0, 150, 0.34), transparent 70%),
+    radial-gradient(38% 40% at 30% 74%, rgba(208, 0, 136, 0.2), transparent 72%),
+    radial-gradient(38% 40% at 72% 76%, rgba(141, 0, 186, 0.24), transparent 72%);
+  filter: blur(10px);
+  transform-origin: 50% 100%;
+  animation: sl-afterglow 9s ease-in-out infinite alternate;
+}
+@keyframes sl-afterglow {
+  from { opacity: 0.75; transform: scale(1, 0.94); }
+  to   { opacity: 1;    transform: scale(1.04, 1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mappy-solvo-root [data-story-overlay="start"]::before { animation: none; }
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay[data-story-overlay="start"] {
+  overflow: hidden;
+}
+
+/* layout: copy left, audit card right, footer cue centred underneath */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] > .story-inner.st-stage.st-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-areas: "copy card" "cue cue";
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sl-col-gap);
+  row-gap: var(--sl-stack-gap);
+  height: auto;
+  min-height: 100%;
+  max-width: calc(var(--sl-content-max) + 2 * var(--sl-pad-x));
+  margin-inline: auto;
+  padding: var(--sl-pad-top) var(--sl-pad-x) var(--sl-pad-bottom);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .st-copy {
+  grid-area: copy;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-stack-gap);
+  min-width: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat="start-card"] {
+  grid-area: card;
+  margin: 0;
+  min-width: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat="start-footer-cue"] {
+  grid-area: cue;
+  width: 100%;
+  margin: 0;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat > * {
+  animation: none;
+}
+
+/* type: section heading + lede tokens */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat="start-1"] h2 {
+  max-width: none;
+  margin: 0;
+  font-family: var(--sl-font-display);
+  font-size: var(--sl-heading-size);
+  font-weight: var(--sl-display-weight);
+  line-height: var(--sl-heading-lh);
+  letter-spacing: var(--sl-heading-track);
+  color: var(--sl-ink);
+}
+.mappy-solvo-root [data-story-overlay="start"] [data-beat="start-1"] h2::after {
+  width: var(--sl-rule-w);
+  height: var(--sl-rule-h);
+  margin-top: var(--sl-rule-gap);
+  background: var(--sl-accent);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat="start-2"] > p.st-lede {
+  max-width: var(--sl-lede-measure);
+  margin: 0;
+  color: var(--sl-ink-2);
+  font-family: var(--sl-font-body);
+  font-size: var(--sl-lede-size);
+  font-weight: var(--sl-lede-weight);
+  line-height: var(--sl-lede-lh);
+  letter-spacing: var(--sl-lede-track);
+}
+
+/* the audit card: dark glass, never white on the dark stage */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .price-panel.st-card {
+  width: 100%;
+  max-width: 620px;
+  margin-left: auto;
+  padding: clamp(22px, min(3.4vh, 2.6vw), 38px);
+  border-radius: var(--sl-card-radius);
+  background: var(--sl-card-bg);
+  border: var(--sl-card-border);
+  box-shadow: var(--sl-card-shadow), 0 0 80px -30px rgba(244, 0, 150, 0.35);
+  will-change: transform;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .st-card h3 {
+  font-family: var(--sl-font-display);
+  font-size: clamp(22px, min(2vw, 3.3vh), 30px);
+  font-weight: var(--sl-display-weight);
+  letter-spacing: var(--sl-heading-track);
+  line-height: 1.12;
+  color: var(--sl-ink);
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .st-card > p {
+  max-width: 46ch;
+  margin-top: 10px;
+  font-family: var(--sl-font-body);
+  font-size: clamp(14px, min(1.05vw, 1.9vh), 16px);
+  line-height: 1.55;
+  color: var(--sl-ink-2);
+}
+/* form: glass field with the gradient rim, filled logo-gradient button */
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-inline-input {
+  border: 1.5px solid transparent;
+  background: var(--sl-glass-fill) padding-box, var(--sl-rim) border-box;
+  color: var(--sl-ink);
+}
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-inline-input::placeholder { color: rgba(216, 208, 227, 0.5); }
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-inline-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(240, 98, 192, 0.18);
+}
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-inline-submit,
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-inline-submit:disabled:hover {
+  border: 0;
+  background: var(--sl-logo-gradient);
+  color: var(--sl-ink-strong);
+  box-shadow: var(--sl-glow);
+}
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-inline-submit:hover {
+  background: var(--sl-logo-gradient);
+  filter: brightness(1.12) saturate(1.1);
+  box-shadow: 0 14px 40px -10px rgba(244, 0, 150, 0.75);
+}
+.mappy-solvo-root [data-story-overlay="start"] .st-card :is(.turnstile-notice, p.turnstile-notice) { color: var(--sl-ink-3); }
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-inline-error { color: #FFB3D9; }
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-inline-error a { color: #FFFFFF; }
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-inline-done { color: var(--sl-ink); }
+/* client logos: white monochrome so black wordmarks don't vanish on dark */
+.mappy-solvo-root [data-story-overlay="start"] .st-card .clients-strip-row {
+  border-top-color: var(--sl-hairline);
+}
+.mappy-solvo-root [data-story-overlay="start"] .st-card .clients-strip-row img {
+  filter: brightness(0) invert(1);
+  opacity: 0.72;
+  transition: opacity 0.3s var(--sl-ease);
+}
+.mappy-solvo-root [data-story-overlay="start"] .st-card .clients-strip-row a:hover img { opacity: 1; }
+.mappy-solvo-root [data-story-overlay="start"] .st-card .clients-strip-wordmark { color: rgba(255, 255, 255, 0.78); }
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-panel-foot { color: var(--sl-ink-3); }
+.mappy-solvo-root [data-story-overlay="start"] .st-card .audit-panel-foot a { color: var(--sl-tone-website-1); }
+
+/* footer cue centred under the composition */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .story-beat[data-beat="start-footer-cue"] {
+  display: flex;
+  justify-content: center;
+}
+
+/* native flow (reduced motion / compact): wrappers step aside */
+html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .st-copy { display: contents; }
+
+/* ---------- Responsive: narrow screens keep one frame per view ----------
+   The cinematic engine runs at every width, so each two-column composition
+   stacks on narrow screens (copy above its visual) the way Deliver faster does.
+   780px is the shared stacking breakpoint. */
+@media (max-width: 960px) {
+  /* Get found: chip rows join the flow above and below the composition,
+     so they can never slide under the nav */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro {
+    grid-template-areas: "top top" "copy media" "bot bot";
+    row-gap: var(--sl-stack-gap);
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-view.ls-view > .story-beat[data-beat^="leads-intro-logos"] {
+    position: relative;
+    inset: auto;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro > [data-beat="leads-intro-logos-top"] { grid-area: top; }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro > .ls-copy { grid-area: copy; }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro > [data-beat="leads-intro-media"] { grid-area: media; }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro > [data-beat="leads-intro-logos-bottom"] { grid-area: bot; }
+}
+
+/* Get found's two-line heading needs the full width a little earlier */
+@media (max-width: 860px) {
+  /* Get found: chips, copy, visual, chips */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "top" "copy" "media" "bot";
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-intro-media {
+    width: auto;
+    max-width: 100%;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-intro-media img {
+    width: auto;
+    max-width: 100%;
+    max-height: 26dvh;
+  }
+}
+
+@media (max-width: 780px) {
+  /* Websites that stand out: copy, then the screen */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-intro {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sl-stack-gap);
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .website-problem-media {
+    width: auto;
+    max-width: 100%;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .website-problem-media img {
+    width: auto;
+    max-width: 100%;
+    max-height: 32dvh;
+  }
+
+  /* Get your free audit: copy, card, cue */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] > .story-inner.st-stage.st-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "card" "cue";
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    row-gap: clamp(16px, 3dvh, 28px);
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .price-panel.st-card {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Get found: compact chips so each band stays one or two short rows */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-platform-band {
+    gap: 6px;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip .lpc-face {
+    padding: 5px 10px 5px 8px;
+    gap: 5px;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* phones: the nav menu does the job of the section tabs */
+  .mappy-solvo-root .story-rail { display: none; }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .st-card > p { display: none; }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .st-card .clients-strip-row { display: none; }
+}
+
+/* ---------- Footer sheet: solid, with a bending top edge ----------
+   The footer was see-through glass (56% at the top), so the scene's heading
+   showed through and the tagline under the logo was hard to read. It is now
+   opaque: same warm paper, no backdrop showing through.
+   The sheet carries an SVG strip above the footer, filled in the footer's top
+   colour; engine.ts morphs it from an upward bulge to a straight line as the
+   sheet lands (the mobile nav's bend, turned vertical). */
+.mappy-solvo-root .site-footer-layer { --footer-bend-h: clamp(56px, 11vh, 130px); --footer-top: #F4EFF4; }
+/* one silhouette: the shadow is cast by the sheet (bend + footer together), so
+   the footer never shades the strip above it and no seam shows between them */
+.mappy-solvo-root .site-footer-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  filter: drop-shadow(0 -16px 36px rgba(8, 3, 14, 0.4));
+  will-change: transform;
+}
+.mappy-solvo-root .site-footer-bend {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: var(--footer-bend-h);
+  overflow: visible;
+  pointer-events: none;
+}
+.mappy-solvo-root .site-footer-bend path { fill: var(--footer-top); }
+.mappy-solvo-root .site-footer.site-footer {
+  background:
+    /* tints sit low so the top band is exactly the strip's colour */
+    radial-gradient(50% 45% at 14% 70%, rgba(201, 46, 174, 0.06) 0%, rgba(201, 46, 174, 0) 70%),
+    radial-gradient(46% 45% at 86% 72%, rgba(94, 63, 209, 0.07) 0%, rgba(94, 63, 209, 0) 70%),
+    linear-gradient(180deg, var(--footer-top) 0px, var(--footer-top) 56px, #F7F3EE 280px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 0;
+  box-shadow: none;
+  /* rides in the sheet's layer: a layer of its own can leave a hairline at the join */
+  will-change: auto;
+}
+.mappy-solvo-root .site-footer.site-footer::before { content: none; }
+.mappy-solvo-root .site-footer .site-footer-tagline { color: #3D3450; }
+html.mobile-cinematic-mode .mappy-solvo-root .site-footer-bend { display: none; }
+
+/* Lead deck, thrown pile (usePileMotion in MappyExperience.tsx): GSAP owns each
+   card's transform and visibility, so the CSS stack transitions step aside. */
+.mappy-solvo-root .lead-deck[data-motion="throw"] [data-feature-card][data-feature-card] {
+  visibility: visible;
+  transition: none;
+  will-change: transform;
+  transform-origin: 50% 60%;
+}
+
