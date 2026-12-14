@@ -1,6 +1,6 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- animated GIF, served as-is */
 import { useRef, type ReactNode } from "react";
+import SceneGif from "./SceneGif";
 import { SceneTitle, useSceneIntro, type TitleWord } from "./SceneTitle";
 
 /**
@@ -42,14 +42,13 @@ export default function WebsiteScene({ ctaForm }: { ctaForm: ReactNode }) {
 
         <div className="story-beat ws-media-beat" data-beat="attract-papers">
           <figure className="website-problem-media ws-media sc-media">
-            <img
+            <SceneGif
+              scene="website"
               src="/gifs/where-the-lead-goes.gif"
+              poster="/gifs/where-the-lead-goes-poster.webp"
               alt="Animation showing a visitor leaving a brochure-style website and switching to a competitor"
               width={800}
               height={540}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
             />
           </figure>
         </div>

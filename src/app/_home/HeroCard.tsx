@@ -78,13 +78,15 @@ export default function HeroCard() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false); // user is pointing at / focused in the card
   const [launching, setLaunching] = useState(false); // a chapter is opening out of a slab
+  const [ready, setReady] = useState(false); // entrance finished: the cycle may run
 
-  // Idle attention cycle.
+  // Idle attention cycle. Held until the card has fully landed, then starts on
+  // the first slab, so the highlight never runs ahead during the entrance.
   useEffect(() => {
-    if (paused || launching) return;
+    if (!ready || paused || launching) return;
     const t = window.setTimeout(() => setActive((a) => (a + 1) % STEPS.length), CYCLE_MS);
     return () => window.clearTimeout(t);
-  }, [active, paused, launching]);
+  }, [active, paused, launching, ready]);
 
   // Follow the story engine: when a chapter opens, lift its slab; resume on return.
   useEffect(() => {
@@ -114,15 +116,19 @@ export default function HeroCard() {
     if (!card) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = gsap.context(() => {}, card);
+    const start = () => {
+      setActive(0);
+      setReady(true);
+    };
     const unsubscribe = onStageReady(() => {
       ctx.add(() => {
         card.dataset.state = "live";
         if (reduce) {
-          gsap.from(card, { opacity: 0, duration: 0.5, delay: 0.6 });
+          gsap.from(card, { opacity: 0, duration: 0.5, delay: 0.6, onComplete: start });
           return;
         }
         gsap
-          .timeline({ delay: 1.05 })
+          .timeline({ delay: 1.05, onComplete: start })
           .from(card, { opacity: 0, y: 34, duration: 0.9, ease: "expo.out" })
           .from(".hc-slot", { opacity: 0, y: -46, duration: 0.9, ease: "back.out(1.6)", stagger: 0.12 }, 0.25)
           .from(".hc-label", { opacity: 0, x: 14, duration: 0.6, ease: "power3.out", stagger: 0.12 }, 0.5)
@@ -138,7 +144,7 @@ export default function HeroCard() {
   return (
     <nav
       ref={ref}
-      className={`hero-card${paused ? " is-paused" : ""}${launching ? " is-launching" : ""}`}
+      className={`hero-card${paused ? " is-paused" : ""}${launching ? " is-launching" : ""}${ready ? "" : " is-holding"}`}
       aria-label="How SolvoLab works"
       data-state="pre"
       style={{ "--cycle": `${CYCLE_MS}ms` } as React.CSSProperties}

@@ -215,6 +215,13 @@ export function initMappyExperience(): () => void {
     const footerLayer = document.querySelector<HTMLElement>("[data-home-footer-layer]");
     const footerPanel = footerLayer?.querySelector<HTMLElement>("[data-home-footer]") ?? null;
     const footerBackdrop = footerLayer?.querySelector<HTMLElement>("[data-home-footer-backdrop]") ?? null;
+    // The footer rises inside a sheet whose top edge bends (same move as the mobile
+    // nav): the strip bulges up while the sheet travels and flattens as it lands.
+    const footerSheet = footerLayer?.querySelector<HTMLElement>("[data-home-footer-sheet]") ?? null;
+    const footerBend = footerLayer?.querySelector<SVGPathElement>("[data-home-footer-bend]") ?? null;
+    const BEND_CURVED = "M0 100 Q50 -100 100 100 Z";
+    const BEND_STRAIGHT = "M0 100 Q50 100 100 100 Z";
+    const bendHeight = () => footerBend?.ownerSVGElement?.getBoundingClientRect().height ?? 0;
 
     const clearSolvoInnerTransform = () => {
       solvoInner.style.removeProperty("transform");
@@ -548,6 +555,11 @@ export function initMappyExperience(): () => void {
         footerLayer.inert = true;
         delete footerLayer.dataset.open;
       }
+      if (gsapInstance) {
+        if (footerSheet) gsapInstance.set(footerSheet, { clearProps: "transform" });
+        if (footerPanel) gsapInstance.set(footerPanel, { clearProps: "borderTopLeftRadius,borderTopRightRadius" });
+      }
+      footerBend?.setAttribute("d", BEND_CURVED);
       if (footerPanel) {
         footerPanel.scrollTop = 0;
         const cols = footerPanel.querySelectorAll<HTMLElement>(".site-footer-brand, .site-footer-col");
@@ -606,7 +618,8 @@ export function initMappyExperience(): () => void {
 
         if (!animate || !gsapInstance || !footerPanel) {
           if (gsapInstance && footerPanel) {
-            gsapInstance.set(footerPanel, { yPercent: 0, opacity: 1 });
+            gsapInstance.set(footerSheet ?? footerPanel, { yPercent: 0, y: 0 });
+            footerBend?.setAttribute("d", BEND_STRAIGHT);
             if (footerBackdrop) gsapInstance.set(footerBackdrop, { opacity: 1 });
             if (startInner) gsapInstance.set(startInner, { y: -22, scale: 0.98, opacity: 0.48 });
           }
@@ -630,12 +643,30 @@ export function initMappyExperience(): () => void {
             0
           );
         }
-        footerChange.fromTo(
-          footerPanel,
-          { yPercent: 100, opacity: 0.85 },
-          { yPercent: 0, opacity: 1, duration: 0.48, ease: "power3.out" },
-          0
-        );
+        const radius = getComputedStyle(footerPanel).borderTopLeftRadius;
+        const bendEase = "power4.inOut";
+        footerChange
+          .fromTo(
+            footerSheet ?? footerPanel,
+            { yPercent: 100, y: bendHeight },
+            { yPercent: 0, y: 0, duration: 0.9, ease: bendEase },
+            0
+          )
+          // square while bent (the strip meets it edge to edge), rounded once flat
+          .fromTo(
+            footerPanel,
+            { borderTopLeftRadius: 0, borderTopRightRadius: 0 },
+            { borderTopLeftRadius: radius, borderTopRightRadius: radius, duration: 0.4, ease: "power2.out", clearProps: "borderTopLeftRadius,borderTopRightRadius" },
+            0.7
+          );
+        if (footerBend) {
+          footerChange.fromTo(
+            footerBend,
+            { attr: { d: BEND_CURVED } },
+            { attr: { d: BEND_STRAIGHT }, duration: 1.05, ease: bendEase },
+            0
+          );
+        }
         if (startInner) {
           footerChange.to(
             startInner,
@@ -647,8 +678,8 @@ export function initMappyExperience(): () => void {
           footerChange.fromTo(
             cols,
             { y: 14, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.34, stagger: 0.035, ease: "power2.out", clearProps: "transform,opacity" },
-            0.12
+            { y: 0, opacity: 1, duration: 0.5, stagger: 0.04, ease: "power3.out", clearProps: "transform,opacity" },
+            0.4
           );
         }
         return;
@@ -675,28 +706,30 @@ export function initMappyExperience(): () => void {
         onComplete: () => {
           footerChange = null;
           if (footerLayer) footerLayer.hidden = true;
-          gsapInstance?.set(footerPanel, { clearProps: "transform,opacity" });
+          gsapInstance?.set(footerPanel, { clearProps: "transform,opacity,borderTopLeftRadius,borderTopRightRadius" });
+          if (footerSheet) gsapInstance?.set(footerSheet, { clearProps: "transform" });
           if (footerBackdrop) gsapInstance?.set(footerBackdrop, { clearProps: "opacity" });
           if (startInner) gsapInstance?.set(startInner, { clearProps: "transform,opacity" });
           busy = false;
         },
       });
-      footerChange.to(
-        footerPanel,
-        { yPercent: 102, opacity: 0.6, duration: 0.38, ease: "power2.inOut" },
-        0
-      );
+      footerChange
+        .to(footerPanel, { borderTopLeftRadius: 0, borderTopRightRadius: 0, duration: 0.15, ease: "power2.in" }, 0)
+        .to(footerSheet ?? footerPanel, { yPercent: 100, y: bendHeight, duration: 0.65, ease: "power3.in" }, 0);
+      if (footerBend) {
+        footerChange.to(footerBend, { attr: { d: BEND_CURVED }, duration: 0.6, ease: "power2.in" }, 0);
+      }
       if (footerBackdrop) {
         footerChange.to(
           footerBackdrop,
-          { opacity: 0, duration: 0.3, ease: "power2.inOut" },
+          { opacity: 0, duration: 0.55, ease: "power2.inOut" },
           0
         );
       }
       if (startInner) {
         footerChange.to(
           startInner,
-          { y: 0, scale: 1, opacity: 1, duration: 0.38, ease: "power2.out" },
+          { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: "power2.out" },
           0
         );
       }
@@ -1160,7 +1193,7 @@ export function initMappyExperience(): () => void {
           ? solvoOverlay
           : (overlays.get(shown) ?? solvoOverlay);
 
-    const isMenuOpen = () => Boolean(document.querySelector(".mmenu.open"));
+    const isMenuOpen = () => Boolean(document.querySelector('.mnav[data-open="true"]'));
 
     const canOverlayScrollInDir = (ov: HTMLElement, dir: number): boolean => {
       // single-frame scenes clip their overflow (flying elements, short screens): never scroll them

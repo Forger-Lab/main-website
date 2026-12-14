@@ -93,6 +93,59 @@ transitions.
 - **Every scene is one frame.** A scene never scrolls internally: its overlay clips overflow (`overflow: hidden`), and the engine treats clipped overlays as non-scrollable, so every wheel tick goes to the story (next view, next card, next scene). Flying elements past the edge get clipped, never scrolled to.
 - **Highlight blocks in running text** use a tight inner line-height (1.25) inside a roomy paragraph (1.85) so blocks on consecutive lines never touch.
 
+### Nothing runs ahead of its entrance
+- `useSceneIntro` fires `mappy:scene-settled` (`detail.id`) when a scene's entrance timeline completes, or straight away on an instant arrival (deep link, rail). Idle loops and media start from that event, never from `scene-arrive`.
+- **GIFs** (`SceneGif.tsx`): a GIF can't be paused, so each one shows its first frame (`*-poster.webp` / `todo-poster.png`) until `scene-settled`. It then swaps in the GIF, preloaded on arrival, from frame 0. `scene-leave` restores the poster, so every visit starts at the beginning. Make a poster for any new GIF (frame 0).
+- **Hero card:** the highlight cycle and its progress pip are held (`.is-holding`) until the card's entrance timeline completes, then start on slab 1.
+
+## Section rail
+
+Binder index tabs: coloured divider tabs sticking out of the right page edge. (A film chapter timeline was tried first and rejected as too bland.)
+- Each tab wears its section's stage colour (`--sr-tab`) with a gloss and a light rim, plus a 4px edge stripe (`--sr-edge`). The stripe keeps the two dark stages (01, 05) apart and stops a tab vanishing on its own stage.
+- **Resting:** tabs peek 18px. The current tab sticks out 52px, showing its number, with a glow in its edge colour.
+- **Hover / focus-within the rail:** every tab shows its number. Hover or focus a tab and it slides fully out to its name.
+- Tabs size to their content and translate by `100% − peek`, so every label peeks the same amount. They slide in staggered when the rail appears.
+- No arrows and no light surfaces. Markup: `RAIL_CHAPTERS` in MappyExperience.tsx. The engine sets `aria-current` and `data-visible`.
+
+## Mobile nav
+
+Below 981px the burger opens `MobileNav.tsx` (styles in `src/app/mobile-nav.css`). The layout follows the reference (a full-height sheet from the right), on our stage colours.
+- **Panel:** `--sl-bg` with a violet glow top-right and a pink glow bottom-left. Full width on phones, at most 480px on tablets, over a blurred scrim.
+- **Close:** a round logo-gradient button where the burger sits. It takes focus on open. Escape or tapping the scrim closes the menu, and focus returns to the burger.
+- **Content:**
+  - A "Navigation" eyebrow above big Sansation links. The current page is in the logo gradient with a glowing dot, and hover or focus nudges a link and shows the dot.
+  - A "Services" eyebrow above four dark-glass chips with gradient rims.
+  - A filled logo-gradient "Start a conversation" button.
+  - A hairline, then "Get in touch" (Email, WhatsApp, LinkedIn).
+- Sizes are capped in `dvh`, so the whole menu fits a 375×667 phone (only the last row scrolls).
+- Rendered in a portal on `<body>`, so the header's hide-on-scroll transform can't move it.
+- **Entrance (the bend):** an SVG strip (`.mnav-edge`, 90–160px) sits on the panel's leading edge, filled in the panel colour. One GSAP timeline runs it:
+  - The panel sweeps in (`power4.inOut`, 0.9s) with the edge bowed out: a quadratic path whose middle reaches the far side of the strip.
+  - The path morphs to a straight line as the panel lands (1.05s), so the bend "turns into" the menu.
+  - A 2px logo-gradient line traces the bend and fades as the edge straightens. It's what makes the curve readable on our dark stages.
+  - Links follow from x 90 (stagger 0.055s, so they fan in like the reference). The eyebrows, chips, CTA and socials rise in, and the close button spins in.
+- **Close:** the same timeline reversed at 1.9× speed. Reduced motion jumps straight to open or closed.
+- **Services chips:** a 2×2 grid with equal rows (`grid-auto-rows: 1fr`). Labels are centred and stay on one line.
+
+## Footer sheet (home)
+
+The footer opens from the "Explore links & company info" cue on Get your free audit.
+- **Surface:** solid warm paper (`#F4EFF4` → `#F7F3EE`), no longer see-through glass. The 56%-opaque top let the scene's heading show through the tagline. The tagline is in a darker ink (`#3D3450`).
+- **The bend:** the footer rides inside `.site-footer-sheet`. An SVG strip (`.site-footer-bend`, `clamp(56px, 11vh, 130px)` tall) sits on its top edge, filled in the footer's top colour.
+  - Opening: `engine.ts` raises the sheet (`power4.inOut`, 0.9s) while the strip morphs from an upward bulge to a flat line (1.05s), the mobile nav's bend turned vertical.
+  - The footer's top corners stay square while bent, then round once flat. Columns rise in from 0.4s.
+  - Closing: the sheet drops (0.65s, `power3.in`) and the bulge comes back.
+- Reduced motion (native flow) hides the strip.
+
+## Responsive
+
+The cinematic engine runs at every width (the native-flow mobile mode is only for reduced motion), so every scene stays one frame per view and two-column compositions stack instead.
+- **≤960px:** the Get found chip bands leave absolute positioning and join the grid flow above and below the composition, so they can't slide under the nav.
+- **≤860px:** Get found stacks (its two-line heading needs the full width earliest).
+- **≤780px:** Websites, Deliver faster and Get your free audit stack: copy, then the visual or card. GIFs cap their height in `dvh`.
+- **≤640px:** the section tabs are hidden (the nav menu covers them). Get found chips go compact. The audit card drops its paragraph and logo strip so the frame fits a 375×667 phone.
+- Check every change at 390×844 and 375×667 as well as desktop.
+
 ## Scene status
 
 | Scene | State |
@@ -105,7 +158,7 @@ transitions.
 | Who we work for (clients) | Type + spacing on tokens: content width/gutters like every scene, heading top-anchored with `--sl-head-air` under the nav, Sansation heading with "work for." in the logo gradient, Sansation card titles. Card grid lines up with the content edges (playground overhangs half a gutter, cards = quarter − gutter, via container units); shelf rows spread (`floorY` 0.40–0.44 / 0.90–0.94) so rows never touch. Animated: The Deal (see Motion). Brand-violet stage (`#8D00BA`) with depth pools (pink low centre, orchid top-left, plum lower corners), white heading, light-pink accent, own diverging waves. Card fronts still white; card colours/effects next. |
 | Get your free audit (start) | On tokens: dark stage with afterglow, copy left (Sansation heading, "leaking?" accent, hero lede) / audit card right, footer cue centred on the horizon. The card is dark glass (`--sl-card-*`); the email field is glass + gradient rim, the button filled logo gradient; client logos white monochrome (several are black wordmarks); Turnstile on the dark theme. Entrance via `useSceneIntro` (heading → lede → card + cue as `.sc-media`, gentle 3°/2° tilt since it holds a form). |
 | Footer | Not yet restyled. |
-| Section rail (right edge) | Still a light pill. Should become dark glass. |
+| Section rail (right edge) | Done: binder index tabs (see Section rail). |
 
 ## File map
 

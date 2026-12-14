@@ -92,6 +92,8 @@ export function useSceneIntro(ref: RefObject<HTMLElement | null>, id: string, op
     let split: SplitText | null = null;
     let entrance: gsap.core.Timeline | null = null;
     let arrived = false;
+    // "the scene is fully in": media (GIFs) and idle loops start from here, not on arrival
+    const settled = () => document.dispatchEvent(new CustomEvent("mappy:scene-settled", { detail: { id } }));
 
     const setPre = () => {
       entrance?.kill();
@@ -122,6 +124,7 @@ export function useSceneIntro(ref: RefObject<HTMLElement | null>, id: string, op
         onComplete: () => {
           split?.revert();
           split = null;
+          settled();
         },
       });
       // rack focus, word by word, the way the hero heading arrives
@@ -145,6 +148,7 @@ export function useSceneIntro(ref: RefObject<HTMLElement | null>, id: string, op
       if ((e as CustomEvent<{ instant?: boolean }>).detail?.instant) {
         arrived = true;
         setFinal();
+        settled();
         return;
       }
       if (arrived) return;

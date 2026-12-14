@@ -1,6 +1,6 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- animated GIF, served as-is */
 import { useRef, type ReactNode } from "react";
+import SceneGif from "./SceneGif";
 import { GetFoundLogoBand } from "./GetFoundLogos";
 import { SceneTitle, useSceneIntro, type TitleWord } from "./SceneTitle";
 
@@ -46,14 +46,13 @@ export default function LeadsScene({ deck }: { deck: ReactNode }) {
 
         <div className="story-beat" data-beat="leads-intro-media">
           <figure className="leads-intro-media sc-media">
-            <img
+            <SceneGif
+              scene="leads"
               src="/gifs/search-and-phone.gif"
+              poster="/gifs/search-and-phone-poster.webp"
               alt="Animation showing a customer searching online and seeing a recognizable brand on their phone"
               width={1152}
               height={566}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
             />
           </figure>
         </div>

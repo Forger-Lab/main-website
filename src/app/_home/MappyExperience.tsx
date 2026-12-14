@@ -489,6 +489,18 @@ function AuditInlineForm({
   );
 }
 
+/** Section rail chapters: names as the hero card writes them, and each
+ *  chapter's colour (its stage tone, brightened where the stage is dark). */
+// Binder index tabs: each tab wears its section's stage colour; --sr-edge is
+// the stripe that keeps the two dark stages (website, start) apart.
+const RAIL_CHAPTERS = [
+  { id: "website", label: "Websites that stand out", tab: "#140B1E", edge: "#F062C0" },
+  { id: "leads", label: "Get found", tab: "#C92EAE", edge: "#FFB3E6" },
+  { id: "automate", label: "Deliver faster", tab: "#5E3FD1", edge: "#B9A8FF" },
+  { id: "clients", label: "Who we work for", tab: "#8D00BA", edge: "#E0A6FF" },
+  { id: "start", label: "Get your free audit", tab: "#140B1E", edge: "#F40096" },
+] as const;
+
 export default function MappyExperience() {
   useLayoutEffect(() => {
     if (!window.location.hash) {
@@ -674,29 +686,28 @@ export default function MappyExperience() {
         </div>
       </main>
 
+      {/* Section rail: binder index tabs (DESIGN.md → Section rail). Each tab
+          peeks from the right edge in its section's stage colour; the current
+          one sticks out with its number; hover slides a tab out to its name.
+          The engine sets aria-current and data-visible. */}
       <nav className="story-rail" data-rail="true" data-visible="false" aria-label="Section navigation">
-        {(["website", "leads", "automate", "clients", "start"] as const).map((id) => {
-          const meta = CHAPTER_META[id];
-          return (
-            <button
-              key={id}
-              type="button"
-              className="story-rail-btn"
-              data-scene={id}
-              style={
-                {
-                  "--tone": meta.tone,
-                  "--bubble-ink": meta.bubbleInk,
-                  "--bubble-bg": meta.bubbleBg ?? meta.tone,
-                  "--bubble-border": meta.bubbleBorder ?? "transparent",
-                } as React.CSSProperties
-              }
-            >
-              <span className="story-rail-label">{meta.pillLabel}</span>
-            </button>
-          );
-        })}
-      </nav>
+          <ol className="sr-list">
+            {RAIL_CHAPTERS.map(({ id, label, tab, edge }, i) => (
+              <li key={id} style={{ "--i": i } as React.CSSProperties}>
+                <button
+                  type="button"
+                  className="story-rail-btn"
+                  data-scene={id}
+                  aria-label={`${String(i + 1).padStart(2, "0")} ${label}`}
+                  style={{ "--sr-tab": tab, "--sr-edge": edge } as React.CSSProperties}
+                >
+                  <span className="sr-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="sr-name" aria-hidden="true">{label}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
 
       <div className="site-footer-layer" data-home-footer-layer>
         <div
@@ -705,6 +716,12 @@ export default function MappyExperience() {
           data-footer-dismiss="true"
           aria-hidden="true"
         />
+        {/* the sheet carries the bend: a strip on the footer's top edge that
+            bulges up as it rises and flattens as it lands (engine.ts) */}
+        <div className="site-footer-sheet" data-home-footer-sheet>
+          <svg className="site-footer-bend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path data-home-footer-bend d="M0 100 Q50 -100 100 100 Z" />
+          </svg>
         <footer className="site-footer" data-home-footer aria-label="Site footer">
           <button
             type="button"
@@ -846,6 +863,7 @@ export default function MappyExperience() {
             </div>
           </div>
         </footer>
+        </div>
       </div>
     </div>
   );

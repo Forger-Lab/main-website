@@ -2634,8 +2634,8 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
   visibility: hidden;
 }
 
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer:not([data-open="true"]) .site-footer {
-  transform: translateY(104%);
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer:not([data-open="true"]) .site-footer-sheet {
+  transform: translateY(calc(104% + var(--footer-bend-h)));
 }
 
 html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-footer-layer[data-open="true"] {
@@ -4735,143 +4735,134 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .site-footer-inner
   padding-bottom: clamp(24px, 5vw, 36px);
 }
 
-/* ---------- Right-Side Section Navigation Rail ---------- */
+/* ---------- Section rail: binder index tabs ----------
+   Coloured divider tabs sticking out of the page edge, like a ring binder.
+   Each tab wears its section's stage colour (--sr-tab) with a light edge
+   stripe (--sr-edge) so the two dark stages stay apart. Resting tabs peek a
+   sliver; the current one sticks out with its number; hovering the rail
+   shows every number and hovering a tab slides it out to its name. Tabs are
+   sized to their content and translated by (100% − peek), so the peek is the
+   same for every label length. */
 .mappy-solvo-root .story-rail {
+  --sr-peek: 18px;
+  --sr-peek-num: 52px;
   position: fixed;
   right: 0;
   top: 50%;
   z-index: 35;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.mappy-solvo-root .story-rail::before { content: none; }
+.mappy-solvo-root .story-rail[data-visible="true"] { pointer-events: auto; }
+
+.mappy-solvo-root .sr-list {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 24px 0 0 24px;
-  overflow: hidden;
-  background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.5) 100%
-  );
-  backdrop-filter: blur(22px) saturate(165%) brightness(1.04);
-  -webkit-backdrop-filter: blur(22px) saturate(165%) brightness(1.04);
-  border: 1.5px solid rgba(255, 255, 255, 0.8);
-  border-right: 0;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    inset 1px 0 0 rgba(255, 255, 255, 0.65),
-    0 20px 44px -14px rgba(20, 11, 30, 0.34),
-    0 0 0 1px rgba(20, 11, 30, 0.08);
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(100%, -50%, 0);
-  transition:
-    transform 0.36s var(--mappy-ease),
-    opacity 0.26s ease,
-    box-shadow 0.28s var(--mappy-ease);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
+.mappy-solvo-root .sr-list li { display: flex; justify-content: flex-end; }
 
-.mappy-solvo-root .story-rail[data-visible="true"] {
-  opacity: 1;
-  transform: translate3d(calc(100% - 58px), -50%, 0);
-  pointer-events: auto;
-}
-
-.mappy-solvo-root .story-rail[data-visible="true"]:hover,
-.mappy-solvo-root .story-rail[data-visible="true"]:focus-within {
-  transform: translate3d(0, -50%, 0);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 1px 0 0 rgba(255, 255, 255, 0.75),
-    0 26px 56px -14px rgba(20, 11, 30, 0.42),
-    0 0 0 1px rgba(20, 11, 30, 0.1);
-}
-
-.mappy-solvo-root .story-rail-btn {
-  width: 224px;
-  min-height: 46px;
-  padding: 10px 18px;
-  border-radius: 15px;
-  background: var(--bubble-bg, var(--tone));
-  border: 1px solid var(--bubble-border, transparent);
-  color: var(--bubble-ink, var(--ink));
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-  text-align: left;
+.mappy-solvo-root .story-rail .story-rail-btn {
+  --sr-shift: calc(100% + 24px);
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  gap: 14px;
+  width: max-content;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 22px 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background:
+    linear-gradient(100deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%),
+    var(--sr-tab);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    -8px 10px 22px -10px rgba(8, 3, 14, 0.7);
+  color: #FFFFFF;
   cursor: pointer;
-  box-shadow: 0 8px 20px -12px rgba(20, 11, 30, 0.34);
-  transform: translateX(18px);
+  overflow: hidden;
+  transform: translate3d(var(--sr-shift), 0, 0);
   transition:
-    transform 0.28s var(--mappy-ease),
-    box-shadow 0.24s var(--mappy-ease);
+    transform 0.55s var(--sl-ease) calc(var(--i, 0) * 0.05s),
+    box-shadow 0.3s var(--sl-ease);
 }
-
+/* edge stripe: the coloured lip of the divider */
+.mappy-solvo-root .story-rail-btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--sr-edge);
+  box-shadow: 0 0 10px var(--sr-edge);
+}
+.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn {
+  --sr-shift: calc(100% - var(--sr-peek));
+}
+.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn[aria-current="location"],
+.mappy-solvo-root .story-rail[data-visible="true"]:is(:hover, :focus-within) .story-rail-btn {
+  --sr-shift: calc(100% - var(--sr-peek-num));
+}
+.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn:is(:hover, :focus-visible) {
+  --sr-shift: 0px;
+  transition-delay: 0s;
+}
+.mappy-solvo-root .story-rail[data-visible="true"]:is(:hover, :focus-within) .story-rail-btn {
+  transition-delay: 0s;
+}
 .mappy-solvo-root .story-rail-btn[aria-current="location"] {
-  transform: translateX(0);
-  outline: 2px solid #1A1328;
-  outline-offset: 2px;
-  box-shadow: 0 12px 26px -12px rgba(20, 11, 30, 0.42);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    -10px 12px 28px -10px var(--sr-edge),
+    -4px 0 18px -6px var(--sr-edge);
+}
+.mappy-solvo-root .story-rail-btn:focus-visible { outline: none; }
+.mappy-solvo-root .story-rail-btn:focus-visible .sr-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.mappy-solvo-root .story-rail-btn[data-scene="start"][aria-current="location"] {
-  outline-color: #5E3FD1;
+.mappy-solvo-root .sr-num {
+  min-width: 22px;
+  font-family: var(--sl-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0.7;
 }
-
-.mappy-solvo-root .story-rail-label {
+.mappy-solvo-root .story-rail-btn[aria-current="location"] .sr-num { opacity: 1; }
+.mappy-solvo-root .sr-name {
+  font-family: var(--sl-font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-}
-
-.mappy-solvo-root .story-rail[data-visible="true"]:hover .story-rail-btn,
-.mappy-solvo-root .story-rail[data-visible="true"]:focus-within .story-rail-btn {
-  transform: translateX(0);
-}
-
-.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn:hover {
-  transform: translateX(-3px);
-  box-shadow: 0 14px 28px -12px rgba(20, 11, 30, 0.45);
-}
-
-.mappy-solvo-root .story-rail[data-visible="true"]:hover .story-rail-label,
-.mappy-solvo-root .story-rail[data-visible="true"]:focus-within .story-rail-label {
-  opacity: 1;
-  transition-delay: 0.05s;
-}
-
-.mappy-solvo-root .story-rail-btn:focus-visible {
-  outline: 3px solid var(--signal);
-  outline-offset: 3px;
 }
 
 @media (max-width: 640px) {
-  .mappy-solvo-root .story-rail {
-    gap: 8px;
-    padding: 8px;
-    border-radius: 18px 0 0 18px;
-  }
-
-  .mappy-solvo-root .story-rail[data-visible="true"] {
-    transform: translate3d(calc(100% - 40px), -50%, 0);
-  }
-
-  .mappy-solvo-root .story-rail-btn {
-    width: 196px;
-    min-height: 40px;
-    padding: 8px 14px;
-    border-radius: 12px;
-    font-size: 13.5px;
-    transform: translateX(12px);
-  }
-
-  .mappy-solvo-root .story-rail-btn[aria-current="location"] {
-    transform: translateX(0);
-  }
+  .mappy-solvo-root .story-rail { --sr-peek: 10px; --sr-peek-num: 42px; }
+  .mappy-solvo-root .story-rail .story-rail-btn { min-height: 34px; padding: 0 16px 0 14px; gap: 10px; }
+  .mappy-solvo-root .sr-num, .mappy-solvo-root .sr-name { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mappy-solvo-root .story-rail .story-rail-btn { transition: none; }
 }
 
 /* ---------- Hero title scene (HeroTitle.tsx) ---------- */
@@ -5173,7 +5164,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   transform-origin: top;
   animation: hc-pip var(--cycle, 3600ms) linear forwards;
 }
-.mappy-solvo-root .hero-card:is(.is-paused, .is-launching) .hc-pips span.is-active::after {
+.mappy-solvo-root .hero-card:is(.is-paused, .is-launching, .is-holding) .hc-pips span.is-active::after {
   animation: none;
 }
 @keyframes hc-pip { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -6291,3 +6282,137 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
 
 /* native flow (reduced motion / compact): wrappers step aside */
 html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .st-copy { display: contents; }
+
+/* ---------- Responsive: narrow screens keep one frame per view ----------
+   The cinematic engine runs at every width, so each two-column composition
+   stacks on narrow screens (copy above its visual) the way Deliver faster does.
+   780px is the shared stacking breakpoint. */
+@media (max-width: 960px) {
+  /* Get found: chip rows join the flow above and below the composition,
+     so they can never slide under the nav */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro {
+    grid-template-areas: "top top" "copy media" "bot bot";
+    row-gap: var(--sl-stack-gap);
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-view.ls-view > .story-beat[data-beat^="leads-intro-logos"] {
+    position: relative;
+    inset: auto;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro > [data-beat="leads-intro-logos-top"] { grid-area: top; }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro > .ls-copy { grid-area: copy; }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro > [data-beat="leads-intro-media"] { grid-area: media; }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro > [data-beat="leads-intro-logos-bottom"] { grid-area: bot; }
+}
+
+/* Get found's two-line heading needs the full width a little earlier */
+@media (max-width: 860px) {
+  /* Get found: chips, copy, visual, chips */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .ls-intro {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "top" "copy" "media" "bot";
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-intro-media {
+    width: auto;
+    max-width: 100%;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-intro-media img {
+    width: auto;
+    max-width: 100%;
+    max-height: 26dvh;
+  }
+}
+
+@media (max-width: 780px) {
+  /* Websites that stand out: copy, then the screen */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .ws-intro {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sl-stack-gap);
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .website-problem-media {
+    width: auto;
+    max-width: 100%;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"] .website-problem-media img {
+    width: auto;
+    max-width: 100%;
+    max-height: 32dvh;
+  }
+
+  /* Get your free audit: copy, card, cue */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] > .story-inner.st-stage.st-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "card" "cue";
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    row-gap: clamp(16px, 3dvh, 28px);
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .price-panel.st-card {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Get found: compact chips so each band stays one or two short rows */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-platform-band {
+    gap: 6px;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip .lpc-face {
+    padding: 5px 10px 5px 8px;
+    gap: 5px;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="leads"] .leads-platform-chip svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* phones: the nav menu does the job of the section tabs */
+  .mappy-solvo-root .story-rail { display: none; }
+
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .st-card > p { display: none; }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .st-card .clients-strip-row { display: none; }
+}
+
+/* ---------- Footer sheet: solid, with a bending top edge ----------
+   The footer was see-through glass (56% at the top), so the scene's heading
+   showed through and the tagline under the logo was hard to read. It is now
+   opaque: same warm paper, no backdrop showing through.
+   The sheet carries an SVG strip above the footer, filled in the footer's top
+   colour; engine.ts morphs it from an upward bulge to a straight line as the
+   sheet lands (the mobile nav's bend, turned vertical). */
+.mappy-solvo-root .site-footer-layer { --footer-bend-h: clamp(56px, 11vh, 130px); --footer-top: #F4EFF4; }
+.mappy-solvo-root .site-footer-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  will-change: transform;
+}
+.mappy-solvo-root .site-footer-bend {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: var(--footer-bend-h);
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 -18px 30px rgba(20, 11, 30, 0.35));
+}
+.mappy-solvo-root .site-footer-bend path { fill: var(--footer-top); }
+.mappy-solvo-root .site-footer.site-footer {
+  background:
+    radial-gradient(58% 70% at 14% 30%, rgba(201, 46, 174, 0.06) 0%, rgba(201, 46, 174, 0) 64%),
+    radial-gradient(54% 70% at 86% 32%, rgba(94, 63, 209, 0.07) 0%, rgba(94, 63, 209, 0) 66%),
+    linear-gradient(180deg, var(--footer-top) 0%, #F7F3EE 38%, #F7F3EE 100%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 0;
+  box-shadow: 0 -22px 56px -16px rgba(20, 11, 30, 0.36);
+}
+.mappy-solvo-root .site-footer.site-footer::before { content: none; }
+.mappy-solvo-root .site-footer .site-footer-tagline { color: #3D3450; }
+html.mobile-cinematic-mode .mappy-solvo-root .site-footer-bend { display: none; }
