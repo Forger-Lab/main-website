@@ -4914,6 +4914,68 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 .mappy-solvo-root .hero-card .hc-slab.is-active .hc-icon { color: #fff; }
 .mappy-solvo-root .hero-card .hc-slab.is-active .hc-icon svg { stroke: #fff; }
 
+/* ---- icon motion: on the highlighted slab (.is-live), cycle or hover.
+   Icon space is the SVG's own 48x48, so "up" is up on the icon as it lies on
+   the slab. Everything rests at its drawn pose; nothing loops in idle. */
+.mappy-solvo-root .hero-card .hc-icon svg :is(.i-star, .i-tw, .i-lens, .i-pin, .i-bolt, .i-wind) {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.mappy-solvo-root .hero-card .hc-icon .i-extra { opacity: 0; }
+
+/* Websites: the star breathes, the small lights twinkle out of step */
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-star { animation: hc-star 2.2s ease-in-out infinite; }
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-tw { animation: hc-twinkle var(--t, 1.6s) ease-in-out var(--d, 0s) infinite; }
+@keyframes hc-star {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(0.84) rotate(-8deg); }
+  60% { transform: scale(1.1) rotate(6deg); }
+}
+@keyframes hc-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  30% { transform: scale(0.15) rotate(45deg); opacity: 0.2; }
+  55% { transform: scale(1.45) rotate(90deg); opacity: 1; }
+  75% { transform: scale(0.8) rotate(90deg); opacity: 0.85; }
+}
+
+/* Get found: the lens sweeps over the pin, which bobs as it's found */
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-lens { animation: hc-scan 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-pin { animation: hc-pin 2.4s ease-in-out infinite; }
+@keyframes hc-scan {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, -3px) rotate(-6deg); }
+  45% { transform: translate(4px, -4px) rotate(5deg); }
+  70% { transform: translate(5px, 4px) rotate(3deg); }
+  85% { transform: translate(-3px, 3px) rotate(-3deg); }
+}
+@keyframes hc-pin {
+  0%, 88%, 100% { transform: translateY(0); }
+  94% { transform: translateY(-3px); }
+}
+
+/* Deliver faster: the bolt jolts up and down, wind streaks past it */
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-bolt { animation: hc-jolt 0.5s steps(1, end) infinite, hc-bob 1s ease-in-out infinite; }
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-wind { animation: hc-wind var(--t, 0.7s) linear var(--d, 0s) infinite; }
+@keyframes hc-jolt {
+  0% { translate: 0 0; }
+  20% { translate: 0.6px -1.6px; }
+  45% { translate: -0.4px 1.2px; }
+  70% { translate: 0.3px -0.8px; }
+}
+@keyframes hc-bob {
+  0%, 100% { transform: translateY(2.5px); }
+  50% { transform: translateY(-3.5px); }
+}
+@keyframes hc-wind {
+  0% { transform: translateX(7px) scaleX(0.3); opacity: 0; }
+  25% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateX(-8px) scaleX(1.25); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mappy-solvo-root .hero-card .hc-icon svg * { animation: none !important; }
+}
+
 /* labels with leader lines running out from under each slab */
 .mappy-solvo-root .hero-card .hc-label {
   position: absolute;

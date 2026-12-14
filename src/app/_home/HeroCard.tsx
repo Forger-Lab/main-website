@@ -23,6 +23,9 @@ type Step = {
   icon: React.ReactNode;
 };
 
+/** per-part timing for the icon loops: delay and duration in seconds */
+const tw = (delay: number, dur: number) => ({ "--d": `${delay}s`, "--t": `${dur}s` }) as React.CSSProperties;
+
 const STEPS: Step[] = [
   {
     id: "website",
@@ -31,11 +34,13 @@ const STEPS: Step[] = [
     tone: ["#F8A6DD", "#F062C0", "#E0129B"], // pink
     glow: "rgba(240, 98, 192, 0.55)",
     icon: (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M24 9c1.2 7.6 4.4 10.8 12 12-7.6 1.2-10.8 4.4-12 12-1.2-7.6-4.4-10.8-12-12 7.6-1.2 10.8-4.4 12-12Z" />
-        <circle cx="10" cy="11" r="2.2" className="fill" />
-        <circle cx="38" cy="35" r="2.6" className="fill" />
-        <path d="M37 10v5M34.5 12.5h5" />
+      <svg viewBox="0 0 48 48" aria-hidden="true" className="ic-sparkle">
+        <path className="i-star" d="M24 9c1.2 7.6 4.4 10.8 12 12-7.6 1.2-10.8 4.4-12 12-1.2-7.6-4.4-10.8-12-12 7.6-1.2 10.8-4.4 12-12Z" />
+        <circle className="i-tw fill" cx="10" cy="11" r="2.2" style={tw(0, 1.6)} />
+        <circle className="i-tw fill" cx="38" cy="35" r="2.6" style={tw(-0.4, 1.3)} />
+        <path className="i-tw" d="M37 10v5M34.5 12.5h5" style={tw(-0.9, 1.8)} />
+        {/* only shows while it twinkles */}
+        <path className="i-tw i-extra" d="M10 33v4M8 35h4" style={tw(-1.1, 1.45)} />
       </svg>
     ),
   },
@@ -46,11 +51,15 @@ const STEPS: Step[] = [
     tone: ["#BDB4FF", "#7C6BFF", "#5E3FD1"], // violet-blue
     glow: "rgba(124, 107, 255, 0.55)",
     icon: (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="21" cy="21" r="12" />
-        <path d="M30 30l9 9" />
-        <path d="M21 27.5s-5-4.4-5-8a5 5 0 0 1 10 0c0 3.6-5 8-5 8Z" />
-        <circle cx="21" cy="19.5" r="1.6" className="fill" />
+      <svg viewBox="0 0 48 48" aria-hidden="true" className="ic-search">
+        <g className="i-pin">
+          <path d="M21 27.5s-5-4.4-5-8a5 5 0 0 1 10 0c0 3.6-5 8-5 8Z" />
+          <circle cx="21" cy="19.5" r="1.6" className="fill" />
+        </g>
+        <g className="i-lens">
+          <circle cx="21" cy="21" r="12" />
+          <path d="M30 30l9 9" />
+        </g>
       </svg>
     ),
   },
@@ -61,9 +70,11 @@ const STEPS: Step[] = [
     tone: ["#E6B8FF", "#B66BF2", "#8D00BA"], // orchid
     glow: "rgba(182, 107, 242, 0.55)",
     icon: (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M27 7 15 26h9l-3 15 12-19h-9l3-15Z" />
-        <path d="M5 20h8M3 26h8M7 32h6" />
+      <svg viewBox="0 0 48 48" aria-hidden="true" className="ic-bolt">
+        <path className="i-bolt" d="M27 7 15 26h9l-3 15 12-19h-9l3-15Z" />
+        <path className="i-wind" d="M5 20h8" style={tw(0, 0.7)} />
+        <path className="i-wind" d="M3 26h8" style={tw(-0.25, 0.7)} />
+        <path className="i-wind" d="M7 32h6" style={tw(-0.48, 0.7)} />
       </svg>
     ),
   },
@@ -166,7 +177,7 @@ export default function HeroCard() {
           <div key={s.id} className="hc-slot" style={toneVars(s, i)}>
             <button
               type="button"
-              className={`hc-slab${i === active ? " is-active" : ""}`}
+              className={`hc-slab${i === active ? " is-active" : ""}${i === active && ready && !launching ? " is-live" : ""}`}
               data-scene={s.id}
               data-hub-bubble={s.id}
               aria-label={`${String(i + 1).padStart(2, "0")} ${s.title}`}

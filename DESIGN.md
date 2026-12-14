@@ -77,6 +77,12 @@ The three "Show up at the right moment" cards are a pile on a table, not a carou
 - **Pile pose:** the top card is nearly straight, so it stays readable. Cards underneath sit 12px higher per depth, slightly smaller and more rotated, so their edges peek out.
 - The engine treats each throw as one beat (`leadTimer` 560ms). Swipes during a throw are queued. Reduced motion keeps the plain CSS stack.
 
+### Hero card icons come alive under the pointer
+The highlighted slab's icon animates (`.is-live`): it follows the idle highlight cycle, and hovering or focusing a slab (or its label) moves it there. Held during the card's entrance and while a chapter is opening. Pure CSS keyframes on parts of the inline SVGs; per-part timing via `--d` / `--t`; off under reduced motion.
+- **Websites (sparkle):** the star breathes and turns a little; the small lights twinkle out of step (shrink, spin 90°, flare to 1.45×), and an extra sparkle appears only while it twinkles.
+- **Get found (search):** the lens sweeps a loop across the location pin; the pin bobs as the lens passes over it ("found").
+- **Deliver faster (bolt):** the bolt bobs up and down with a fast stepped jolt on top; three wind streaks rush past behind it, staggered.
+
 ### Who we work for: the deal, once
 - **The deal plays once per page load** (`useDeal` in ClientsScene.tsx). Coming back from either side, the cards are already on the table: no re-deal and no fade. If you leave mid-deal, the cards land in their slots so they're waiting when you return. The "Who we work for." heading does the same (`useSceneIntro(..., { once: true })`). Both flags live at module level, so they survive effect re-runs.
 - **One card anatomy for all eight:**
