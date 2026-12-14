@@ -135,6 +135,7 @@ The footer opens from the "Explore links & company info" cue on Get your free au
   - Opening: `engine.ts` raises the sheet (`power4.inOut`, 0.9s) while the strip morphs from an upward bulge to a flat line (1.05s), the mobile nav's bend turned vertical.
   - The footer's top corners stay square while bent, then round once flat. Columns rise in from 0.4s.
   - Closing: the sheet drops (0.65s, `power3.in`) and the bulge comes back.
+- **Seamless join:** the sheet casts one `drop-shadow` for the strip and the footer together. The footer has no shadow of its own (it used to shade the strip), no compositing layer of its own, and a flat top band in the strip's colour (tints sit low). Don't add a box-shadow or top tint to `.site-footer`.
 - Reduced motion (native flow) hides the strip.
 
 ## Responsive

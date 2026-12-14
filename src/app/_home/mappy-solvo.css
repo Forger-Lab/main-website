@@ -6386,10 +6386,13 @@ html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .st-co
    colour; engine.ts morphs it from an upward bulge to a straight line as the
    sheet lands (the mobile nav's bend, turned vertical). */
 .mappy-solvo-root .site-footer-layer { --footer-bend-h: clamp(56px, 11vh, 130px); --footer-top: #F4EFF4; }
+/* one silhouette: the shadow is cast by the sheet (bend + footer together), so
+   the footer never shades the strip above it and no seam shows between them */
 .mappy-solvo-root .site-footer-sheet {
   position: relative;
   z-index: 1;
   width: 100%;
+  filter: drop-shadow(0 -16px 36px rgba(8, 3, 14, 0.4));
   will-change: transform;
 }
 .mappy-solvo-root .site-footer-bend {
@@ -6400,18 +6403,20 @@ html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .st-co
   height: var(--footer-bend-h);
   overflow: visible;
   pointer-events: none;
-  filter: drop-shadow(0 -18px 30px rgba(20, 11, 30, 0.35));
 }
 .mappy-solvo-root .site-footer-bend path { fill: var(--footer-top); }
 .mappy-solvo-root .site-footer.site-footer {
   background:
-    radial-gradient(58% 70% at 14% 30%, rgba(201, 46, 174, 0.06) 0%, rgba(201, 46, 174, 0) 64%),
-    radial-gradient(54% 70% at 86% 32%, rgba(94, 63, 209, 0.07) 0%, rgba(94, 63, 209, 0) 66%),
-    linear-gradient(180deg, var(--footer-top) 0%, #F7F3EE 38%, #F7F3EE 100%);
+    /* tints sit low so the top band is exactly the strip's colour */
+    radial-gradient(50% 45% at 14% 70%, rgba(201, 46, 174, 0.06) 0%, rgba(201, 46, 174, 0) 70%),
+    radial-gradient(46% 45% at 86% 72%, rgba(94, 63, 209, 0.07) 0%, rgba(94, 63, 209, 0) 70%),
+    linear-gradient(180deg, var(--footer-top) 0px, var(--footer-top) 56px, #F7F3EE 280px);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border-top: 0;
-  box-shadow: 0 -22px 56px -16px rgba(20, 11, 30, 0.36);
+  box-shadow: none;
+  /* rides in the sheet's layer: a layer of its own can leave a hairline at the join */
+  will-change: auto;
 }
 .mappy-solvo-root .site-footer.site-footer::before { content: none; }
 .mappy-solvo-root .site-footer .site-footer-tagline { color: #3D3450; }
