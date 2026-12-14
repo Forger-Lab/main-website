@@ -527,105 +527,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   background: rgba(166, 31, 142, 0.22);
   border-color: rgba(242, 126, 222, 0.76);
   color: #F7F3EE;
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(12px, 2.2vh, 26px);
-  transform: translateX(-50%);
-  z-index: 4;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  padding: 6px 14px 2px;
-  border: 0;
-  background: transparent;
-  color: rgba(247, 243, 238, 0.82);
-  cursor: pointer;
-  opacity: 1;
-  animation: mappy-solvo-chevron-bounce 3.6s ease-in-out 1.4s infinite;
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  line-height: 1;
-  margin-bottom: -4px;
-  color: rgba(247, 243, 238, 0.82);
-  opacity: 1;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
-  width: 82px;
-  height: 42px;
-  fill: none;
-  stroke: rgba(247, 243, 238, 0.82);
-  stroke-width: 4.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.25));
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:hover span,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible span {
-  color: #FFFFFF;
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:hover svg,
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible svg {
-  stroke: #FFFFFF;
-}
-
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue:focus-visible {
-  outline: 2px solid #C92EAE;
-  outline-offset: 4px;
-  border-radius: 10px;
-}
-
-@keyframes mappy-solvo-chevron-bounce {
-
-  0%,
-  58%,
-  100% {
-    translate: 0 0;
-    opacity: 1;
-  }
-
-  68% {
-    translate: 0 10px;
-    opacity: 1;
-  }
-
-  76% {
-    translate: 0 0;
-    opacity: 1;
-  }
-
-  83% {
-    translate: 0 6px;
-    opacity: 1;
-  }
-
-  90% {
-    translate: 0 0;
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue,
-  html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
-    animation: none;
-  }
-}
-
-.mappy-solvo-root .solvo-flowchart-card {
+}.mappy-solvo-root .solvo-flowchart-card {
   width: 100%;
   padding: clamp(18px, 2.2vh, 24px);
   border-radius: 28px;
@@ -3036,17 +2938,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     height: 44px;
     min-height: 44px;
     border-radius: 14px;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
-    bottom: 8px;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
-    width: 64px;
-    height: 32px;
-  }
-}
+  }}
 
 @media (min-width: 961px) and (max-height: 780px) {
   html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .leads-platform-chip.is-top-1 {
@@ -3644,23 +3536,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .site-
     min-height: 40px;
     font-size: 13.5px;
     border-radius: 12px;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
-    bottom: 6px;
-    padding: 4px 10px 0;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
-    font-size: 11px;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
-    width: 48px;
-    height: 24px;
-  }
-
-  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
+  }html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="website"][data-website-view="intro"]>.story-inner {
     padding: 72px 18px 20px;
     row-gap: 10px;
   }
@@ -4320,47 +4196,7 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .story-beat.solvol
   font-size: 18px;
   line-height: 1.45;
   max-width: 34ch;
-}
-
-html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  margin: 8px auto 0;
-  padding: 6px 14px 2px;
-  border: 0;
-  background: transparent;
-  color: rgba(247, 243, 238, 0.82);
-  cursor: pointer;
-  opacity: 1;
-  animation: mappy-solvo-chevron-bounce 3.6s ease-in-out 1.4s infinite;
-}
-
-html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue span {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  line-height: 1;
-  margin-bottom: -4px;
-  color: rgba(247, 243, 238, 0.82);
-  opacity: 1;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-}
-
-html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="solvolab"] .solvolab-scroll-cue svg {
-  width: 72px;
-  height: 38px;
-  fill: none;
-  stroke: rgba(247, 243, 238, 0.82);
-  stroke-width: 4.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.25));
-}
-
-html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .solvo-flowchart-card {
+}html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .solvo-flowchart-card {
   width: min(100%, 760px);
   margin-inline: auto;
 }
@@ -6074,6 +5910,118 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-
   letter-spacing: 0.06em;
 }
 
+/* ---- one card anatomy for all eight (consistency pass).
+   A fixed mark slot sized by height, not by the logo's width, so square marks
+   (ArchiTech, ACET, Bukhari) read as large as wide wordmarks (Vigilant, noon).
+   The two non-client cards fill the same slot: four markets' flags, and our
+   own mark for "Ideal Fit". Title is one line (it shrinks to the card, never
+   wraps), the stat always reserves two lines, so every summary starts on the
+   same baseline across the row. */
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card.cd-front {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-logo-row {
+  --mark-h: clamp(26px, min(2.5vw, 3.9vh), 38px);
+  height: var(--mark-h);
+  margin-bottom: clamp(10px, 1.6vh, 16px);
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-mark {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-logo-img {
+  height: 100%;
+  width: auto;
+  max-width: min(128px, 44cqi);
+  object-fit: contain;
+  object-position: left center;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-wordmark {
+  font-size: calc(var(--mark-h) * 0.55);
+  line-height: 1;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  white-space: nowrap;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-flag {
+  display: block;
+  height: 1.15em;
+  width: auto;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(26, 19, 40, 0.12);
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-badge-flags {
+  display: inline-flex;
+}
+/* UK & Ireland: the two flags overlap like stacked cards */
+.mappy-solvo-root [data-story-overlay="clients"] .physics-badge-flags .physics-flag + .physics-flag {
+  margin-left: -0.45em;
+  box-shadow: 0 0 0 1px rgba(26, 19, 40, 0.12), -1.5px 0 0 #F7F3EE;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.45vw, 7px);
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row .physics-flag {
+  height: calc(var(--mark-h) * 0.58);
+  border-radius: 3px;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card h3 {
+  font-size: min(clamp(15px, min(1.3vw, 2.2vh), 22px), 6.9cqi);
+  white-space: nowrap;
+}
+html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .physics-stat {
+  line-height: 1.3;
+  min-height: 2.6em;
+}
+.mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row .physics-flag { flex: none; }
+/* narrow cards (phones): the market badge becomes flag-only so the logo keeps
+   its room; the name stays for screen readers and as the badge's tooltip.
+   The five-flag row overlaps like a fanned hand to fit. */
+@container (max-width: 230px) {
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-badge-text.is-market {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row { gap: 0; }
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row .physics-flag { height: calc(var(--mark-h) * 0.58); }
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-logo-row {
+    --mark-h: 20px;
+    margin-bottom: 5px;
+  }
+  /* five flags already say "Global Reach"; on a narrow card they say it alone */
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-badge.is-reach { display: none; }
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-flag-row .physics-flag + .physics-flag {
+    margin-left: -4px;
+    box-shadow: 0 0 0 1px rgba(26, 19, 40, 0.12), -1.5px 0 0 #FFFFFF;
+  }
+  .mappy-solvo-root [data-story-overlay="clients"] .physics-logo-img { max-width: 62cqi; }
+  /* legibility beats one-line titles at this size */
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .feature-card h3 {
+    font-size: 12.5px;
+    white-space: normal;
+  }
+  html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="clients"] .story-beat[data-beat="clients-cards"] .physics-stat {
+    min-height: 0;
+    line-height: 1.2;
+  }
+}
+
 /* ---- Who we work for: brand-violet stage (was light beige) ----------------
    Depth like the other coloured stages: a warm pink pool low centre where the
    deck rises and the waves fan out from, an orchid lift top-left behind the
@@ -6430,3 +6378,4 @@ html.mobile-cinematic-mode .mappy-solvo-root .site-footer-bend { display: none; 
   will-change: transform;
   transform-origin: 50% 60%;
 }
+

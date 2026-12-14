@@ -17,6 +17,8 @@ import { MARK_CENTER, MARK_DEFS, MARK_PARTS, MARK_VIEWBOX } from "./loaderMark";
  * client-side navigation.
  */
 const ORIGIN = `${MARK_CENTER.x} ${MARK_CENTER.y}`;
+const INTRO_SPEED = 1.65;
+const FLIGHT_SPEED = 1.3;
 
 export default function SiteLoader() {
   const [done, setDone] = useState(false);
@@ -31,6 +33,7 @@ export default function SiteLoader() {
 
     const q = gsap.utils.selector(root);
     const bg = q(".site-loader__bg");
+    const glow = q(".site-loader__glow");
     const svg = root.querySelector<SVGSVGElement>(".site-loader__mark")!;
     const spin = q(".ldr-spin");
     const orb = q(".ldr-orb");
@@ -59,6 +62,7 @@ export default function SiteLoader() {
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       gsap.set([orb, arms, dots], { autoAlpha: 1 });
+      gsap.set(glow, { opacity: 1 });
       current = gsap
         .timeline({ onComplete: finish })
         .add(showHeader, 0.5)
@@ -76,11 +80,15 @@ export default function SiteLoader() {
     gsap.set(dots, { autoAlpha: 0, scale: 0, transformOrigin: "50% 50%" });
     gsap.set(spin, { rotation: 0, svgOrigin: ORIGIN });
 
-    const intro = gsap.timeline({ delay: 0.25, onComplete: () => land() });
+    // Played faster than authored (INTRO_SPEED / FLIGHT_SPEED) so the site feels
+    // quicker to load; the beats and their spacing stay the same.
+    const intro = gsap.timeline({ delay: 0.1, onComplete: () => land() }).timeScale(INTRO_SPEED);
     current = intro;
 
-    // 1. Small ball pops up in the centre.
+    // 1. Small ball pops up in the centre, the afterglow blooming behind it.
+    gsap.set(glow, { scale: 0.35, opacity: 0 });
     intro.to(orb, { autoAlpha: 1, scale: 1, duration: 0.55, ease: "back.out(2.4)" });
+    intro.to(glow, { scale: 0.85, opacity: 0.85, duration: 1.1, ease: "power2.out" }, 0);
 
     // 2–4. Top arm, bottom-right arm, then the left arm.
     arms.forEach((arm, i) => {
@@ -100,6 +108,8 @@ export default function SiteLoader() {
 
     // 6. One full rotation around the orb.
     intro.to(spin, { rotation: 360, duration: 1.1, ease: "power3.inOut" }, "+=0.1");
+    // the glow swells with the spin, peaking as the mark leaves
+    intro.to(glow, { scale: 1.08, opacity: 1, duration: 1.1, ease: "sine.inOut" }, "<");
 
     // ---- Act 2: fly into the header ---------------------------------------
     // Measured only now, after fonts and layout have settled.
@@ -113,6 +123,7 @@ export default function SiteLoader() {
           .timeline({ onComplete: finish })
           .add(showHeader)
           .to(svg, { scale: 0.85, autoAlpha: 0, duration: 0.45, ease: "power2.in" })
+          .to(glow, { opacity: 0, scale: 1.25, duration: 0.5 }, 0)
           .to(bg, { autoAlpha: 0, duration: 0.6 }, "-=0.2");
         return;
       }
@@ -132,6 +143,7 @@ export default function SiteLoader() {
           finish();
         },
       });
+      flight.timeScale(FLIGHT_SPEED);
       current = flight;
 
       // The mark glides to the logo slot while the backdrop clears.
@@ -147,7 +159,9 @@ export default function SiteLoader() {
           },
           0,
         )
-        .to(bg, { autoAlpha: 0, duration: 0.9, ease: "power2.inOut" }, 0.2);
+        .to(bg, { autoAlpha: 0, duration: 0.9, ease: "power2.inOut" }, 0.2)
+        // the afterglow opens out and dissolves as the stage clears
+        .to(glow, { scale: 1.35, opacity: 0, duration: 0.8, ease: "power2.out" }, 0);
 
       // Meanwhile the bar drops in from above the screen, settling before touchdown.
       if (bar && barRect) {
@@ -207,6 +221,7 @@ export default function SiteLoader() {
   return (
     <div ref={rootRef} className="site-loader" role="status" aria-label="Loading SolvoLab">
       <div className="site-loader__bg" />
+      <div className="site-loader__glow" aria-hidden="true" />
       <svg
         className="site-loader__mark"
         xmlns="http://www.w3.org/2000/svg"

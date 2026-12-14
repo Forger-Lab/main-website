@@ -57,10 +57,15 @@ type Options = {
   /** max media tilt in degrees around the y and x axes */
   mediaTiltY?: number;
   mediaTiltX?: number;
+  /** play the entrance only on the first visit; later visits find the scene already in place */
+  once?: boolean;
 };
 
+// scenes whose `once` entrance has finished; module level, so it outlives effect re-runs
+const introDone = new Set<string>();
+
 export function useSceneIntro(ref: RefObject<HTMLElement | null>, id: string, opts: Options = {}) {
-  const { field = 160, lift = 8, tilt = 6, mediaTiltY = 9, mediaTiltX = 6 } = opts;
+  const { field = 160, lift = 8, tilt = 6, mediaTiltY = 9, mediaTiltX = 6, once = false } = opts;
 
   useEffect(() => {
     const el = ref.current;
@@ -124,6 +129,7 @@ export function useSceneIntro(ref: RefObject<HTMLElement | null>, id: string, op
         onComplete: () => {
           split?.revert();
           split = null;
+          if (once) introDone.add(id);
           settled();
         },
       });
@@ -145,7 +151,7 @@ export function useSceneIntro(ref: RefObject<HTMLElement | null>, id: string, op
     const mine = (e: Event) => (e as CustomEvent<{ id?: string }>).detail?.id === id;
     const onArrive = (e: Event) => {
       if (!mine(e) || !cinematic() || reduce) return;
-      if ((e as CustomEvent<{ instant?: boolean }>).detail?.instant) {
+      if ((e as CustomEvent<{ instant?: boolean }>).detail?.instant || (once && introDone.has(id))) {
         arrived = true;
         setFinal();
         settled();
@@ -156,13 +162,23 @@ export function useSceneIntro(ref: RefObject<HTMLElement | null>, id: string, op
       play();
     };
     const onLeave = (e: Event) => {
-      if (mine(e) && cinematic() && !reduce) setPre();
+      if (!mine(e) || !cinematic() || reduce) return;
+      if (once && entrance && !introDone.has(id)) {
+        // left mid-entrance: finish it, so the next visit finds it in place
+        introDone.add(id);
+        setFinal();
+        arrived = false;
+        return;
+      }
+      if (!(once && introDone.has(id))) setPre();
+      else arrived = false;
     };
     document.addEventListener("mappy:scene-arrive", onArrive);
     document.addEventListener("mappy:scene-leave", onLeave);
 
     // The engine adds .cinematic-mode in its own effect (after ours), so wait a frame.
     const raf = requestAnimationFrame(() => {
+      if (once && introDone.has(id)) return;
       if (cinematic() && !reduce && el.closest<HTMLElement>("[data-story-overlay]")?.hidden) setPre();
     });
 
@@ -219,5 +235,5 @@ export function useSceneIntro(ref: RefObject<HTMLElement | null>, id: string, op
       split?.revert();
       gsap.killTweensOf([...words, ...chars, title, ...(lede ? [lede] : []), ...media]);
     };
-  }, [ref, id, field, lift, tilt, mediaTiltY, mediaTiltX]);
+  }, [ref, id, field, lift, tilt, mediaTiltY, mediaTiltX, once]);
 }

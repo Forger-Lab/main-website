@@ -3,7 +3,13 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import AE from "country-flag-icons/react/3x2/AE";
+import GB from "country-flag-icons/react/3x2/GB";
+import IE from "country-flag-icons/react/3x2/IE";
+import PK from "country-flag-icons/react/3x2/PK";
+import SA from "country-flag-icons/react/3x2/SA";
 import { Draggable, gsap, setupGsap } from "@/lib/gsap";
+import type { Market } from "@/lib/cases";
 import { SITE_MARK_PATH } from "@/lib/site";
 import { CLIENT_PHYSICS_CARDS, type PhysicsClientCard } from "./data";
 import { SceneTitle, useSceneIntro, type TitleWord } from "./SceneTitle";
@@ -27,21 +33,47 @@ import { SceneTitle, useSceneIntro, type TitleWord } from "./SceneTitle";
 
 const TITLE: TitleWord[][] = [[{ text: "Who" }, { text: "we" }, { text: "work", accent: true }, { text: "for.", accent: true }]];
 
+type FlagIcon = typeof GB;
+const MARKET_FLAGS: Record<Market, { Flag: FlagIcon; name: string }[]> = {
+  "UK & Ireland": [{ Flag: GB, name: "United Kingdom" }, { Flag: IE, name: "Ireland" }],
+  "Saudi Arabia": [{ Flag: SA, name: "Saudi Arabia" }],
+  UAE: [{ Flag: AE, name: "United Arab Emirates" }],
+  Pakistan: [{ Flag: PK, name: "Pakistan" }],
+};
+const ALL_FLAGS = Object.values(MARKET_FLAGS).flat();
+
+function Flags({ flags, className }: { flags: { Flag: FlagIcon; name: string }[]; className: string }) {
+  return (
+    <span className={className} aria-hidden="true">
+      {flags.map(({ Flag, name }) => (
+        <Flag key={name} className="physics-flag" />
+      ))}
+    </span>
+  );
+}
+
+/** Every card has the same anatomy: a fixed mark slot and a badge on the top
+ *  row, a one-line title, a two-line stat, then the summary. */
 function CardFront({ card }: { card: PhysicsClientCard }) {
+  let mark: React.ReactNode;
+  if (card.logo?.src) {
+    mark = <Image src={card.logo.src} alt={card.logo.alt} width={120} height={34} sizes="140px" className="physics-logo-img" />;
+  } else if (card.logo) {
+    mark = <span className="physics-wordmark">{card.logo.text?.main}</span>;
+  } else if (card.id === "markets") {
+    mark = <Flags flags={ALL_FLAGS} className="physics-flag-row" />;
+  } else {
+    mark = <img src={SITE_MARK_PATH} alt="" width={38} height={34} className="physics-logo-img physics-logo-own" draggable={false} />;
+  }
   return (
     <article className="cd-face cd-front feature-card physics-client-card">
-      {card.logo ? (
-        <div className="physics-logo-row">
-          {card.logo.src ? (
-            <Image src={card.logo.src} alt={card.logo.alt} width={88} height={22} sizes="110px" className="physics-logo-img" />
-          ) : (
-            <span className="physics-wordmark">{card.logo.text?.main}</span>
-          )}
-          <span className="physics-badge">{card.market}</span>
-        </div>
-      ) : (
-        <span className="physics-badge">{card.badge}</span>
-      )}
+      <div className="physics-logo-row">
+        <span className="physics-mark">{mark}</span>
+        <span className={card.id === "markets" ? "physics-badge is-reach" : "physics-badge"} title={card.market}>
+          {card.market && <Flags flags={MARKET_FLAGS[card.market]} className="physics-badge-flags" />}
+          <span className={card.market ? "physics-badge-text is-market" : "physics-badge-text"}>{card.market ?? card.badge}</span>
+        </span>
+      </div>
       <h3>{card.name}</h3>
       <strong className="physics-stat">{card.stat}</strong>
       <p>{card.summary}</p>
@@ -49,6 +81,9 @@ function CardFront({ card }: { card: PhysicsClientCard }) {
     </article>
   );
 }
+
+// Survives effect re-runs (hot reload, strict mode): once dealt, always dealt this page load.
+let dealtThisLoad = false;
 
 function useDeal(root: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -68,7 +103,7 @@ function useDeal(root: React.RefObject<HTMLDivElement | null>) {
     const mid = (n - 1) / 2;
 
     let deal: gsap.core.Timeline | null = null;
-    let dealt = false;
+    let dealt = dealtThisLoad;
     let drags: Draggable[] = [];
     const returns = new Map<HTMLElement, gsap.core.Timeline>();
 
@@ -95,7 +130,7 @@ function useDeal(root: React.RefObject<HTMLDivElement | null>) {
       killAll();
       gsap.set(cards, { clearProps: "all" });
       gsap.set(slots, { clearProps: "zIndex" });
-      dealt = true;
+      dealt = dealtThisLoad = true;
     };
 
     const enableDrag = () => {
@@ -176,7 +211,7 @@ function useDeal(root: React.RefObject<HTMLDivElement | null>) {
         onComplete: () => {
           gsap.set(slots, { clearProps: "zIndex" });
           gsap.set(cards, { clearProps: "transform,rotation,rotationX,rotationY,scale,x,y" });
-          dealt = true;
+          dealt = dealtThisLoad = true;
           enableDrag();
         },
       });
@@ -226,18 +261,23 @@ function useDeal(root: React.RefObject<HTMLDivElement | null>) {
 
     // ---- cue from the engine
     const mine = (e: Event) => (e as CustomEvent<{ id?: string }>).detail?.id === "clients";
+    // The deal plays once per visit. Coming back (from either side) finds the
+    // cards already on the table; leaving mid-deal lands them where they belong.
     const onArrive = (e: Event) => {
-      if (!mine(e)) return;
+      if (!mine(e) || dealt) return;
       if (!cinematic() || reduce) return setFinal();
       play();
     };
     const onLeave = (e: Event) => {
-      if (mine(e) && cinematic() && !reduce) setPre();
+      if (!mine(e) || dealt || !deal) return;
+      setFinal();
+      enableDrag();
     };
     document.addEventListener("mappy:scene-arrive", onArrive);
     document.addEventListener("mappy:scene-leave", onLeave);
+    if (dealt) enableDrag();
     const raf = requestAnimationFrame(() => {
-      if (cinematic() && !reduce && el.closest<HTMLElement>("[data-story-overlay]")?.hidden) setPre();
+      if (!dealt && cinematic() && !reduce && el.closest<HTMLElement>("[data-story-overlay]")?.hidden) setPre();
     });
 
     // ---- hover: rack focus, lift, tilt toward the cursor, sheen
@@ -296,7 +336,7 @@ function useDeal(root: React.RefObject<HTMLDivElement | null>) {
 
 export default function ClientsScene() {
   const root = useRef<HTMLDivElement>(null);
-  useSceneIntro(root, "clients");
+  useSceneIntro(root, "clients", { once: true });
   useDeal(root);
 
   return (

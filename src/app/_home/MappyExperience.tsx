@@ -688,18 +688,6 @@ export default function MappyExperience() {
 
                 <HeroCard />
 
-                <button
-                  type="button"
-                  className="solvolab-scroll-cue"
-                  data-scene="website"
-                  data-scroll-next="true"
-                  aria-label="Scroll to explore SolvoLab"
-                >
-                  <span>Scroll</span>
-                  <svg viewBox="0 0 56 30" aria-hidden="true">
-                    <path d="M6 6L28 24L50 6" />
-                  </svg>
-                </button>
               </div>
             </div>
 

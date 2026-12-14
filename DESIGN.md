@@ -77,6 +77,17 @@ The three "Show up at the right moment" cards are a pile on a table, not a carou
 - **Pile pose:** the top card is nearly straight, so it stays readable. Cards underneath sit 12px higher per depth, slightly smaller and more rotated, so their edges peek out.
 - The engine treats each throw as one beat (`leadTimer` 560ms). Swipes during a throw are queued. Reduced motion keeps the plain CSS stack.
 
+### Who we work for: the deal, once
+- **The deal plays once per page load** (`useDeal` in ClientsScene.tsx). Coming back from either side, the cards are already on the table: no re-deal and no fade. If you leave mid-deal, the cards land in their slots so they're waiting when you return. The "Who we work for." heading does the same (`useSceneIntro(..., { once: true })`). Both flags live at module level, so they survive effect re-runs.
+- **One card anatomy for all eight:**
+  - Top row: a fixed-height **mark slot** on the left and a **badge** on the right. Logos are sized by height (`--mark-h`, 26–38px), never by width, so square marks (ArchiTech, ACET, Bukhari) read as large as wide wordmarks (Vigilant, noon).
+  - The two non-client cards fill the same slot. "Global Reach" shows the five market flags; "Ideal Fit" shows our own mark.
+  - Below that: a title on one line (it shrinks with the card, `6.9cqi`, and never wraps on desktop), then a stat that always reserves two lines. Every summary in a row starts on the same baseline.
+- **Market badges carry flags** (`country-flag-icons`, 3×2):
+  - UK & Ireland gets two overlapping flags.
+  - On narrow cards (container ≤230px) the badge shows only the flag; the country name stays for screen readers and as a tooltip. The "Global Reach" badge drops there, because its flags already say it.
+  - On narrow cards titles wrap at a readable 12.5px; legibility beats one-line titles on phones.
+
 ### Scroll model
 
 The home page doesn't scroll natively: `engine.ts` keeps it at one screen and
@@ -164,7 +175,7 @@ The cinematic engine runs at every width (the native-flow mobile mode is only fo
 
 | Scene | State |
 |---|---|
-| Intro loader → nav | Done. Logo assembles, flies into the nav; bar drops, wordmark slides out, CTA + menu items stagger in. |
+| Intro loader → nav | Done. Logo assembles over a magenta→violet **afterglow** (blooms with the orb, swells on the spin, opens out and dissolves as the stage clears), then flies into the nav; bar drops, wordmark slides out, CTA + menu items stagger in. Played at `INTRO_SPEED` 1.65× / `FLIGHT_SPEED` 1.3× of the authored timings so the site feels quicker to load. |
 | Hero | Done (North Star). |
 | Website | On tokens: dark stage, Sansation heading, own waves, rack-focus entrance, cursor ripple and screen tilt, scrubbed intro → CTA. The showcase GIF still has a light background baked in. |
 | Get found (leads) | On tokens: magenta stage with depth, Sansation heading (plum accent), own waves, rack-focus entrance, sticky chips, hybrid intro → deck hand-off. The lead cards are still white (fine on pink; revisit). |

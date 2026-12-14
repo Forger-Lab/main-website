@@ -324,7 +324,23 @@ p { margin: 0; }
   inset: 0;
   background: radial-gradient(ellipse at center, #1d1130 0%, var(--hero-dark) 70%);
 }
+/* Afterglow behind the mark: a magenta core bleeding into violet, so the mark
+   sits on light instead of a flat dark field. Blooms with the orb, swells on
+   the spin, clears with the backdrop. */
+.site-loader__glow {
+  grid-area: 1 / 1;
+  width: clamp(300px, 64vmin, 680px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 200, 238, 0.55) 0%, rgba(244, 0, 150, 0.42) 14%, rgba(201, 46, 174, 0.28) 30%, rgba(141, 0, 186, 0.18) 48%, transparent 70%);
+  filter: blur(18px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
 .site-loader__mark {
+  grid-area: 1 / 1;
   position: relative;
   width: clamp(96px, 16vmin, 168px);
   height: auto;
