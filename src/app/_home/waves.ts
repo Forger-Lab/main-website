@@ -210,3 +210,193 @@ export const LEADS_WAVES: WaveVariant = {
     },
   ],
 };
+
+const SPARK_LILAC: Stop[] = [
+  [0, "#FFFFFF", 0],
+  [0.25, "#FFFFFF", 0.95],
+  [0.75, "#FFE6F7", 0.9],
+  [1, "#FFFFFF", 0],
+];
+
+/**
+ * Deliver faster — "work runs through on its own". A vertical lane, a
+ * direction no other scene uses: routine work pours in from the top edge and
+ * disappears behind the to-do list, then leaves "done" out of its bottom and
+ * runs off the bottom edge. Incoming is light lavender, outgoing is the warmer
+ * orchid-pink of a ticked box. The intake narrows into the list, the output
+ * fans back out, so the list reads as the machine in the middle.
+ */
+export const AUTOMATE_WAVES: WaveVariant = {
+  speed: 0.00028,
+  drift: [14, 22],
+  focus: { cx: 985, cy: 458, rx: 520, ry: 360, color: "#FFFFFF", opacity: 0.12 },
+  ribbons: [
+    {
+      // intake: top edge → into the top of the list
+      P0: [1010, -90],
+      P1: [1050, 90],
+      P2: [950, 170],
+      P3: [985, 300],
+      lines: 13,
+      width: [320, 60],
+      amp: 34,
+      freq: 1.1,
+      stops: [
+        [0, "#FFFFFF", 0],
+        [0.18, "#E6B8FF", 0.55],
+        [0.6, "#FFFFFF", 0.62],
+        [0.9, "#FFFFFF", 0],
+      ],
+      sparkStops: SPARK_LILAC,
+      sparks: [2, 6, 10],
+    },
+    {
+      // output: out of the bottom of the list → bottom edge
+      P0: [985, 610],
+      P1: [1015, 730],
+      P2: [930, 820],
+      P3: [965, 1000],
+      lines: 13,
+      width: [60, 340],
+      amp: 30,
+      freq: 1.0,
+      stops: [
+        [0, "#FFC9EE", 0],
+        [0.14, "#FFC9EE", 0],
+        [0.34, "#F8A6DD", 0.6],
+        [0.74, "#E6B8FF", 0.5],
+        [1, "#E6B8FF", 0],
+      ],
+      sparkStops: SPARK_LILAC,
+      sparks: [3, 7, 11],
+    },
+  ],
+};
+
+/**
+ * Who we work for — "the deal". Every other scene converges or runs across;
+ * this one *diverges*: three ribbons fan out from one point just below the
+ * bottom-centre edge (where the deck rises from) to the two upper corners and
+ * straight up the middle, like a hand of cards opening. They draw in from that
+ * point outward, so the lines open with the deal. Behind the card grid they
+ * only show in the gutters, like a pattern on the table.
+ */
+export const CLIENTS_WAVES: WaveVariant = {
+  speed: 0.00024,
+  drift: [22, 14],
+  focus: { cx: 720, cy: 860, rx: 620, ry: 320, color: "#F062C0", opacity: 0.22 },
+  ribbons: [
+    {
+      // to the upper-left corner
+      P0: [700, 960],
+      P1: [520, 700],
+      P2: [180, 520],
+      P3: [-140, 90],
+      lines: 12,
+      width: [50, 360],
+      amp: 30,
+      freq: 1.15,
+      stops: [
+        [0, "#FFC9EE", 0],
+        [0.16, "#FFC9EE", 0.6],
+        [0.55, "#E6B8FF", 0.5],
+        [0.92, "#FFFFFF", 0],
+      ],
+      sparkStops: SPARK_LILAC,
+      sparks: [2, 6, 9],
+    },
+    {
+      // straight up the middle, leaning a touch right
+      P0: [720, 960],
+      P1: [740, 640],
+      P2: [690, 360],
+      P3: [760, -120],
+      lines: 9,
+      width: [40, 260],
+      amp: 26,
+      freq: 1.0,
+      stops: [
+        [0, "#FFFFFF", 0],
+        [0.18, "#FFE3F6", 0.45],
+        [0.6, "#E6B8FF", 0.32],
+        [0.9, "#E6B8FF", 0],
+      ],
+      sparkStops: SPARK_LILAC,
+      sparks: [4],
+    },
+    {
+      // to the upper-right corner
+      P0: [740, 960],
+      P1: [920, 700],
+      P2: [1260, 520],
+      P3: [1580, 90],
+      lines: 12,
+      width: [50, 360],
+      amp: 30,
+      freq: 1.15,
+      stops: [
+        [0, "#FFC9EE", 0],
+        [0.16, "#FFC9EE", 0.6],
+        [0.55, "#E6B8FF", 0.5],
+        [0.92, "#FFFFFF", 0],
+      ],
+      sparkStops: SPARK_LILAC,
+      sparks: [3, 7, 10],
+    },
+  ],
+};
+
+/**
+ * Get your free audit — "afterglow". The closing scene sets like a sun:
+ * instead of ribbons travelling to a point, two wide arcs span the whole frame
+ * low down, edge to edge, like a horizon line with a glow rising behind it.
+ * An outer lilac arch and an inner, warmer pink one; both fade out at the edges
+ * and are brightest at the crest. No other scene uses an edge-to-edge arch.
+ */
+export const START_WAVES: WaveVariant = {
+  speed: 0.00022,
+  drift: [18, 10],
+  focus: { cx: 720, cy: 960, rx: 820, ry: 380, color: "#F40096", opacity: 0.3 },
+  ribbons: [
+    {
+      // outer arch: lilac, crest around y 640
+      P0: [-160, 860],
+      P1: [300, 520],
+      P2: [1140, 520],
+      P3: [1600, 860],
+      lines: 14,
+      width: [200, 200],
+      amp: 22,
+      freq: 1.6,
+      stops: [
+        [0, "#B374DE", 0],
+        [0.2, "#B374DE", 0.5],
+        [0.5, "#E6B8FF", 0.7],
+        [0.8, "#B374DE", 0.5],
+        [1, "#B374DE", 0],
+      ],
+      sparkStops: SPARK_PINK,
+      sparks: [3, 7, 11],
+    },
+    {
+      // inner arch: warmer, lower, the glow's edge
+      P0: [120, 1000],
+      P1: [460, 700],
+      P2: [980, 700],
+      P3: [1320, 1000],
+      lines: 11,
+      width: [130, 130],
+      amp: 18,
+      freq: 1.4,
+      stops: [
+        [0, "#F062C0", 0],
+        [0.22, "#F062C0", 0.55],
+        [0.5, "#FFC9EE", 0.75],
+        [0.78, "#F062C0", 0.55],
+        [1, "#F062C0", 0],
+      ],
+      sparkStops: SPARK_PINK,
+      sparks: [2, 5, 8],
+    },
+  ],
+};

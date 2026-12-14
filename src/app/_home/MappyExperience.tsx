@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,18 +7,18 @@ import HeroWaves from "./HeroWaves";
 import SectionWaves from "./SectionWaves";
 import WebsiteScene from "./WebsiteScene";
 import LeadsScene from "./LeadsScene";
-import { LEADS_WAVES, WEBSITE_WAVES } from "./waves";
+import { AUTOMATE_WAVES, CLIENTS_WAVES, LEADS_WAVES, START_WAVES, WEBSITE_WAVES } from "./waves";
 import HeroCard from "./HeroCard";
 import "./tokens.css";
 import "./mappy-solvo.css";
 import {
   CHAPTER_META,
-  CLIENT_LOGO_ITEMS,
   LEAD_CARDS,
   type LeadCardSpec,
 } from "./data";
-import GravityPlayground from "./GravityPlayground";
-import { AutomateShowcase } from "./AutomateShowcase";
+import ClientsScene from "./ClientsScene";
+import StartScene from "./StartScene";
+import AutomateScene from "./AutomateScene";
 import { initMappyExperience } from "./engine";
 import { CASES, MARKETS } from "@/lib/cases";
 import { SERVICES } from "@/lib/services";
@@ -322,57 +321,6 @@ function LeadDeck() {
   );
 }
 
-function AutomateTodoGif() {
-  const [started, setStarted] = useState(false);
-  const figureRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (started) return;
-
-    const onActive = (event: Event) => {
-      if ((event as CustomEvent<{ active: boolean }>).detail?.active) {
-        setStarted(true);
-      }
-    };
-
-    document.addEventListener("mappy:automate-intro-active", onActive);
-
-    const el = figureRef.current;
-    const io = el
-      ? new IntersectionObserver(
-          (entries, observer) => {
-            if (!document.documentElement.classList.contains("mobile-cinematic-mode")) return;
-            if (entries.some((entry) => entry.isIntersecting)) {
-              setStarted(true);
-              observer.disconnect();
-            }
-          },
-          { threshold: 0.25 }
-        )
-      : null;
-    if (el && io) io.observe(el);
-
-    return () => {
-      document.removeEventListener("mappy:automate-intro-active", onActive);
-      io?.disconnect();
-    };
-  }, [started]);
-
-  return (
-    <figure ref={figureRef} className="automate-todo-media">
-      <img
-        src={started ? "/gifs/todo.gif" : "/gifs/todo-poster.png"}
-        alt="Animation of a daily to-do list of routine tasks being checked off automatically"
-        width={1152}
-        height={566}
-        loading={started ? "eager" : "lazy"}
-        decoding="async"
-        draggable={false}
-      />
-    </figure>
-  );
-}
-
 function AuditInlineForm({
   variant = "default",
   source = "Homepage — Free Audit CTA",
@@ -516,7 +464,7 @@ function AuditInlineForm({
         ref={turnstileRef}
         enabled={turnstileEnabled}
         className={`audit-inline-turnstile${pillClass}`}
-        theme="light"
+        theme="dark"
         appearance={variant === "pill" ? "interaction-only" : "always"}
         action={variant === "pill" ? "home_website_audit" : "home_start_audit"}
         onVerify={(token) => {
@@ -682,27 +630,8 @@ export default function MappyExperience() {
                 } as React.CSSProperties
               }
             >
-              <div className="story-inner">
-                <div className="story-beat" data-beat="automate-1">
-                  <h2>
-                    Some things shouldn&apos;t need doing twice.
-                    <br />
-                    More business shouldn&apos;t mean more chaos.
-                  </h2>
-                  <p className="story-sub">
-                    From everyday administrative tasks to customer enquiries and follow-ups, we find ways to get routine
-                    work done without constantly involving your team.
-                  </p>
-                </div>
-
-                <div className="story-beat" data-beat="automate-stage">
-                  <AutomateTodoGif />
-                </div>
-
-                <div className="story-beat" data-beat="automate-showcase">
-                  <AutomateShowcase />
-                </div>
-              </div>
+              <SectionWaves variant={AUTOMATE_WAVES} />
+              <AutomateScene />
             </div>
 
             {/* Chapter 5: Who We Work For (Matter.js Physics Cards) */}
@@ -719,14 +648,8 @@ export default function MappyExperience() {
                 } as React.CSSProperties
               }
             >
-              <div className="story-inner">
-                <div className="story-beat" data-beat="clients-1">
-                  <h2>Who we work for.</h2>
-                </div>
-                <div className="story-beat" data-beat="clients-cards">
-                  <GravityPlayground />
-                </div>
-              </div>
+              <SectionWaves variant={CLIENTS_WAVES} />
+              <ClientsScene />
             </div>
 
             {/* Chapter 6: Final CTA — Get Your Free Audit */}
@@ -743,65 +666,8 @@ export default function MappyExperience() {
                 } as React.CSSProperties
               }
             >
-              <div className="story-inner">
-                <div className="story-beat" data-beat="start-1">
-                  <h2>Ready to see where growth is leaking?</h2>
-                </div>
-                <div className="story-beat" data-beat="start-2">
-                  <p>UK &amp; Ireland · Saudi Arabia · UAE · Pakistan — one small team from first click to internal ops.</p>
-                </div>
-                <div className="story-beat" data-beat="start-card">
-                  <div className="price-panel legal-panel">
-                    <h3>Get your free Site &amp; Workflow Audit.</h3>
-                    <p>
-                      Drop your work email below. We&apos;ll review your search visibility, lead handling, and
-                      internal bottlenecks and send back what we&apos;d fix first — within 1 business day.
-                    </p>
-                    <AuditInlineForm source="Homepage — Free Audit CTA" deferUntil="start" />
-                    <div className="clients-strip-row" aria-label="Clients we have grown">
-                      {CLIENT_LOGO_ITEMS.map((item) => (
-                        <Link key={item.slug} href={`/work/${item.slug}`} title={`${item.name} (${item.market})`}>
-                          {item.logo.src ? (
-                            <Image
-                              src={item.logo.src}
-                              alt={item.logo.alt}
-                              width={96}
-                              height={28}
-                              sizes="96px"
-                              style={{ width: "auto", height: "auto", maxHeight: 28 }}
-                            />
-                          ) : (
-                            <span className="clients-strip-wordmark">{item.logo.text?.main}</span>
-                          )}
-                        </Link>
-                      ))}
-                    </div>
-                    <div className="audit-panel-foot">
-                      <span>Free, no obligation · Plain English</span>
-                      <Link href="/work">See all case studies →</Link>
-                    </div>
-                  </div>
-                </div>
-                <div className="story-beat" data-beat="start-footer-cue">
-                  <button
-                    type="button"
-                    className="start-footer-cue"
-                    data-footer-open="true"
-                    aria-label="Open site footer and navigation links"
-                  >
-                    <span>Explore links &amp; company info</span>
-                    <svg viewBox="0 0 20 12" fill="none" aria-hidden="true">
-                      <path
-                        d="M2 2.5L10 9.5L18 2.5"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              </div>
+              <SectionWaves variant={START_WAVES} />
+              <StartScene form={<AuditInlineForm source="Homepage — Free Audit CTA" deferUntil="start" />} />
             </div>
 
           </div>

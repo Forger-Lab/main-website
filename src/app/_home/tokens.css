@@ -62,6 +62,10 @@
   --sl-heading-track: -0.01em;
   --sl-heading-measure: 16ch;
 
+  /* View heading inside a scene, sitting above dense content (bento, deck)
+     where a full section heading would crowd it out. Same voice, one step down. */
+  --sl-subheading-size: min(clamp(28px, 2.9vw, 46px), 5vh);
+
   /* Supporting copy — smaller than you'd think, open leading. */
   --sl-lede-size: min(clamp(16px, 1.3vw, 20px), 2.45vh);
   --sl-lede-lh: 1.6;
@@ -86,6 +90,9 @@
   --sl-pad-x: clamp(28px, 5vw, 88px);
   --sl-pad-top: max(var(--nav-safe-top, 84px), 8dvh);
   --sl-pad-bottom: max(60px, 7.5dvh);
+  /* extra air between the nav and a heading that sits at the top of its frame
+     (scenes whose content isn't vertically centred, e.g. Who we work for) */
+  --sl-head-air: clamp(16px, 4.5vh, 56px);
 
   /* ---- Surfaces ---------------------------------------------------------- */
   --sl-card-radius: 28px;
@@ -119,6 +126,7 @@
   :root {
     --sl-display-size: clamp(38px, 6.8vw, 60px);
     --sl-heading-size: clamp(34px, 6vw, 52px);
+    --sl-subheading-size: clamp(26px, 4vw, 36px);
     --sl-lede-size: clamp(14px, 1.9vw, 17px);
   }
 }
@@ -129,6 +137,7 @@
     --sl-display-lh: 1.04;
     --sl-heading-size: clamp(28px, 8vw, 36px);
     --sl-heading-lh: 1.06;
+    --sl-subheading-size: clamp(22px, 6.4vw, 28px);
     --sl-lede-size: clamp(13px, 3.6vw, 15px);
     --sl-lede-lh: 1.55;
   }

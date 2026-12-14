@@ -129,7 +129,8 @@ export function initMappyExperience(): () => void {
     let websiteViewTl: GsapTimeline | null = null;
     let leadsChange: GsapTimeline | ReturnType<typeof gsapType.to> | null = null;
     let leadsViewTl: GsapTimeline | null = null;
-    let automateChange: GsapTimeline | null = null;
+    let automateChange: GsapTimeline | ReturnType<typeof gsapType.to> | null = null;
+    let automateViewTl: GsapTimeline | null = null;
     let footerChange: GsapTimeline | null = null;
     let leadTimer: number | undefined;
     let physicsActive = false;
@@ -219,14 +220,6 @@ export function initMappyExperience(): () => void {
       solvoInner.style.removeProperty("transform");
       solvoInner.style.removeProperty("transform-origin");
       solvoInner.style.removeProperty("opacity");
-    };
-
-    const clearContentY = (el: HTMLElement) => {
-      if (gsapInstance) {
-        gsapInstance.set(el, { clearProps: "y" });
-      } else {
-        el.style.removeProperty("transform");
-      }
     };
 
     function clearLeadTimer() {
@@ -461,49 +454,84 @@ export function initMappyExperience(): () => void {
       return true;
     }
 
+    /**
+     * Deliver faster intro -> showcase, scrubbed like the other hand-offs
+     * (0 = intro, 1 = showcase). The copy and the to-do list drift up and
+     * dissolve, then the showcase heading arrives from below, followed by the
+     * capability tiles one by one and the Noon card. Class names come from
+     * AutomateScene.tsx / AutomateShowcase.tsx.
+     */
+    function getAutomateViewTl(): GsapTimeline | null {
+      if (automateViewTl || !gsapInstance) return automateViewTl;
+      const gsap = gsapInstance;
+      const ov = overlays.get("automate")!;
+      const copy = ov.querySelector(".as-copy");
+      const media = ov.querySelector('[data-beat="automate-stage"]');
+      const head = ov.querySelector(".automate-showcase-head");
+      const tiles = ov.querySelectorAll(".automate-tile");
+      const card = ov.querySelector(".automate-noon-card");
+      const waves = ov.querySelector(".section-waves");
+      if (!copy || !media || !head) return null;
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+      tl.fromTo(copy, { y: 0, autoAlpha: 1, filter: "blur(0px)" }, { y: -120, autoAlpha: 0, filter: "blur(8px)", duration: 0.42, ease: "power1.in" }, 0)
+        .fromTo(media, { y: 0, autoAlpha: 1, scale: 1 }, { y: -170, autoAlpha: 0, scale: 0.94, duration: 0.46, ease: "power1.in" }, 0.03)
+        .fromTo(
+          head,
+          { y: 110, autoAlpha: 0, filter: "blur(10px)" },
+          { y: 0, autoAlpha: 1, filter: "blur(0px)", duration: 0.38, ease: "power2.out" },
+          0.48
+        );
+      if (tiles.length) {
+        tl.fromTo(
+          tiles,
+          { y: 90, autoAlpha: 0, scale: 0.96 },
+          { y: 0, autoAlpha: 1, scale: 1, duration: 0.34, ease: "power2.out", stagger: 0.07 },
+          0.6
+        );
+      }
+      if (card) tl.fromTo(card, { y: 130, autoAlpha: 0, scale: 0.96 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.42, ease: "power2.out" }, 0.64);
+      if (waves) tl.fromTo(waves, { y: 0 }, { y: -70, duration: 1.06 }, 0);
+      tl.progress(0);
+      automateViewTl = tl;
+      return tl;
+    }
+
     function updateAutomateView(animate = false) {
       const overlay = overlays.get("automate")!;
       const stop = stops[selected];
       const view = stop.kind === "chapter" && stop.automateView === "showcase" ? "showcase" : "intro";
-      const content = overlay.querySelector<HTMLElement>(".story-inner")!;
-      if (overlay.dataset.automateView === view && !automateChange) {
+      const target = view === "showcase" ? 1 : 0;
+      const tl = getAutomateViewTl();
+      if (overlay.dataset.automateView === view && !automateChange && (!tl || tl.progress() === target)) {
         if (animate) busy = false;
         return;
       }
       automateChange?.kill();
       automateChange = null;
       overlay.dataset.automateView = view;
-      if (view === "intro") {
-        setAutomateShowcaseActive(false);
-      } else {
-        setAutomateIntroActive(false);
-      }
-      if (!animate || !gsapInstance) {
-        if (view === "showcase" && !animate) setAutomateShowcaseActive(false);
-        else if (view === "showcase") setAutomateShowcaseActive(true);
-        if (view === "intro" && !animate) setAutomateIntroActive(false);
-        else if (view === "intro") setAutomateIntroActive(true);
-        clearContentY(content);
+      if (view === "intro") setAutomateShowcaseActive(false);
+      else setAutomateIntroActive(false);
+      if (!animate || !tl || !gsapInstance) {
+        tl?.progress(target);
+        // arriving without animation: the flight's reveal cue switches the view on
+        if (view === "showcase") setAutomateShowcaseActive(animate);
+        else setAutomateIntroActive(animate);
         if (animate) busy = false;
         return;
       }
-      if (view === "showcase") {
-        setAutomateShowcaseActive(true);
-      } else {
-        setAutomateIntroActive(true);
-      }
+      if (view === "intro") setAutomateIntroActive(true);
       busy = true;
-      automateChange = gsapInstance.timeline({
+      automateChange = gsapInstance.to(tl, {
+        progress: target,
+        duration: 1.15,
+        ease: "power2.inOut",
         onComplete: () => {
           automateChange = null;
+          // the Noon month bars fill once the showcase has landed
+          if (view === "showcase") setAutomateShowcaseActive(true);
           busy = false;
         },
       });
-      automateChange.fromTo(
-        content,
-        { y: view === "showcase" ? 18 : -18 },
-        { y: 0, duration: 0.34, ease: "power2.out", clearProps: "y" }
-      );
     }
 
     function resetFooterVisuals() {
@@ -1164,6 +1192,8 @@ export function initMappyExperience(): () => void {
     const VIEW_HANDOFF = 0.42; // ≈ where the first view has finished leaving
     const LEADS_INTRO = stops.findIndex((st) => st.kind === "chapter" && st.id === "leads" && st.leadsView === "intro");
     const LEADS_DECK = stops.findIndex((st) => st.kind === "chapter" && st.id === "leads" && st.leadsView === "deck");
+    const AUTOMATE_INTRO = stops.findIndex((st) => st.kind === "chapter" && st.id === "automate" && st.automateView === "intro");
+    const AUTOMATE_SHOWCASE = stops.findIndex((st) => st.kind === "chapter" && st.id === "automate" && st.automateView === "showcase");
 
     // Two-view scenes: scroll drives the first view leaving, then the second
     // performs its own arrival (DESIGN.md → Scroll model).
@@ -1189,6 +1219,18 @@ export function initMappyExperience(): () => void {
           overlays.get("leads")!.dataset.leadsView = end === 1 ? "deck" : "intro";
           if (end === 1) syncLeadCard(false);
           else setLeadsIntroActive(true);
+        },
+      },
+      {
+        id: "automate",
+        from: AUTOMATE_INTRO,
+        to: AUTOMATE_SHOWCASE,
+        tl: getAutomateViewTl,
+        busy: () => !!automateChange,
+        commit: (end) => {
+          overlays.get("automate")!.dataset.automateView = end === 1 ? "showcase" : "intro";
+          setAutomateShowcaseActive(end === 1);
+          setAutomateIntroActive(end === 0);
         },
       },
     ];
@@ -1682,6 +1724,10 @@ export function initMappyExperience(): () => void {
       leadsChange?.kill();
       automateChange?.kill();
       footerChange?.kill();
+      // view hand-offs leave inline hide/blur styles behind; undo them for native flow
+      websiteViewTl?.revert();
+      leadsViewTl?.revert();
+      automateViewTl?.revert();
       closeLayer();
       if (footerLayer) {
         footerLayer.hidden = false;

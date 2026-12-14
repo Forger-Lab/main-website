@@ -79,8 +79,10 @@ export function useSceneIntro(ref: RefObject<HTMLElement | null>, id: string, op
 
     // Gradient across each accent word, painted per letter so letters can move.
     // .sc-wi is position:relative, so offsets are within the word and ignore transforms.
+    // Measured only while laid out: a hidden scene reports 0 and would blank the accent.
     const paintGradient = () => {
       title.querySelectorAll<HTMLElement>(".sc-w.is-accent .sc-wi").forEach((wi) => {
+        if (!wi.offsetWidth) return;
         wi.style.setProperty("--gw", `${wi.offsetWidth}px`);
         wi.querySelectorAll<HTMLElement>(".sc-c").forEach((c) => c.style.setProperty("--gx", `${c.offsetLeft}px`));
       });
@@ -110,6 +112,8 @@ export function useSceneIntro(ref: RefObject<HTMLElement | null>, id: string, op
       gsap.set(title, { "--rule": 1 });
       if (lede) gsap.set(lede, { clearProps: "opacity" });
       if (media.length) gsap.set(media, { clearProps: "opacity,visibility,transform,filter" });
+      // instant arrivals (deep link, rail) skip play(); paint once the scene is laid out
+      requestAnimationFrame(paintGradient);
     };
 
     const play = () => {
