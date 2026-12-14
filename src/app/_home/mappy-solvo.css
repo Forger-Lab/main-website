@@ -6421,3 +6421,12 @@ html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .st-co
 .mappy-solvo-root .site-footer.site-footer::before { content: none; }
 .mappy-solvo-root .site-footer .site-footer-tagline { color: #3D3450; }
 html.mobile-cinematic-mode .mappy-solvo-root .site-footer-bend { display: none; }
+
+/* Lead deck, thrown pile (usePileMotion in MappyExperience.tsx): GSAP owns each
+   card's transform and visibility, so the CSS stack transitions step aside. */
+.mappy-solvo-root .lead-deck[data-motion="throw"] [data-feature-card][data-feature-card] {
+  visibility: visible;
+  transition: none;
+  will-change: transform;
+  transform-origin: 50% 60%;
+}

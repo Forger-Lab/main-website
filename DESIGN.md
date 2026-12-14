@@ -70,6 +70,13 @@ parallax.
 - **Accent gradients are measured only while the scene is laid out** (`paintGradient` in `SceneTitle.tsx` skips zero widths and repaints after instant arrivals), otherwise deep links and rail jumps show a blank accent word.
 - **One implementation:** scene openings use `SceneTitle` + `useSceneIntro` (`SceneTitle.tsx`); the engine cues them with `mappy:scene-arrive` / `mappy:scene-leave` (`detail.id`). New scenes should use the same pieces.
 
+### Get found deck: the thrown pile
+The three "Show up at the right moment" cards are a pile on a table, not a carousel (`usePileMotion` in MappyExperience.tsx).
+- **Forward (scroll, arrow, key or swipe):** the next card is thrown in from off-table, spinning 26°, alternating right and left. It lands with `expo.out` (fast flight, long skid), squashes to 0.975 on impact and settles (`back.out`). The card it lands on is knocked down 6px, then the pile settles.
+- **Back:** the top card is picked up (rises 28px, scales 1.05, tips), then thrown off the way it came (`power3.in`). The pile rises back under it.
+- **Pile pose:** the top card is nearly straight, so it stays readable. Cards underneath sit 12px higher per depth, slightly smaller and more rotated, so their edges peek out.
+- The engine treats each throw as one beat (`leadTimer` 560ms). Swipes during a throw are queued. Reduced motion keeps the plain CSS stack.
+
 ### Scroll model
 
 The home page doesn't scroll natively: `engine.ts` keeps it at one screen and
@@ -97,6 +104,12 @@ transitions.
 - `useSceneIntro` fires `mappy:scene-settled` (`detail.id`) when a scene's entrance timeline completes, or straight away on an instant arrival (deep link, rail). Idle loops and media start from that event, never from `scene-arrive`.
 - **GIFs** (`SceneGif.tsx`): a GIF can't be paused, so each one shows its first frame (`*-poster.webp` / `todo-poster.png`) until `scene-settled`. It then swaps in the GIF, preloaded on arrival, from frame 0. `scene-leave` restores the poster, so every visit starts at the beginning. Make a poster for any new GIF (frame 0).
 - **Hero card:** the highlight cycle and its progress pip are held (`.is-holding`) until the card's entrance timeline completes, then start on slab 1.
+
+**Every real swipe counts (wheel intent, engine.ts `onWheel`).** Previously a second swipe could be swallowed for up to ~2s: during a view hand-off's commit, and then again by the momentum gate (it needed a >140ms gap, which a streaming momentum tail never has).
+- **New swipe vs momentum:** momentum only decays. After a step the gesture is disarmed, and it re-arms once its deltas fade (or after a pause or reversal). A re-armed stream that climbs well above the trough it sank to (`2 rises`, `> trough × 2.5 + 8`) is a new swipe and passes straight through.
+- **Pauses and reversals:** these count as intent only if the event isn't a weak straggler (tail-like: below 4, or below 45% of the chain's peak).
+- **Nothing is dropped:** a new swipe during a transition (`busy`) or a hand-off commit is queued (`queueStep`, 1.1s TTL) and performed the moment the story is free. During a commit it also speeds the rest of the second view's arrival up 2.4×, so skimming a section stays quick.
+- **Tested** with synthetic trackpad swipes (ramp plus decaying tail every 16ms) and mouse notches: one long swipe is still exactly one step, and two swipes 450–900ms apart are two steps (the old engine dropped the second).
 
 ## Section rail
 

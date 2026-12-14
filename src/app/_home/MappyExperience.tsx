@@ -20,6 +20,7 @@ import ClientsScene from "./ClientsScene";
 import StartScene from "./StartScene";
 import AutomateScene from "./AutomateScene";
 import { initMappyExperience } from "./engine";
+import { setupGsap } from "@/lib/gsap";
 import { CASES, MARKETS } from "@/lib/cases";
 import { SERVICES } from "@/lib/services";
 import {
@@ -183,9 +184,116 @@ function LeadShotPreview({ card }: { card: LeadCardSpec }) {
   );
 }
 
+// The pile: each card lands a little askew, like a real throw. The top card stays
+// nearly straight (readable); cards underneath sit higher and more rotated so
+// their edges peek out from under it.
+const PILE_REST = [
+  { r: -1.1, x: -4 },
+  { r: 1.5, x: 6 },
+  { r: -0.8, x: -3 },
+];
+
+function pilePose(i: number, top: number) {
+  const rest = PILE_REST[i % PILE_REST.length];
+  const d = top - i;
+  if (d === 0) return { x: rest.x * 0.4, y: 0, rotation: rest.r * 0.6, scale: 1, autoAlpha: 1 };
+  return { x: rest.x * 1.5, y: -12 * d, rotation: rest.r * 2.2, scale: 1 - 0.035 * d, autoAlpha: d > 3 ? 0 : 1 };
+}
+
+/** Off the table: where a card is thrown from / lifted away to (alternating sides). */
+function airPose(i: number, deckWidth: number) {
+  const side = i % 2 === 1 ? 1 : -1;
+  return { x: side * (deckWidth * 0.9 + 90), y: -window.innerHeight * 0.42, rotation: side * 26, scale: 1.16 };
+}
+
+/**
+ * Lead deck motion: scrolling forward throws the next card onto the pile (it flies
+ * in spinning, drops onto the table with a little squash and skid, and the pile
+ * underneath jolts from the impact); scrolling back lifts the top card off and
+ * away. Reacts to every index change (scroll, arrows, keys, swipe). Reduced
+ * motion keeps the plain CSS stack.
+ */
+function usePileMotion(selected: number) {
+  const deckRef = useRef<HTMLDivElement>(null);
+  const cardsRef = useRef<(HTMLElement | null)[]>([]);
+  const shownRef = useRef<number | null>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const [motion, setMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setMotion(!mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useLayoutEffect(() => {
+    const deck = deckRef.current;
+    const cards = cardsRef.current.filter((c): c is HTMLElement => !!c);
+    if (!deck || !cards.length) return;
+    const gsap = setupGsap();
+    if (!motion) {
+      tlRef.current?.kill();
+      gsap.set(cards, { clearProps: "transform,opacity,visibility" });
+      shownRef.current = null;
+      return;
+    }
+    const prev = shownRef.current;
+    shownRef.current = selected;
+    tlRef.current?.progress(1).kill();
+    if (prev === null || prev === selected) {
+      cards.forEach((el, i) => gsap.set(el, i > selected ? { ...airPose(i, deck.offsetWidth), autoAlpha: 0 } : pilePose(i, selected)));
+      return;
+    }
+    const width = deck.offsetWidth;
+    const tl = gsap.timeline();
+    tlRef.current = tl;
+
+    if (selected > prev) {
+      // throw each new card in turn (a quick flurry if several are skipped)
+      for (let k = prev + 1; k <= selected; k++) {
+        const at = (k - prev - 1) * 0.2;
+        const card = cards[k];
+        const land = pilePose(k, k);
+        tl.set(card, { ...airPose(k, width), autoAlpha: 1 }, at)
+          .to(card, { x: land.x, y: land.y, rotation: land.rotation, duration: 0.72, ease: "expo.out" }, at)
+          // falls onto the table, squashes a touch, settles
+          .to(card, { scale: 0.975, duration: 0.24, ease: "power2.in" }, at)
+          .to(card, { scale: 1, duration: 0.4, ease: "back.out(3)" }, at + 0.24);
+        // impact: the card it lands on is knocked down a hair, then the pile settles back
+        const under = cards[k - 1];
+        if (under) tl.to(under, { y: "+=6", rotation: `+=${k % 2 ? 1.2 : -1.2}`, duration: 0.09, ease: "power1.out" }, at + 0.2);
+        for (let j = 0; j < k; j++) {
+          tl.to(cards[j], { ...pilePose(j, k), duration: 0.55, ease: "power3.out" }, at + (j === k - 1 ? 0.29 : 0.24));
+        }
+      }
+    } else {
+      // lift the top card(s) off and away; the pile rises back under them
+      for (let k = prev; k > selected; k--) {
+        const at = (prev - k) * 0.16;
+        const card = cards[k];
+        const rest = pilePose(k, k);
+        const air = airPose(k, width);
+        tl.to(card, { y: -28, scale: 1.05, rotation: rest.rotation - Math.sign(air.rotation) * 2.5, duration: 0.2, ease: "power2.out" }, at)
+          .to(card, { x: air.x, y: air.y, rotation: air.rotation, scale: air.scale, duration: 0.5, ease: "power3.in" }, at + 0.18)
+          .set(card, { autoAlpha: 0 }, at + 0.68);
+        for (let j = 0; j < k; j++) {
+          tl.to(cards[j], { ...pilePose(j, k - 1), duration: 0.5, ease: "power3.out" }, at + 0.22);
+        }
+      }
+    }
+  }, [selected, motion]);
+
+  useEffect(() => () => void tlRef.current?.kill(), []);
+
+  return { deckRef, cardsRef, motion };
+}
+
 function LeadDeck() {
   const [selected, setSelected] = useState(0);
   const drag = useRef<{ pointer: number; x: number; y: number } | null>(null);
+  const { deckRef, cardsRef, motion } = usePileMotion(selected);
 
   useEffect(() => {
     const onLeadIndex = (event: Event) => {
@@ -219,7 +327,9 @@ function LeadDeck() {
 
   return (
     <div
+      ref={deckRef}
       className="lead-deck"
+      data-motion={motion ? "throw" : undefined}
       role="region"
       aria-roledescription="carousel"
       aria-label="Get Found growth channels"
@@ -259,6 +369,9 @@ function LeadDeck() {
           return (
             <article
               key={card.id}
+              ref={(el) => {
+                cardsRef.current[index] = el;
+              }}
               className="feature-card"
               data-feature-card={card.id}
               data-stack-state={stackState}
