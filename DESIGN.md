@@ -76,6 +76,17 @@ parallax.
 | Get your free audit | `START_WAVES` | "Afterglow": no focal point and no travel. Two wide arches span the frame edge to edge, low down, like a horizon line, brightest at the crest and faded at the edges, with a faint light breathing behind them (`::before`, 9s). The footer cue sits on the horizon. |
 | Get found | `LEADS_WAVES` | No focal point: two horizontal "signal streams" run the full width, a light one above the copy (left → right) and one below (right → left), like lanes the platform chips drift along. Each fades in at one edge and out at the other. |
 
+### Inner pages
+Reading comes first: effects live behind heroes, tinted bands and the call to action. Sections with body copy keep the plain dot grid.
+- `<Waves name="…" />` places a backdrop, `src/scripts/innerWaves.ts` holds the paths, `src/scripts/backdrops.ts` runs them (`drawOnce.ts`, same canvas engine as home). They draw in once, send one round of sparks, then the canvas is swapped for a plain image: live canvases cost work every frame even when still. Nothing is drawn while the page scrolls. Keep it that way: these pages must feel snappy.
+- **Scroll:** Lenis with `lerp: 0.15`, close to the wheel. No timed glides.
+- **Each page's path comes from its message:** About, two streams rising from the lower left to join at the top right (crossing streams were rejected: no clear direction). Services, four strands joining into one line. How we work, a tangle running out straight. Case studies, a growth curve. Service, a fall from the top right. Case study, a swell behind the client's logo. Legal, a few quiet lines. Contact, one stream answering another. 404, a line that wanders off. Call to action, everything leads to the button.
+- **Never a line behind text** (user's rule). `backdrops.ts` measures the text and the lines fade out before it (`keepClear`); cards on a backdrop are solid. New text on a backdrop: add it to `TEXT` there.
+- **Figures** (`Num.astro`) count up from zero when they scroll into view.
+- **Dot grid:** dots near the cursor turn Signal Purple (`.dot-wake`, one pre-drawn picture that steps along the grid). Mouse only, off with reduced motion. Contact has no dots at all, only its lines.
+- **Back to top** (`.foot-top`, globals.css): a round button in the top right corner of both footers.
+- **Spacing:** `--section-y` is the gap between any two blocks and `--grid-gap` the gap between cards (globals.css). Sections on the same background share one gap. Don't set section padding per page.
+
 ## Motion
 
 - GSAP for everything (`@/lib/gsap`). Eases and durations come from `src/lib/motion.ts` (arriving `expo.out`, travelling `power3.inOut`, leaving `power2.in`, following the cursor `power3.out`). CSS uses `--ease` with `--fast` or `--slow`. No bounce or elastic, except the magnetic buttons' release.

@@ -2,19 +2,25 @@
 /**
  * Hero for inner pages — light-first with selective dark hero moments (#1A1328).
  * scripts/inner-page.ts stages its entrance.
+ * `waves` picks its backdrop lines (scripts/innerWaves.ts).
  * Slots: `title` (or the prop, when it's plain text), `aside`, and the default slot for actions.
  */
+import type { InnerWaves } from "@/scripts/innerWaves";
+import Waves from "./Waves.astro";
+
 interface Props {
   eyebrow: string;
   title?: string;
   lede?: string;
   variant?: "light" | "dark";
+  waves: InnerWaves;
 }
 
-const { eyebrow, title, lede, variant = "light" } = Astro.props;
+const { eyebrow, title, lede, variant = "light", waves } = Astro.props;
 ---
 
 <section class:list={["phero", { "is-dark": variant === "dark" }]}>
+  <Waves name={waves} />
   <div class="container phero-grid">
     <div>
       <span class="eyebrow">{eyebrow}</span>

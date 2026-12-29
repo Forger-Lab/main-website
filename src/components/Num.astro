@@ -1,0 +1,15 @@
+---
+/** A figure that counts up when it scrolls into view (countUp in scripts/inner-page.ts). Ranges and words stay as they are. */
+interface Props {
+  value: string | number;
+}
+
+const value = String(Astro.props.value);
+const numbers = value.match(/\d[\d,]*(?:\.\d+)?/g) ?? [];
+const only = numbers.length === 1 ? numbers[0] : null;
+const [pre, suf] = only ? value.split(only) : [];
+---
+
+{only
+  ? <b data-num data-to={only.replaceAll(",", "")} data-dec={only.split(".")[1]?.length ?? 0} data-pre={pre} data-suf={suf}>{value}</b>
+  : <b>{value}</b>}

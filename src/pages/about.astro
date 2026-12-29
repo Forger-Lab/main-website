@@ -3,7 +3,9 @@ import { aboutSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd.astro";
 import type { SeoProps } from "@/lib/seo";
 import Inner from "@/layouts/Inner.astro";
+import Waves from "@/components/Waves.astro";
 import PageHero from "@/components/PageHero.astro";
+import Num from "@/components/Num.astro";
 import Reveal from "@/components/Reveal.astro";
 import CtaBand from "@/components/CtaBand.astro";
 import { MARKETS } from "@/lib/cases";
@@ -55,6 +57,7 @@ const PERSONALITY = [
 <Inner seo={seo}>
   <JsonLd data={aboutSchema()} />
   <PageHero
+    waves="about"
     variant="dark"
     eyebrow="Brand foundation"
     lede="SolvoLab is a business growth and scaling consultancy powered by technology, AI, and execution. We help companies identify what is holding them back and build the systems required to move forward."
@@ -72,7 +75,7 @@ const PERSONALITY = [
     </div>
   </PageHero>
 
-  <section class="section tight">
+  <section class="section">
     <div class="container">
       <div class="sec-head">
         <span class="eyebrow">Positioning</span>
@@ -96,7 +99,8 @@ const PERSONALITY = [
     </div>
   </section>
 
-  <section class="section tight band-warm">
+  <section class="section band-warm">
+    <Waves name="band" />
     <div class="container">
       <div class="sec-head">
         <span class="eyebrow">Audience</span>
@@ -116,7 +120,7 @@ const PERSONALITY = [
     </div>
   </section>
 
-  <section class="section tight">
+  <section class="section">
     <div class="container">
       <div class="sec-head">
         <span class="eyebrow">How we think</span>
@@ -135,7 +139,7 @@ const PERSONALITY = [
     </div>
   </section>
 
-  <section class="section tight">
+  <section class="section">
     <div class="container">
       <Reveal>
         <div class="panel statement-panel">
@@ -143,9 +147,9 @@ const PERSONALITY = [
           <p class="statement-quote">We do not sell technology for technology&apos;s sake.</p>
           <p>We help businesses understand what is holding them back, then use strategy, technology, AI, and execution to build a better system. <strong class="statement-foot">Because reliable systems create room to grow.</strong></p>
           <div class="numbers">
-            <div><b>6</b><span>Engagements</span></div>
-            <div><b>{MARKETS.length}</b><span>Markets</span></div>
-            <div><b>{SERVICES.length}</b><span>Core disciplines</span></div>
+            <div><Num value={6} /><span>Engagements</span></div>
+            <div><Num value={MARKETS.length} /><span>Markets</span></div>
+            <div><Num value={SERVICES.length} /><span>Core disciplines</span></div>
             <div class="mk">
               <span>Serving</span>
               <p class="flagrow">{MARKETS.map((m) => <Flags market={m} size={26} />)}</p>

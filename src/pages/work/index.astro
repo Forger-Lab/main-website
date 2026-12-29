@@ -18,6 +18,7 @@ const seo = {
 <Inner seo={seo}>
   <JsonLd data={workIndexSchema()} />
   <PageHero
+    waves="work"
     variant="dark"
     eyebrow="Client work"
     lede="Six engagements across the UK & Ireland, Saudi Arabia, the UAE, and Pakistan. Every engagement started with a specific bottleneck."
@@ -25,7 +26,7 @@ const seo = {
     <Fragment slot="title">Real constraints. Measurable <span class="hero-accent">outcomes</span>.</Fragment>
   </PageHero>
   <Metrics />
-  <section class="section tight">
+  <section class="section">
     <div class="container">
       <h2 class="sr-only">Client engagements</h2>
       <WorkGrid client:load />

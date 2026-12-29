@@ -38,6 +38,9 @@
   --slow: 0.6s;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --maxw: 1200px;
+  /* Inner pages: the gap between any two blocks, and between cards in a grid. */
+  --section-y: clamp(3.5rem, 6.4vw, 6rem);
+  --grid-gap: 1.1rem;
 }
 
 *,
@@ -81,7 +84,7 @@ h3 { font-size: clamp(1.1rem, 1.5vw, 1.32rem); letter-spacing: -0.015em; line-he
 p { margin: 0; }
 
 .container { width: min(100% - 2 * var(--gutter), var(--maxw)); margin-inline: auto; }
-.section { padding-block: clamp(3.5rem, 7vw, 6rem); position: relative; }
+.section { padding-block: var(--section-y); position: relative; }
 
 .eyebrow {
   font: 700 0.74rem/1.1 var(--sans);
@@ -188,6 +191,31 @@ p { margin: 0; }
 }
 .btn .arrow { width: 1em; height: 1em; flex: none; transition: transform var(--fast) var(--ease); }
 .btn:hover .arrow { transform: translateX(2px); }
+
+/* Back to top, in the top right corner of both footers (Footer.astro, MappyExperience.tsx) */
+.foot-top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink);
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.foot-top:hover {
+  background: var(--bright);
+  border-color: var(--bright);
+}
+
+.foot-top svg {
+  width: 18px;
+  height: 18px;
+}
 
 /* ---------- header ---------- */
 .header {

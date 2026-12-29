@@ -3,6 +3,7 @@ import { contactSchema } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd.astro";
 import type { SeoProps } from "@/lib/seo";
 import Inner from "@/layouts/Inner.astro";
+import Waves from "@/components/Waves.astro";
 import AuditForm from "@/components/AuditForm";
 import {
   AUDIT_EMAIL,
@@ -24,6 +25,7 @@ const seo = {
 <Inner seo={seo}>
   <JsonLd data={contactSchema()} />
   <section class="contact-page">
+    <Waves name="contact" />
     <div class="container">
       <div class="contact-split">
         <div class="contact-main">

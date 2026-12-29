@@ -17,14 +17,22 @@ const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 const all = (sel: string, root: ParentNode = document) => Array.from(root.querySelectorAll<HTMLElement>(sel));
 
 function smoothScroll() {
-  const lenis = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 3) });
+  // Follows the wheel closely with a short soft tail. (A timed glide per wheel tick felt heavy.)
+  const lenis = new Lenis({ lerp: 0.15 });
   window.__lenis = lenis;
   if (document.querySelector(".site-loader:not([data-landed])") && !introSeen()) lenis.stop(); // the loader starts it when it leaves
   lenis.on("scroll", ScrollTrigger.update);
+  const toTop = document.querySelector(".foot-top");
+  const goUp = (e: Event) => {
+    e.preventDefault();
+    lenis.scrollTo(0, { duration: 1, easing: (t) => 1 - Math.pow(1 - t, 4) });
+  };
+  toTop?.addEventListener("click", goUp);
   const tick = (time: number) => lenis.raf(time * 1000);
   gsap.ticker.add(tick);
   gsap.ticker.lagSmoothing(0);
   return () => {
+    toTop?.removeEventListener("click", goUp);
     gsap.ticker.remove(tick);
     lenis.destroy();
     delete window.__lenis;
@@ -58,21 +66,24 @@ function hero(root: HTMLElement) {
   return tl;
 }
 
-/** Result figures count up from zero as their cards arrive. */
+/** Figures count up from zero, each when it comes into view itself: its block may start far above it. */
 function countUp(root: HTMLElement, delay: number) {
   for (const out of all("[data-num]", root)) {
     const { pre = "", suf = "", to, dec } = out.dataset;
     const digits = Number(dec);
     const n = { v: 0 };
+    const show = () => {
+      const value = n.v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      out.textContent = `${pre}${value}${suf}`;
+    };
+    show();
     gsap.to(n, {
       v: Number(to),
       duration: 1.5,
       delay,
       ease: "power2.out",
-      onUpdate: () => {
-        const value = n.v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-        out.textContent = `${pre}${value}${suf}`;
-      },
+      onUpdate: show,
+      scrollTrigger: { trigger: out, start: "top 90%", once: true },
     });
   }
 }

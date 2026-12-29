@@ -5,10 +5,12 @@ import JsonLd from "@/components/JsonLd.astro";
 import type { GetStaticPaths } from "astro";
 import type { SeoProps } from "@/lib/seo";
 import Inner from "@/layouts/Inner.astro";
+import Waves from "@/components/Waves.astro";
 import PageHero from "@/components/PageHero.astro";
 import ClientLogo from "@/components/ClientLogo";
 import CaseVisual from "@/components/CaseVisual";
 import Flags from "@/components/Flags";
+import Num from "@/components/Num.astro";
 import Reveal from "@/components/Reveal.astro";
 import CtaBand from "@/components/CtaBand.astro";
 
@@ -37,6 +39,7 @@ const seo = {
 <Inner seo={seo}>
   <JsonLd data={caseStudySchema(c)} />
   <PageHero
+    waves="case"
     eyebrow={`Case study · ${c.sector}`}
     title={c.title}
     lede={c.summary}
@@ -52,7 +55,7 @@ const seo = {
     </div>
   </PageHero>
 
-  <section class="section tight">
+  <section class="section">
     <div class="container case-top">
       <Reveal><CaseVisual visual={c.visual} market={c.market} /></Reveal>
       <Reveal>
@@ -64,13 +67,13 @@ const seo = {
             <div><dt>Sector</dt><dd>{c.sector}</dd></div>
             <div><dt>Capabilities</dt><dd class="tagrow">{c.tags.map((t) => <span class="chip soft">{t}</span>)}</dd></div>
           </dl>
-          <div class="bigstat"><b>{c.stat.value}</b><span>{c.stat.label}</span></div>
+          <div class="bigstat"><Num value={c.stat.value} /><span>{c.stat.label}</span></div>
         </aside>
       </Reveal>
     </div>
   </section>
 
-  <section class="section tight">
+  <section class="section">
     <div class="container narrow">
       <Reveal class="story">
         <span class="eyebrow">The constraint</span>
@@ -79,7 +82,8 @@ const seo = {
     </div>
   </section>
 
-  <section class="section tight band-warm">
+  <section class="section band-warm">
+    <Waves name="band" />
     <div class="container">
       <div class="sec-head">
         <span class="eyebrow">What we built</span>
@@ -97,19 +101,19 @@ const seo = {
     </div>
   </section>
 
-  <section class="section tight">
+  <section class="section">
     <div class="container">
       <Reveal>
         <div class="panel impact">
           <span class="eyebrow">The outcome</span>
-          <div class="impact-stat"><b>{c.stat.value}</b><span>{c.stat.label}</span></div>
+          <div class="impact-stat"><Num value={c.stat.value} /><span>{c.stat.label}</span></div>
           <p>{c.result}</p>
         </div>
       </Reveal>
     </div>
   </section>
 
-  <section class="section tight">
+  <section class="section">
     <div class="container">
       <a href={`/work/${next.slug}`} class="nextcase glass">
         <span>Next case study</span>

@@ -1,6 +1,7 @@
 ---
 import Button from "./Button.astro";
 import Reveal from "./Reveal.astro";
+import Waves from "./Waves.astro";
 import { AUDIT_EMAIL } from "@/lib/site";
 
 interface Props {
@@ -20,6 +21,7 @@ const {
   <div class="container">
     <Reveal>
       <div class="panel cta-panel">
+        <Waves name="cta" />
         <div>
           <span class="eyebrow">{eyebrow}</span>
           <h2>{title}</h2>

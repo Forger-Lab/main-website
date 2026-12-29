@@ -6,6 +6,7 @@ import JsonLd from "@/components/JsonLd.astro";
 import type { GetStaticPaths } from "astro";
 import type { SeoProps } from "@/lib/seo";
 import Inner from "@/layouts/Inner.astro";
+import Waves from "@/components/Waves.astro";
 import PageHero from "@/components/PageHero.astro";
 import Reveal from "@/components/Reveal.astro";
 import CaseCard from "@/components/CaseCard";
@@ -36,6 +37,7 @@ const seo = {
 <Inner seo={seo}>
   <JsonLd data={serviceDetailSchema(s)} />
   <PageHero
+    waves="service"
     eyebrow={`Capabilities · ${s.eyebrow}`}
     title={s.title}
     lede={s.lede}
@@ -45,7 +47,7 @@ const seo = {
     <Button href="/work" ghost>See client work</Button>
   </PageHero>
 
-  <section class="section tight">
+  <section class="section">
     <div class="container">
       <div class="sec-head">
         <span class="eyebrow">System modules</span>
@@ -63,7 +65,8 @@ const seo = {
     </div>
   </section>
 
-  <section class="section tight band-warm">
+  <section class="section band-warm">
+    <Waves name="band" />
     <div class="container">
       <div class="sec-head">
         <span class="eyebrow">Execution sequence</span>
@@ -81,7 +84,7 @@ const seo = {
     </div>
   </section>
 
-  <section class="section tight">
+  <section class="section">
     <div class="container">
       <div class="sec-head">
         <span class="eyebrow">Proof</span>
@@ -91,7 +94,7 @@ const seo = {
     </div>
   </section>
 
-  <section class="section tight">
+  <section class="section">
     <div class="container narrow">
       <div class="sec-head">
         <span class="eyebrow">Questions</span>

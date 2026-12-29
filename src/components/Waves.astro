@@ -1,0 +1,10 @@
+---
+import type { InnerWaves } from "@/scripts/innerWaves";
+
+/** Backdrop lines behind a hero, band or panel. Its parent needs `position: relative`. Drawn by scripts/backdrops.ts. */
+interface Props {
+  name: InnerWaves;
+}
+---
+
+<canvas class="waves" data-waves={Astro.props.name} aria-hidden="true"></canvas>

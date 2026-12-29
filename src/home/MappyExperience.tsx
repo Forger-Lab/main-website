@@ -702,21 +702,14 @@ export default function MappyExperience() {
             aria-label="Close footer and return to previous slide"
           >
             <span className="site-footer-handle-bar" aria-hidden="true" />
-            <span className="site-footer-handle-label">
-              <svg viewBox="0 0 16 10" fill="none" aria-hidden="true">
-                <path
-                  d="M2 2L8 8L14 2"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              Back to slide
-            </span>
           </button>
 
           <div className="site-footer-inner">
+            <button type="button" className="foot-top" data-scene="solvolab" aria-label="Back to top" title="Back to top">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M8 13V3M4 7l4-4 4 4" />
+              </svg>
+            </button>
             <div className="site-footer-grid">
               <div className="site-footer-brand">
                 <a className="site-footer-logo" href="/" data-scene="solvolab" data-astro-reload="" aria-label="SolvoLab home">

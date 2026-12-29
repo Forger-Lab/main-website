@@ -12,11 +12,45 @@
 
 .inner-shell {
   position: relative;
+  overflow: clip; /* the lit dots may reach past the edge */
   min-height: 100svh;
 }
 
-.tight {
-  padding-block: clamp(2.5rem, 5vw, 4.25rem);
+/* Sections on the same background share one gap instead of adding theirs together. */
+main > :is(.section, .metrics):not(.band-warm) + :is(.section, .metrics):not(.band-warm),
+main > .phero:not(.is-dark) + .section:not(.band-warm) {
+  padding-top: 0;
+}
+
+/* Backdrops (scripts/backdrops.ts): lines behind the content, never over it. */
+.waves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.waves ~ * {
+  position: relative;
+  z-index: 1;
+}
+
+.dot-wake {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 308px;
+  height: 308px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--slow) var(--ease);
+}
+
+.dot-wake[data-on] {
+  opacity: 0.6;
 }
 
 .band-warm {
@@ -153,7 +187,7 @@ a:hover>.ccard-link i,
 /* ---------- inner page hero (light-first + selective dark hero moments) ---------- */
 .phero {
   padding-top: clamp(7.5rem, 15vh, 10rem);
-  padding-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
+  padding-bottom: var(--section-y);
   position: relative;
 }
 
@@ -217,7 +251,6 @@ a:hover>.ccard-link i,
   background-size: 28px 28px;
   color: #D3CCDB;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.134);
-  padding-bottom: clamp(3rem, 5.5vw, 4.5rem);
 }
 
 .phero.is-dark h1 {
@@ -264,7 +297,7 @@ a:hover>.ccard-link i,
 .hero-frame {
   padding: 1.5rem 1.65rem;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.04);
+  background: #1D1527; /* solid, so the lines pass behind it */
   border: 1.5px solid rgba(255, 255, 255, 0.154);
   box-shadow: 0 24px 56px -24px rgba(0, 0, 0, 0.6);
   display: grid;
@@ -482,7 +515,7 @@ a:hover>.ccard-link i,
 .ccards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.2rem;
+  gap: var(--grid-gap);
 }
 
 .ccards.all {
@@ -869,7 +902,7 @@ a:hover>.ccard-link i,
 /* ---------- Services list & detail ---------- */
 .svc-list {
   display: grid;
-  gap: 1.25rem;
+  gap: var(--grid-gap);
 }
 
 .svc {
@@ -933,7 +966,7 @@ a:hover>.ccard-link i,
 .pos-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
+  gap: var(--grid-gap);
 }
 
 @media (max-width: 800px) {
@@ -1010,7 +1043,7 @@ a:hover>.ccard-link i,
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: var(--grid-gap);
   padding: 1.1rem 1.4rem;
   border-radius: 16px;
   background: var(--surface);
@@ -1045,7 +1078,7 @@ a:hover>.ccard-link i,
 .constraint-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.9rem;
+  gap: var(--grid-gap);
 }
 
 @media (max-width: 860px) {
@@ -1085,7 +1118,7 @@ a:hover>.ccard-link i,
 .method-track {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 0.9rem;
+  gap: var(--grid-gap);
   align-items: stretch;
 }
 
@@ -1163,7 +1196,7 @@ a:hover>.ccard-link i,
 .engage-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.8rem;
+  gap: var(--grid-gap);
 }
 
 @media (max-width: 860px) {
@@ -1201,7 +1234,7 @@ a:hover>.ccard-link i,
 .gives {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.1rem;
+  gap: var(--grid-gap);
 }
 
 .gives.three {
@@ -1245,7 +1278,7 @@ a:hover>.ccard-link i,
 .steps3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  gap: var(--grid-gap);
 }
 
 .step3 {
@@ -1594,13 +1627,13 @@ a:hover>.ccard-link i,
 
 /* ---------- metrics ---------- */
 .metrics {
-  padding-block: clamp(2rem, 4vw, 3rem) clamp(3rem, 6vw, 4.5rem);
+  padding-block: var(--section-y);
 }
 
 .metrics .grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.1rem;
+  gap: var(--grid-gap);
 }
 
 .metric {
@@ -1645,10 +1678,6 @@ a:hover>.ccard-link i,
 }
 
 /* ---------- cta band + contact ---------- */
-.ctaband {
-  padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(2.5rem, 5vw, 4rem);
-}
-
 .cta-panel {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -1703,6 +1732,8 @@ a:hover>.ccard-link i,
 }
 
 .contact-page {
+  position: relative;
+  background: var(--canvas); /* covers the dot grid: only the lines here */
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
@@ -2009,6 +2040,16 @@ a:hover>.ccard-link i,
   gap: clamp(1.5rem, 3vw, 2.75rem);
 }
 
+.footer .container {
+  position: relative;
+}
+
+@media (min-width: 1001px) {
+  .foot-grid {
+    padding-right: 72px; /* room for .foot-top */
+  }
+}
+
 .foot-brand {
   display: grid;
   gap: .75rem;
@@ -2054,6 +2095,7 @@ a:hover>.ccard-link i,
   text-transform: uppercase;
   color: var(--ink);
   margin: 0 0 .7rem;
+  white-space: nowrap;
 }
 
 .foot-col ul {
