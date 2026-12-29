@@ -12,24 +12,28 @@ export default defineConfig({
   integrations: [react(), site()],
   build: { inlineStylesheets: "always" },
   vite: { ssr: { external: ["@vercel/og"] } },
+  // Latin subsets, self-hosted; licences sit next to each font
   fonts: [
     {
       name: "Inter",
       cssVariable: "--font-inter",
-      provider: fontProviders.google(),
-      weights: ["100 900"],
-      styles: ["normal"],
-      subsets: ["latin"],
+      provider: fontProviders.local(),
       fallbacks: ["sans-serif"],
+      options: {
+        variants: [{ src: ["./src/assets/fonts/inter/Inter-Variable.woff2"], weight: "100 900", style: "normal" }],
+      },
     },
     {
       name: "Playfair Display",
       cssVariable: "--font-playfair",
-      provider: fontProviders.google(),
-      weights: ["400 900"],
-      styles: ["normal", "italic"],
-      subsets: ["latin"],
+      provider: fontProviders.local(),
       fallbacks: ["serif"],
+      options: {
+        variants: [
+          { src: ["./src/assets/fonts/playfair-display/PlayfairDisplay-Variable.woff2"], weight: "400 900", style: "normal" },
+          { src: ["./src/assets/fonts/playfair-display/PlayfairDisplay-Italic-Variable.woff2"], weight: "400 900", style: "italic" },
+        ],
+      },
     },
     {
       // Display face for headlines (SIL OFL, see src/assets/fonts/sansation/OFL.txt)
