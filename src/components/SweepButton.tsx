@@ -1,6 +1,4 @@
-"use client";
 import { useEffect, useRef, type ReactNode } from "react";
-import Link from "next/link";
 import { gsap, setupGsap } from "@/lib/gsap";
 
 /** Px travelled from one edge of the button to the other; the label goes further. */
@@ -80,9 +78,9 @@ export default function SweepButton({ href, children }: { href: string; children
   }, []);
 
   return (
-    <Link ref={ref} href={href} className="btn btn--sweep" data-magnetic="off">
+    <a ref={ref} href={href} className="btn btn--sweep" data-magnetic="off">
       <span className="sweep-fill" aria-hidden="true" />
       <span className="sweep-label">{children}</span>
-    </Link>
+    </a>
   );
 }

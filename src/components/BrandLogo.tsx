@@ -1,9 +1,9 @@
-import Image from "next/image";
+import Img from "@/components/Img";
 
 export default function BrandLogo() {
   return (
     <>
-      <Image
+      <Img
         className="brand-orig-mark"
         src="/brand/original/mark.png"
         alt=""

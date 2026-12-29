@@ -1,0 +1,37 @@
+---
+import Button from "./Button.astro";
+import Reveal from "./Reveal.astro";
+import { AUDIT_EMAIL } from "@/lib/site";
+
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  text?: string;
+}
+
+const {
+  eyebrow = "Next step",
+  title = "Find the constraint. Fix what matters.",
+  text = "Share your website and current bottleneck. We'll review your acquisition, lead handling, and internal workflows, then send back what to fix first — plain English, no pitch deck.",
+} = Astro.props;
+---
+
+<section class="section ctaband">
+  <div class="container">
+    <Reveal>
+      <div class="panel cta-panel">
+        <div>
+          <span class="eyebrow">{eyebrow}</span>
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
+        <div class="cta-actions">
+          <Button href="/contact">Start a conversation</Button>
+          <span class="note">
+            Direct email: <a href={`mailto:${AUDIT_EMAIL}`}>{AUDIT_EMAIL}</a> · solvolab.com
+          </span>
+        </div>
+      </div>
+    </Reveal>
+  </div>
+</section>

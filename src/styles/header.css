@@ -1,0 +1,295 @@
+/* Header, dropdown, burger & mobile menu — shared across all routes */
+.header .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+}
+
+.header .logo img.brand-orig-mark {
+  height: 28px;
+  width: auto;
+}
+
+.header .logo .wordmark {
+  font-size: 1.02rem;
+}
+
+.header nav {
+  display: flex;
+  gap: .15rem;
+  align-items: center;
+}
+
+.nav-item {
+  position: relative;
+}
+
+.nav-item>a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .48rem .85rem;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: .92rem;
+  color: var(--ink-2);
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.nav-item>a i {
+  font-style: normal;
+  font-size: .65rem;
+  opacity: .65;
+}
+
+.nav-item>a:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.nav-item>a.on {
+  background: var(--surface-tint);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Services dropdown: the panel pours out of the bar behind a bowed edge that
+   flattens as it lands (the mobile nav's bend), then the rows rise out of their
+   masks and the icons draw. All transitions, so a quick in/out turns round
+   mid-way instead of restarting. */
+.dropdown {
+  --dd-in: .7s cubic-bezier(.3, .6, .2, 1);
+  --dd-out: .3s;
+  position: absolute;
+  top: calc(100% + .55rem);
+  left: 0;
+  min-width: 16rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dd-out) ease-in, visibility var(--fast) var(--dd-out);
+}
+
+.dd-panel {
+  position: relative;
+  padding: .5rem;
+  border-radius: 16px;
+  display: grid;
+  gap: .15rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow-pop);
+  clip-path: ellipse(55% 0% at 50% 0%);
+  transition: clip-path var(--dd-out) ease-in;
+}
+
+/* 2px of the bright colour showing past the panel's edge while it is still bowed */
+.dd-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: var(--sl-bright);
+  clip-path: ellipse(55% 0% at 50% 0%);
+  transition: clip-path var(--dd-out) ease-in, opacity var(--fast) var(--dd-out);
+}
+
+.dd-row {
+  overflow: clip;
+  border-radius: 12px;
+}
+
+.dd-row>a {
+  transform: translateY(105%);
+}
+
+.dd-row .dd-ico svg>* {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--fast) var(--dd-out);
+}
+
+.nav-item>a i {
+  transition: transform var(--slow) var(--ease);
+}
+
+.has-menu:is(:hover, :focus-within)>a i {
+  transform: rotate(180deg);
+}
+
+.has-menu:is(:hover, :focus-within) .dropdown {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--fast), visibility var(--fast);
+}
+
+/* the open ellipse overshoots the box so the drop shadow isn't cut off */
+.has-menu:is(:hover, :focus-within) .dd-panel {
+  clip-path: ellipse(200% 125% at 50% 0%);
+  transition: clip-path var(--dd-in);
+}
+
+.has-menu:is(:hover, :focus-within) .dd-edge {
+  clip-path: ellipse(200% calc(125% + 2px) at 50% 0%);
+  opacity: 0;
+  transition: clip-path var(--dd-in), opacity var(--fast) linear .3s;
+}
+
+.has-menu:is(:hover, :focus-within) .dd-row>a {
+  transform: none;
+  transition:
+    background-color .18s var(--ease),
+    transform var(--slow) var(--ease) calc(70ms + var(--i) * 50ms);
+}
+
+.has-menu:is(:hover, :focus-within) .dd-row .dd-ico svg>* {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--slow) ease-out calc(200ms + var(--i) * 50ms);
+}
+
+.dropdown a {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .55rem .7rem;
+  border-radius: 12px;
+  color: var(--ink);
+  /* closing: rows hold still and reset once the panel is gone */
+  transition: background-color var(--fast) var(--ease), transform var(--fast) var(--dd-out);
+}
+
+.dropdown a:focus-visible {
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+.dropdown a:hover {
+  background: var(--canvas);
+}
+
+.dropdown .dd-ico {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--signal);
+  border: 1px solid rgba(26, 19, 40, 0.091);
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.dropdown .dd-ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dropdown a:hover .dd-ico {
+  background: var(--hero-dark);
+  color: var(--canvas);
+  border-color: var(--hero-dark);
+}
+
+.dropdown b {
+  display: block;
+  font: 600 .94rem/1.15 var(--display);
+  color: var(--ink);
+}
+
+.dropdown small {
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+.burger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--hero-dark);
+  position: relative;
+  cursor: pointer;
+}
+
+.burger i {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  height: 2px;
+  background: var(--canvas);
+  border-radius: 2px;
+  transition: transform var(--fast) var(--ease), top var(--fast) var(--ease);
+}
+
+.burger i:nth-child(1) {
+  top: 15px;
+}
+
+.burger i:nth-child(2) {
+  top: 23px;
+}
+
+.burger.open i:nth-child(1) {
+  top: 19px;
+  transform: rotate(45deg);
+}
+
+.burger.open i:nth-child(2) {
+  top: 19px;
+  transform: rotate(-45deg);
+}
+
+/* Reduced motion: everything is in place, it just fades */
+@media (prefers-reduced-motion: reduce) {
+  .has-menu .dropdown .dd-panel {
+    clip-path: none;
+    transition: none;
+  }
+
+  .has-menu .dropdown .dd-edge {
+    display: none;
+  }
+
+  .has-menu .dropdown .dd-row>a {
+    transform: none;
+    transition: none;
+  }
+
+  .has-menu .dropdown .dd-ico svg>* {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  .has-menu>a i {
+    transition: none;
+  }
+}
+
+@media (max-width: 1120px) {
+  .header .bar {
+    gap: 0.65rem;
+  }
+
+  .nav-item>a {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 980px) {
+  .header nav,
+  .bar-cta {
+    display: none;
+  }
+
+  .burger {
+    display: block;
+  }
+
+  .bar {
+    justify-content: space-between;
+  }
+}

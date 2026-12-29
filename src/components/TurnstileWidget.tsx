@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 
 type TurnstileTheme = "light" | "dark" | "auto";
@@ -129,7 +127,7 @@ export default function TurnstileWidget({
   action,
   className,
 }: Props) {
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
+  const siteKey = __TURNSTILE_SITE_KEY__;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);

@@ -1,3 +1,4 @@
+import { getSecret } from "astro:env/server";
 import {
   AUDIT_EMAIL,
   CONTACT_PHONE_DISPLAY,
@@ -89,14 +90,14 @@ function escapeHtmlWithBreaks(value: string): string {
 }
 
 function getFromAddress(): string {
-  return process.env.RESEND_FROM_EMAIL?.trim() || "SolvoLab <hello@contact.solvolab.com>";
+  return getSecret("RESEND_FROM_EMAIL")?.trim() || "SolvoLab <hello@contact.solvolab.com>";
 }
 
 function buildRow(label: string, valueHtml: string): string {
   return `
     <tr>
-      <td style="padding:10px 14px;border-bottom:1px solid #EAE2EC;width:36%;font-size:13px;font-weight:700;color:#4E455C;vertical-align:top;">${escapeHtml(label)}</td>
-      <td style="padding:10px 14px;border-bottom:1px solid #EAE2EC;font-size:14px;color:#1A1328;vertical-align:top;word-break:break-word;">${valueHtml}</td>
+      <td style="padding:10px 14px;border-bottom:1px solid #E8E1DA;width:36%;font-size:13px;font-weight:700;color:#4B4457;vertical-align:top;">${escapeHtml(label)}</td>
+      <td style="padding:10px 14px;border-bottom:1px solid #E8E1DA;font-size:14px;color:#1A1328;vertical-align:top;word-break:break-word;">${valueHtml}</td>
     </tr>
   `;
 }
@@ -132,7 +133,7 @@ export function buildAdminNotificationEmail(submission: FormSubmission): {
 
   const siteLink = safeHref(safeSite);
   const siteValueHtml = siteLink
-    ? `<a href="${escapeHtml(siteLink)}" style="color:#5E3FD1;text-decoration:underline;">${escapeHtml(safeSite || siteLink)}</a>`
+    ? `<a href="${escapeHtml(siteLink)}" style="color:#1A1328;text-decoration:underline;">${escapeHtml(safeSite || siteLink)}</a>`
     : escapeHtml(safeSite || "");
 
   const rows: string[] = [
@@ -146,14 +147,14 @@ export function buildAdminNotificationEmail(submission: FormSubmission): {
   rows.push(
     buildRow(
       "Email",
-      `<a href="mailto:${escapeHtml(submission.email)}" style="color:#5E3FD1;font-weight:600;text-decoration:underline;">${escapeHtml(submission.email)}</a>`
+      `<a href="mailto:${escapeHtml(submission.email)}" style="color:#1A1328;font-weight:600;text-decoration:underline;">${escapeHtml(submission.email)}</a>`
     )
   );
   if (safePhone) {
     rows.push(
       buildRow(
         "Phone",
-        `<a href="tel:${escapeHtml(safePhone.replace(/[^+\d]/g, "") || safePhone)}" style="color:#5E3FD1;font-weight:600;text-decoration:underline;">${escapeHtml(safePhone)}</a>`
+        `<a href="tel:${escapeHtml(safePhone.replace(/[^+\d]/g, "") || safePhone)}" style="color:#1A1328;font-weight:600;text-decoration:underline;">${escapeHtml(safePhone)}</a>`
       )
     );
   }
@@ -180,25 +181,25 @@ export function buildAdminNotificationEmail(submission: FormSubmission): {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F7F3EE;padding:28px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E5DDE8;border-radius:16px;overflow:hidden;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E2DAD2;border-radius:16px;overflow:hidden;">
           <tr>
-            <td style="height:4px;background-color:#C92EAE;background-image:linear-gradient(90deg,#C92EAE 0%,#5E3FD1 100%);font-size:0;line-height:0;">&nbsp;</td>
+            <td style="height:4px;background-color:#D8C4FC;font-size:0;line-height:0;">&nbsp;</td>
           </tr>
           <tr>
-            <td style="background-color:#140B1E;padding:26px 28px;">
-              <p style="margin:0 0 8px 0;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#F488E1;">NEW FORM SUBMISSION</p>
+            <td style="background-color:#1A1328;padding:26px 28px;">
+              <p style="margin:0 0 8px 0;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#D8C4FC;">NEW FORM SUBMISSION</p>
               <h1 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:#FFFFFF;">${escapeHtml(formLabel)}</h1>
-              <p style="margin:8px 0 0 0;font-size:14px;line-height:1.5;color:#D8D0E3;">Submitted on solvolab.com. A branded confirmation email was also sent to the visitor.</p>
+              <p style="margin:8px 0 0 0;font-size:14px;line-height:1.5;color:#D3CCDB;">Submitted on solvolab.com. A branded confirmation email was also sent to the visitor.</p>
             </td>
           </tr>
           <tr>
             <td style="padding:26px 28px;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #EAE2EC;border-radius:12px;border-collapse:separate;overflow:hidden;background-color:#FFFFFF;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #E8E1DA;border-radius:12px;border-collapse:separate;overflow:hidden;background-color:#FFFFFF;">
                 ${rows.join("")}
               </table>
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:24px;">
                 <tr>
-                  <td style="border-radius:12px;background-color:#140B1E;">
+                  <td style="border-radius:12px;background-color:#1A1328;">
                     <a href="mailto:${escapeHtml(submission.email)}?subject=${encodeURIComponent(`Re: ${subject}`)}" style="display:inline-block;padding:13px 22px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:12px;">Reply to ${escapeHtml(replyLabel)} &rarr;</a>
                   </td>
                 </tr>
@@ -259,13 +260,13 @@ export function buildUserConfirmationEmail(submission: FormSubmission): {
   const summaryRowsHtml = summaryItems
     .map((item) => {
       const valueHtml = item.href
-        ? `<a href="${escapeHtml(item.href)}" style="color:#5E3FD1;text-decoration:underline;">${escapeHtml(item.value)}</a>`
+        ? `<a href="${escapeHtml(item.href)}" style="color:#1A1328;text-decoration:underline;">${escapeHtml(item.value)}</a>`
         : item.multiline
           ? escapeHtmlWithBreaks(item.value)
           : escapeHtml(item.value);
       return `
         <tr>
-          <td style="padding:5px 0;width:38%;font-size:13px;font-weight:700;color:#6B617A;vertical-align:top;">${escapeHtml(item.label)}</td>
+          <td style="padding:5px 0;width:38%;font-size:13px;font-weight:700;color:#6A6277;vertical-align:top;">${escapeHtml(item.label)}</td>
           <td style="padding:5px 0;font-size:14px;color:#1A1328;vertical-align:top;word-break:break-word;">${valueHtml}</td>
         </tr>
       `;
@@ -281,17 +282,17 @@ export function buildUserConfirmationEmail(submission: FormSubmission): {
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>${escapeHtml(subject)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#F7F3EE;font-family:Aptos,Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#4E455C;">
+<body style="margin:0;padding:0;background-color:#F7F3EE;font-family:Aptos,Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#4B4457;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">We review every request directly and respond within one business day.</div>
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F7F3EE;padding:32px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E5DDE8;border-radius:18px;overflow:hidden;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E2DAD2;border-radius:18px;overflow:hidden;">
           <tr>
-            <td style="height:3px;background-color:#C92EAE;background-image:linear-gradient(90deg,#C92EAE 0%,#5E3FD1 100%);font-size:0;line-height:0;">&nbsp;</td>
+            <td style="height:3px;background-color:#D8C4FC;font-size:0;line-height:0;">&nbsp;</td>
           </tr>
           <tr>
-            <td style="background-color:#140B1E;padding:28px 32px 30px 32px;">
+            <td style="background-color:#1A1328;padding:28px 32px 30px 32px;">
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:22px;">
                 <tr>
                   <td style="vertical-align:middle;padding-right:10px;">
@@ -302,27 +303,27 @@ export function buildUserConfirmationEmail(submission: FormSubmission): {
                   </td>
                 </tr>
               </table>
-              <p style="margin:0 0 8px 0;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#F488E1;">REQUEST RECEIVED</p>
+              <p style="margin:0 0 8px 0;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#D8C4FC;">REQUEST RECEIVED</p>
               <h1 style="margin:0;font-size:28px;line-height:1.15;letter-spacing:-0.03em;font-weight:700;color:#FFFFFF;">We&rsquo;ve received your request.</h1>
             </td>
           </tr>
           <tr>
             <td style="padding:32px;">
               <p style="margin:0 0 14px 0;font-size:16px;line-height:1.6;font-weight:600;color:#1A1328;">${escapeHtml(greeting)}</p>
-              <p style="margin:0 0 22px 0;font-size:15px;line-height:1.65;color:#4E455C;">
+              <p style="margin:0 0 22px 0;font-size:15px;line-height:1.65;color:#4B4457;">
                 Thank you for reaching out to SolvoLab. We review every request directly and will respond within <strong style="color:#1A1328;">one business day</strong> with what we&rsquo;d fix first &mdash; plain English, no pitch deck, no obligation.
               </p>
 
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px 0;">
                 <tr>
-                  <td style="width:112px;height:2px;background-color:#C92EAE;font-size:0;line-height:0;">&nbsp;</td>
+                  <td style="width:112px;height:2px;background-color:#D8C4FC;font-size:0;line-height:0;">&nbsp;</td>
                 </tr>
               </table>
 
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F7F3EE;border:1px solid #EAE2EC;border-radius:12px;margin-bottom:26px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F7F3EE;border:1px solid #E8E1DA;border-radius:12px;margin-bottom:26px;">
                 <tr>
                   <td style="padding:18px 20px;">
-                    <p style="margin:0 0 10px 0;font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#A61F8E;">Your submission summary</p>
+                    <p style="margin:0 0 10px 0;font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#1A1328;">Your submission summary</p>
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       ${summaryRowsHtml}
                     </table>
@@ -337,9 +338,9 @@ export function buildUserConfirmationEmail(submission: FormSubmission): {
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="width:34px;vertical-align:top;padding-top:1px;">
-                          <span style="display:inline-block;padding:4px 7px;border-radius:6px;background-color:#ECE2FA;color:#5E3FD1;font-size:11px;font-weight:700;">01</span>
+                          <span style="display:inline-block;padding:4px 7px;border-radius:6px;background-color:#D8C4FC;color:#1A1328;font-size:11px;font-weight:700;">01</span>
                         </td>
-                        <td style="font-size:14px;line-height:1.55;color:#4E455C;">
+                        <td style="font-size:14px;line-height:1.55;color:#4B4457;">
                           <strong style="color:#1A1328;">Diagnose</strong> &mdash; We look at your website, search visibility, and lead handling.
                         </td>
                       </tr>
@@ -351,9 +352,9 @@ export function buildUserConfirmationEmail(submission: FormSubmission): {
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="width:34px;vertical-align:top;padding-top:1px;">
-                          <span style="display:inline-block;padding:4px 7px;border-radius:6px;background-color:#ECE2FA;color:#5E3FD1;font-size:11px;font-weight:700;">02</span>
+                          <span style="display:inline-block;padding:4px 7px;border-radius:6px;background-color:#D8C4FC;color:#1A1328;font-size:11px;font-weight:700;">02</span>
                         </td>
-                        <td style="font-size:14px;line-height:1.55;color:#4E455C;">
+                        <td style="font-size:14px;line-height:1.55;color:#4B4457;">
                           <strong style="color:#1A1328;">Prioritize</strong> &mdash; We send back what is holding growth back and what to fix first.
                         </td>
                       </tr>
@@ -365,9 +366,9 @@ export function buildUserConfirmationEmail(submission: FormSubmission): {
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="width:34px;vertical-align:top;padding-top:1px;">
-                          <span style="display:inline-block;padding:4px 7px;border-radius:6px;background-color:#ECE2FA;color:#5E3FD1;font-size:11px;font-weight:700;">03</span>
+                          <span style="display:inline-block;padding:4px 7px;border-radius:6px;background-color:#D8C4FC;color:#1A1328;font-size:11px;font-weight:700;">03</span>
                         </td>
-                        <td style="font-size:14px;line-height:1.55;color:#4E455C;">
+                        <td style="font-size:14px;line-height:1.55;color:#4B4457;">
                           <strong style="color:#1A1328;">Decide</strong> &mdash; You decide what happens next, with zero pressure.
                         </td>
                       </tr>
@@ -378,30 +379,30 @@ export function buildUserConfirmationEmail(submission: FormSubmission): {
 
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:22px;">
                 <tr>
-                  <td style="border-radius:12px;background-color:#140B1E;">
+                  <td style="border-radius:12px;background-color:#1A1328;">
                     <a href="${escapeHtml(`${SITE_URL}/work`)}" style="display:inline-block;padding:13px 22px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:12px;">Explore our case studies &rarr;</a>
                   </td>
                 </tr>
               </table>
 
-              <p style="margin:0;font-size:13px;line-height:1.6;color:#6B617A;">
-                Want to add extra context? Reply to this email, write to <a href="mailto:${escapeHtml(AUDIT_EMAIL)}" style="color:#5E3FD1;text-decoration:underline;">${escapeHtml(AUDIT_EMAIL)}</a>, or reach us on <a href="tel:${escapeHtml(CONTACT_PHONE_TEL)}" style="color:#5E3FD1;text-decoration:underline;">${escapeHtml(CONTACT_PHONE_DISPLAY)}</a> (<a href="${escapeHtml(WHATSAPP_URL)}" style="color:#5E3FD1;text-decoration:underline;">WhatsApp</a>).
+              <p style="margin:0;font-size:13px;line-height:1.6;color:#6A6277;">
+                Want to add extra context? Reply to this email, write to <a href="mailto:${escapeHtml(AUDIT_EMAIL)}" style="color:#1A1328;text-decoration:underline;">${escapeHtml(AUDIT_EMAIL)}</a>, or reach us on <a href="tel:${escapeHtml(CONTACT_PHONE_TEL)}" style="color:#1A1328;text-decoration:underline;">${escapeHtml(CONTACT_PHONE_DISPLAY)}</a> (<a href="${escapeHtml(WHATSAPP_URL)}" style="color:#1A1328;text-decoration:underline;">WhatsApp</a>).
               </p>
             </td>
           </tr>
           <tr>
-            <td style="background-color:#F7F3EE;padding:22px 32px;border-top:1px solid #EAE2EC;">
+            <td style="background-color:#F7F3EE;padding:22px 32px;border-top:1px solid #E8E1DA;">
               <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#1A1328;">SOLVOLAB &middot; Reliable systems for business growth.</p>
-              <p style="margin:0 0 8px 0;font-size:12px;line-height:1.6;color:#6B617A;">
-                <a href="${escapeHtml(SITE_URL)}" style="color:#5E3FD1;text-decoration:underline;">solvolab.com</a>
+              <p style="margin:0 0 8px 0;font-size:12px;line-height:1.6;color:#6A6277;">
+                <a href="${escapeHtml(SITE_URL)}" style="color:#1A1328;text-decoration:underline;">solvolab.com</a>
                 &nbsp;&middot;&nbsp;
-                <a href="${escapeHtml(`${SITE_URL}/work`)}" style="color:#5E3FD1;text-decoration:underline;">Case Studies</a>
+                <a href="${escapeHtml(`${SITE_URL}/work`)}" style="color:#1A1328;text-decoration:underline;">Case Studies</a>
                 &nbsp;&middot;&nbsp;
-                <a href="${escapeHtml(`${SITE_URL}/services`)}" style="color:#5E3FD1;text-decoration:underline;">Services</a>
+                <a href="${escapeHtml(`${SITE_URL}/services`)}" style="color:#1A1328;text-decoration:underline;">Services</a>
                 &nbsp;&middot;&nbsp;
-                <a href="${escapeHtml(LINKEDIN)}" style="color:#5E3FD1;text-decoration:underline;">LinkedIn</a>
+                <a href="${escapeHtml(LINKEDIN)}" style="color:#1A1328;text-decoration:underline;">LinkedIn</a>
               </p>
-              <p style="margin:0;font-size:12px;color:#6B617A;">Serving UK &amp; Ireland &middot; Saudi Arabia &middot; UAE &middot; Pakistan</p>
+              <p style="margin:0;font-size:12px;color:#6A6277;">Serving UK &amp; Ireland &middot; Saudi Arabia &middot; UAE &middot; Pakistan</p>
             </td>
           </tr>
         </table>
@@ -455,7 +456,7 @@ async function sendResendEmail(apiKey: string, payload: EmailPayload): Promise<v
 }
 
 export async function sendFormSubmissionEmails(submission: FormSubmission): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const apiKey = getSecret("RESEND_API_KEY")?.trim();
   if (!apiKey) {
     throw new Error("RESEND_API_KEY is not configured.");
   }

@@ -1,12 +1,10 @@
-"use client";
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { SERVICES } from "@/lib/services";
 import { AUDIT_EMAIL, LINKEDIN, WHATSAPP_URL } from "@/lib/site";
 import { setupGsap } from "@/lib/gsap";
-import "@/app/_home/tokens.css";
-import "@/app/mobile-nav.css";
+import "@/home/tokens.css";
+import "@/styles/mobile-nav.css";
 
 const noopSubscribe = () => () => {};
 
@@ -15,7 +13,7 @@ const noopSubscribe = () => () => {};
 // Straight: the control point sits on the edge, so the strip collapses to a line.
 const EDGE_CURVED = "M100 0 L100 100 Q-100 50 100 0 Z";
 const EDGE_STRAIGHT = "M100 0 L100 100 Q100 50 100 0 Z";
-// the same bend as an open line, traced in the logo gradient so it reads on dark stages
+// the same bend as an open line, traced in the bright colour so it reads on dark stages
 const RIM_CURVED = "M100 0 Q-100 50 100 100";
 const RIM_STRAIGHT = "M100 0 Q100 50 100 100";
 
@@ -35,7 +33,7 @@ type Props = {
  * hide-on-scroll transform can't become its containing block.
  */
 export default function MobileNav({ open, onClose, links, path }: Props) {
-  // false during SSR / hydration, true on the client: the portal needs document.body
+  // false during SSR / hydration, true on the client: the portal needs the document
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -60,7 +58,7 @@ export default function MobileNav({ open, onClose, links, path }: Props) {
       .fromTo(rim, { attr: { d: RIM_CURVED }, opacity: 1 }, { attr: { d: RIM_STRAIGHT }, opacity: 0, duration: 1.05, ease }, 0)
       .fromTo(q(".mnav-link"), { x: 90, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.8, ease: "power3.out", stagger: 0.055 }, 0.28)
       .fromTo(q(".mnav-eyebrow, .mnav-services li, .mnav-cta, .mnav-socials li"), { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "power3.out", stagger: 0.03 }, 0.45)
-      .fromTo(q(".mnav-close"), { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.6, ease: "back.out(1.6)" }, 0.35);
+      .fromTo(q(".mnav-close"), { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.6, ease: "expo.out" }, 0.35);
     tlRef.current = tl;
     return () => {
       tl.kill();
@@ -106,9 +104,9 @@ export default function MobileNav({ open, onClose, links, path }: Props) {
         <svg className="mnav-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="mnav-rim" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#B374DE" />
-              <stop offset="0.5" stopColor="#D00088" />
-              <stop offset="1" stopColor="#F40096" />
+              <stop offset="0" stopColor="#D8C4FC" />
+              <stop offset="0.5" stopColor="#D8C4FC" />
+              <stop offset="1" stopColor="#D8C4FC" />
             </linearGradient>
           </defs>
           <path ref={edgeRef} d={EDGE_CURVED} />
@@ -127,16 +125,16 @@ export default function MobileNav({ open, onClose, links, path }: Props) {
               <ul className="mnav-links">
                 {all.map((n, i) => (
                   <li key={n.href} style={{ "--i": i } as CSSProperties}>
-                    <Link
+                    <a
                       href={n.href}
                       className="mnav-link"
                       aria-current={active(n.href) ? "page" : undefined}
-                      data-scene={isHome && n.href === "/" ? "solvolab" : undefined}
+                      data-scene={isHome && n.href === "/" ? "solvolab" : undefined} data-astro-reload={isHome && n.href === "/" ? "" : undefined}
                       onClick={onClose}
                     >
                       <span className="mnav-label">{n.label}</span>
                       <span className="mnav-dot" aria-hidden="true" />
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -146,16 +144,16 @@ export default function MobileNav({ open, onClose, links, path }: Props) {
             <ul className="mnav-services">
               {SERVICES.map((s) => (
                 <li key={s.slug}>
-                  <Link href={`/services/${s.slug}`} onClick={onClose} aria-current={path === `/services/${s.slug}` ? "page" : undefined}>
+                  <a href={`/services/${s.slug}`} onClick={onClose} aria-current={path === `/services/${s.slug}` ? "page" : undefined}>
                     {s.name}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
 
-            <Link href="/contact" className="mnav-cta" onClick={onClose}>
+            <a href="/contact" className="mnav-cta" onClick={onClose}>
               Start a conversation
-            </Link>
+            </a>
           </div>
 
           <div className="mnav-foot">
@@ -169,6 +167,7 @@ export default function MobileNav({ open, onClose, links, path }: Props) {
         </div>
       </div>
     </div>,
-    document.body,
+    // outside <body>'s swapped content, so it survives page navigation with the header
+    document.getElementById("mnav-root") ?? document.body,
   );
 }

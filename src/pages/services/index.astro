@@ -1,0 +1,94 @@
+---
+import { SERVICES } from "@/lib/services";
+import { servicesIndexSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd.astro";
+import type { SeoProps } from "@/lib/seo";
+import Inner from "@/layouts/Inner.astro";
+import PageHero from "@/components/PageHero.astro";
+import Reveal from "@/components/Reveal.astro";
+import CtaBand from "@/components/CtaBand.astro";
+import ServiceDiagram from "@/components/ServiceDiagram";
+
+const seo = {
+  title: "Services",
+  description:
+    "Web development, SEO, social media, and AI & automation structured around measurable business outcomes rather than disconnected tools.",
+  path: "/services",
+} satisfies SeoProps;
+
+const AI_OUTCOMES = [
+  "Better decisions",
+  "Less repetitive work",
+  "Scalable processes",
+  "Intelligent workflows",
+  "Clearer information",
+  "Improved customer experience",
+];
+---
+
+<Inner seo={seo}>
+  <JsonLd data={servicesIndexSchema()} />
+  <PageHero
+    variant="dark"
+    eyebrow="Capabilities"
+    lede="The service does not lead the brand — the business need does. We combine websites, search, demand, and practical automation into one connected system."
+  >
+    <Fragment slot="title">Lead with the business <span class="hero-accent">outcome</span>.</Fragment>
+    <div class="hero-frame" slot="aside">
+      <span class="hero-frame-label">Brand architecture</span>
+      <div class="hero-arch-item">
+        <small>Category</small>
+        <b>Business growth &amp; technology consultancy</b>
+      </div>
+      <div class="hero-arch-item is-featured">
+        <small>Position</small>
+        <b>Connected systems for growth, operations and scale</b>
+      </div>
+      <div class="hero-arch-item">
+        <small>Difference</small>
+        <b>Business thinking and technology execution under one roof</b>
+      </div>
+    </div>
+  </PageHero>
+
+  <section class="section tight">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">Core systems</span>
+        <h2>Four disciplines, one connected pipeline.</h2>
+        <p>Start with the constraint holding growth back today, or connect your website, search, demand, and operations into a single system.</p>
+      </div>
+      <Reveal class="svc-list" stagger>
+        {SERVICES.map((s, n) => (
+          <a href={`/services/${s.slug}`} class="svc glass">
+            <ServiceDiagram slug={s.slug} compact />
+            <div class="svc-body">
+              <span class="eyebrow">0{n + 1} · {s.eyebrow}</span>
+              <h3>{s.name}</h3>
+              <p>{s.short}</p>
+              <ul>{s.gives.slice(0, 3).map((g) => <li><i aria-hidden="true">✓</i>{g.t}</li>)}</ul>
+              <span class="ccard-link">View approach <i aria-hidden="true">→</i></span>
+            </div>
+          </a>
+        ))}
+      </Reveal>
+    </div>
+  </section>
+
+  <section class="section tight band-warm">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">AI is a capability</span>
+        <h2>Business improvement is the outcome.</h2>
+        <p>We use AI and automation where they clearly create leverage, efficiency, insight, or scale — never as generic hype.</p>
+      </div>
+      <Reveal class="constraint-grid" stagger>
+        {AI_OUTCOMES.map((item) => (
+          <div class="constraint-item"><i aria-hidden="true" /><span>{item}</span></div>
+        ))}
+      </Reveal>
+    </div>
+  </section>
+
+  <CtaBand />
+</Inner>

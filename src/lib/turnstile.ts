@@ -1,7 +1,6 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { getSecret } from "astro:env/server";
 
 export const TURNSTILE_HEADER = "x-turnstile-token";
-export const TURNSTILE_VERIFIED_HEADER = "x-turnstile-verified";
 
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
@@ -71,7 +70,7 @@ export async function verifyTurnstileToken(
   token: string,
   remoteIp?: string
 ): Promise<TurnstileVerifyResult> {
-  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  const secret = getSecret("TURNSTILE_SECRET_KEY")?.trim();
   if (!secret) {
     console.error("[turnstile] TURNSTILE_SECRET_KEY is not configured.");
     return { success: false, errorCodes: ["missing-input-secret"] };
@@ -124,40 +123,4 @@ export async function verifyTurnstileToken(
     console.error("[turnstile] siteverify request error:", err);
     return { success: false, errorCodes: ["verification-request-failed"] };
   }
-}
-
-export function signTurnstileVerification(token: string): string | null {
-  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
-  const trimmedToken = token.trim();
-  if (!secret || !trimmedToken) return null;
-
-  return createHmac("sha256", secret).update(trimmedToken).digest("hex");
-}
-
-export function hasValidProxyVerification(request: Request): boolean {
-  const token = request.headers.get(TURNSTILE_HEADER)?.trim();
-  const signature = request.headers.get(TURNSTILE_VERIFIED_HEADER)?.trim();
-  if (!token || !signature) return false;
-
-  const expected = signTurnstileVerification(token);
-  if (!expected) return false;
-
-  const sigBuf = Buffer.from(signature, "utf8");
-  const expBuf = Buffer.from(expected, "utf8");
-  if (sigBuf.length !== expBuf.length) return false;
-
-  return timingSafeEqual(sigBuf, expBuf);
-}
-
-export async function ensureTurnstileVerified(request: Request): Promise<TurnstileVerifyResult> {
-  if (hasValidProxyVerification(request)) {
-    return { success: true, errorCodes: [] };
-  }
-
-  const token = await extractTurnstileToken(request);
-  if (!token) {
-    return { success: false, errorCodes: ["missing-input-response"] };
-  }
-
-  return verifyTurnstileToken(token, getClientIp(request));
 }

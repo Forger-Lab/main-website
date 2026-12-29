@@ -1,0 +1,573 @@
+/* SolvoLab Master Brand Guidelines v1.0 — base tokens & primitives */
+:root {
+  --canvas: #F7F3EE;
+  --surface: #FFFFFF;
+  --surface-soft: #EAE3DC;
+  --surface-tint: #ECE6E0;
+  --ink: #1A1328;
+  --ink-2: #4B4457;
+  --ink-3: #6A6277;
+  --hero-dark: #140B1E;
+  /* Brand palette (Master Brand Guidelines 1.0). --bright is a light lavender, chosen over the
+     guide's magenta by user request. Text on it is ink. It is too pale for text or thin lines on a light
+     surface: use --signal-purple there. */
+  --bright: #D8C4FC;
+  --bright-hover: #C6ABF7;
+  --bright-text: #D8C4FC;
+  --on-bright: #1A1328;
+  --signal-purple: #5E3FD1;
+  --warm: #ECE6E0;
+  /* Accents follow the surface: ink on light ones, --bright on dark ones (see the dark list in site.css). */
+  --accent: #1A1328;
+  --accent-deep: #1A1328;
+  --signal: #1A1328;
+  --line: rgba(26, 19, 40, 0.14);
+  --line-strong: rgba(26, 19, 40, 0.28);
+  --line-neutral: rgba(26, 19, 40, 0.12);
+  --dot: #D9D0C8;
+
+  --shadow-card: 0 1px 1px rgba(26, 19, 40, 0.05), 0 14px 36px -28px rgba(26, 19, 40, 0.28);
+  --shadow-pop: 0 6px 18px rgba(26, 19, 40, 0.1), 0 24px 52px -30px rgba(26, 19, 40, 0.28);
+
+  --display: "Aptos", "Aptos Display", var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --sans: "Aptos", "Aptos Display", var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+
+  /* CSS motion: one curve (GSAP's expo.out), two speeds. GSAP values live in lib/motion.ts. */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 0.25s;
+  --slow: 0.6s;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --maxw: 1200px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 16px;
+  color: var(--ink-2);
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2.5px solid var(--signal); outline-offset: 3px; border-radius: 6px; }
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.35rem, 4.6vw, 3.85rem); letter-spacing: -0.035em; line-height: 1.04; }
+h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
+h3 { font-size: clamp(1.1rem, 1.5vw, 1.32rem); letter-spacing: -0.015em; line-height: 1.2; }
+p { margin: 0; }
+
+.container { width: min(100% - 2 * var(--gutter), var(--maxw)); margin-inline: auto; }
+.section { padding-block: clamp(3.5rem, 7vw, 6rem); position: relative; }
+
+.eyebrow {
+  font: 700 0.74rem/1.1 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--accent);
+  flex: none;
+  transform: scale(var(--label-dot, 1));
+}
+
+.lede { font-size: clamp(1.04rem, 1.45vw, 1.24rem); max-width: 44rem; color: var(--ink-2); line-height: 1.55; }
+
+/* ---------- structured frame surface (replaces old liquid glass) ---------- */
+.glass {
+  position: relative;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.36rem 0.8rem;
+  border-radius: 999px;
+  font: 700 0.68rem/1 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--hero-dark);
+  color: var(--canvas);
+  border: 1px solid var(--hero-dark);
+}
+.chip.soft {
+  background: var(--canvas);
+  color: var(--signal);
+  border: 1px solid rgba(26, 19, 40, 0.106);
+}
+.chip.accent {
+  background: rgba(26, 19, 40, 0.03);
+  color: var(--accent-deep);
+  border: 1px solid rgba(26, 19, 40, 0.129);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.45rem;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid var(--hero-dark);
+  cursor: pointer;
+  font: 600 0.94rem/1 var(--sans);
+  overflow: hidden;
+  background: var(--hero-dark);
+  color: var(--canvas);
+  white-space: nowrap;
+  transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.btn:hover {
+  background: var(--bright);
+  border-color: var(--bright);
+  color: var(--on-bright);
+  transform: translateY(-1px);
+}
+.btn:active { transform: scale(0.985); }
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn:disabled:hover {
+  background: var(--hero-dark);
+  border-color: var(--hero-dark);
+  color: var(--canvas);
+  transform: none;
+}
+.btn .roll { display: block; position: relative; overflow: hidden; height: 1.15em; line-height: 1.15; }
+.btn .roll span { display: block; transition: transform var(--slow) var(--ease); }
+.btn .roll span + span { position: absolute; left: 0; top: 100%; }
+.btn:hover .roll span { transform: translateY(-100%); }
+.btn.ghost {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.btn.ghost:hover {
+  background: var(--surface-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.btn .arrow { width: 1em; height: 1em; flex: none; transition: transform var(--fast) var(--ease); }
+.btn:hover .arrow { transform: translateX(2px); }
+
+/* ---------- header ---------- */
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  padding: 0.85rem 0;
+  transition: transform var(--slow) var(--ease);
+}
+.header.hide { transform: translateY(-110%); }
+.header .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.5rem 0.65rem 0.5rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 2px 14px rgba(26, 19, 40, 0.08);
+}
+.header .logo img { height: 32px; width: auto; }
+.header nav { display: flex; gap: 0.2rem; }
+.header nav a {
+  padding: 0.5rem 0.88rem;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.header nav a:hover { background: var(--surface-soft); color: var(--ink); }
+.header .btn { padding: 0.65rem 1.15rem; min-height: 40px; font-size: 0.88rem; border-radius: 999px; }
+
+.wordmark {
+  font: 800 1.05rem/1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.logo { display: inline-flex; align-items: center; gap: 0.6rem; }
+
+/* ---------- preloader ---------- */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.preloader .inner { display: grid; justify-items: center; gap: 1rem; }
+.preloader img { width: 84px; height: auto; }
+.preloader .count {
+  font: 700 1rem/1 var(--display);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.preloader .count small { font-weight: 700; color: var(--accent); margin-left: 1px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- animated success checkmark ---------- */
+.success-check {
+  display: block;
+  flex: none;
+  animation: success-check-pop 420ms var(--ease) both;
+}
+
+.success-check-bg {
+  fill: rgba(22, 163, 74, 0.12);
+}
+
+.success-check-ring {
+  fill: none;
+  stroke: #16A34A;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 145;
+  stroke-dashoffset: 145;
+  animation: success-check-draw 460ms var(--ease) forwards;
+}
+
+.success-check-tick {
+  fill: none;
+  stroke: #16A34A;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: success-check-draw 320ms var(--ease) 220ms forwards;
+}
+
+@keyframes success-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes success-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+  .success-check { animation: none; }
+  .success-check-ring,
+  .success-check-tick {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Intro loader (src/components/SiteLoader.tsx) ---------- */
+.site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+}
+.site-loader__bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #22152F 0%, var(--hero-dark) 70%);
+}
+/* Afterglow behind the mark: a soft white light, so the mark's own colours
+   are the only colour on screen. Blooms with the orb, swells on
+   the spin, clears with the backdrop. */
+.site-loader__glow {
+  grid-area: 1 / 1;
+  width: clamp(300px, 64vmin, 680px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.088) 0%, rgba(255, 255, 255, 0.067) 14%, rgba(255, 255, 255, 0.045) 30%, rgba(255, 255, 255, 0.029) 48%, transparent 70%);
+  filter: blur(18px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.site-loader__mark {
+  grid-area: 1 / 1;
+  position: relative;
+  width: clamp(96px, 16vmin, 168px);
+  height: auto;
+  overflow: visible;
+  will-change: transform;
+}
+/* Hidden until GSAP builds them, so the finished logo never flashes pre-hydration. */
+.site-loader .ldr-orb,
+.site-loader .ldr-arm,
+.site-loader .ldr-dot { opacity: 0; visibility: hidden; }
+.site-loader[data-landed] { pointer-events: none; }
+.intro-seen .site-loader { display: none; }
+html:not(.intro-seen):has(.site-loader:not([data-landed])) { overflow: hidden; }
+/* Header pieces stay hidden until the intro brings each one in. */
+html:not(.intro-seen):has(.site-loader) .header .bar,
+html:not(.intro-seen):has(.site-loader) .header .logo .brand-orig-mark,
+html:not(.intro-seen):has(.site-loader) .header .logo .wordmark__text,
+html:not(.intro-seen):has(.site-loader) .header .bar-cta,
+html:not(.intro-seen):has(.site-loader) .header .burger,
+html:not(.intro-seen):has(.site-loader) .header nav .nav-item { opacity: 0; }
+.wordmark__text { display: inline-block; }
+
+/* ---------- Page transition (src/scripts/page-transition.ts) ---------- */
+/* Above the header and mobile menu, below the intro loader. */
+.page-bars {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+}
+.page-bars i {
+  flex: 1 1 0;
+  background: var(--hero-dark);
+  transform: scaleX(0);
+}
+@media (max-width: 980px) {
+  .page-bars i:nth-child(n + 9) { display: none; }
+}
+
+/* Split headings and copy while they animate (src/scripts/entrances.ts) */
+:is(.sc-m, .ht-m) { display: inline-block; }
+.in-line { white-space: nowrap; }
+.in-line-mask { padding-right: 1em; margin-right: -1em; } /* unkerned letters run slightly wide */
+/* room for descenders inside each letter's mask, without changing the line */
+.in-char-mask { padding-block: 0.16em; margin-block: -0.16em; }
+
+/* ---------- Liquid fill (src/components/Liquid.tsx) ---------- */
+/* Bright water rises from the bottom while the nearest
+   .liquid-host is hovered/focused, with a moving two-layer wave crest.
+   Tune per use with --wave-w / --wave-h (tile size of the crest). */
+.liquid {
+  --liquid-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q20 0 40 6T80 6V12H0Z'/%3E%3C/svg%3E");
+  --wave-w: 80px;
+  --wave-h: 12px;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.liquid > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(100% + var(--wave-h)); /* crest sits above the body */
+  background: var(--bright);
+  -webkit-mask:
+    var(--liquid-wave) 0 0 / var(--wave-w) var(--wave-h) repeat-x,
+    linear-gradient(#000 0 0) 0 100% / 100% calc(100% - var(--wave-h) + 1px) no-repeat;
+  mask:
+    var(--liquid-wave) 0 0 / var(--wave-w) var(--wave-h) repeat-x,
+    linear-gradient(#000 0 0) 0 100% / 100% calc(100% - var(--wave-h) + 1px) no-repeat;
+  transform: translateY(100%);
+  /* draining back out is quicker than filling */
+  transition: transform var(--slow) cubic-bezier(0.55, 0, 0.75, 0.2);
+  animation: liquid-wave 2.4s linear infinite paused;
+  will-change: transform;
+}
+.liquid__back {
+  opacity: 0.5;
+    animation-duration: 3.4s !important;
+  animation-direction: reverse !important;
+}
+.liquid-host:is(:hover, :focus-visible) .liquid > span {
+  transform: translateY(0);
+  transition: transform 1.4s cubic-bezier(0.38, 0.12, 0.3, 1);
+  animation-play-state: running;
+}
+/* back wave leads slightly so the surface reads as two layers of water */
+.liquid-host:is(:hover, :focus-visible) .liquid__front { transition-delay: 0.08s; }
+@keyframes liquid-wave {
+  to {
+    -webkit-mask-position: var(--wave-w) 0, 0 100%;
+    mask-position: var(--wave-w) 0, 0 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid > span { animation: none; transition-duration: 0.2s !important; }
+}
+
+/* Nav CTA */
+/* (SweepButton.tsx) The fill is an oversized ellipse, so its edge is curved as
+   it passes through the button. GSAP owns every transform here. */
+.btn--sweep { isolation: isolate; }
+.btn--sweep:is(:hover, :active) { transform: none; }
+.sweep-fill {
+  position: absolute;
+  top: -50%;
+  left: -25%;
+  width: 150%;
+  height: 200%;
+  border-radius: 50%;
+  background: var(--bright);
+  transform: translateY(76%);
+  pointer-events: none;
+}
+.sweep-label { position: relative; }
+
+/* Services dropdown: icon tiles fill with water, keywords take the accent. */
+.header .dropdown .dd-ico {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.header .dropdown .dd-ico .liquid { --wave-w: 30px; --wave-h: 6px; }
+.header .dropdown .dd-ico svg { position: relative; z-index: 1; transition: color var(--slow) var(--ease); }
+.header .dropdown a:is(:hover, :focus-visible) .dd-ico {
+  background: var(--canvas);
+  color: var(--on-bright);
+  border-color: var(--bright);
+  transition: color var(--slow) var(--ease) 0.15s, border-color var(--fast) var(--ease);
+}
+/* small tile, quick menu pass: fill faster than the CTA */
+.header .dropdown a:is(:hover, :focus-visible) .dd-ico .liquid > span { transition-duration: 0.9s; }
+.header .dropdown small {
+    background: linear-gradient(currentColor 0 0);
+  background-size: 200% 100%;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 0.9s var(--ease);
+}
+.header .dropdown a:is(:hover, :focus-visible) small { background-position: 100% 0; }
+
+/* Gap between the nav bar and the Services dropdown, with an invisible bridge
+   so the menu doesn't close while the cursor crosses the gap. */
+.header .dropdown { top: calc(100% + 1.2rem); }
+.header .dropdown::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 1.3rem;
+}
+
+/* ---------- Nav: solid charcoal ----------
+   Solid, not glass: a tint of the bright or paper stage behind it looks muddy. */
+.header .bar {
+  background: #22152F;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 12px 32px -12px rgba(6, 6, 6, 0.55);
+}
+.header .logo .wordmark { color: #FFFFFF; }
+.header .nav-item > a { color: rgba(255, 255, 255, 0.76); }
+.header .nav-item > a i { color: inherit; }
+.header nav a:hover,
+.header .nav-item > a:hover { background: rgba(255, 255, 255, 0.09); color: #FFFFFF; }
+.header .nav-item > a.on { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+
+/* CTA: solid bright pill; on hover a round Signal Purple fill sweeps up through it. */
+.header .btn--sweep {
+  border: 0;
+  background: var(--bright);
+  color: var(--on-bright);
+  transition: color var(--fast) var(--ease);
+}
+.header .btn--sweep .sweep-fill { background: var(--signal-purple); }
+.header .btn--sweep:is(:hover, :focus-visible) { background: var(--bright); color: #FFFFFF; }
+
+.header .burger {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.header .burger i { background: #FFFFFF; }
+
+/* Services dropdown in the same glass. */
+.header .dd-panel {
+  background: #22152F;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 50px -20px rgba(6, 6, 6, 0.7);
+}
+.header .dropdown a { color: #FFFFFF; }
+.header .dropdown a:hover { background: rgba(255, 255, 255, 0.07); }
+.header .dropdown b { color: #FFFFFF; }
+.header .dropdown .dd-ico {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.128);
+  color: var(--bright-text);
+}
+.header .dropdown a:is(:hover, :focus-visible) .dd-ico {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--on-bright);
+  border-color: var(--bright);
+}
+.header .dropdown small {
+  background-image: linear-gradient(var(--bright) 0 0);
+}

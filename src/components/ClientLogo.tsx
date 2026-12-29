@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Img from "@/components/Img";
 import type { Logo } from "@/lib/cases";
 
 /** Real logo image, or a generated wordmark fallback, presented with clean spacing and optical balance. */
@@ -8,7 +8,7 @@ export default function ClientLogo({ logo, scale = 1 }: { logo: Logo; scale?: nu
   if (logo.src && !logo.text?.sub) {
     return (
       <span className="clogo-box">
-        <Image
+        <Img
           className="clogo"
           src={logo.src}
           alt={logo.alt}
@@ -24,7 +24,7 @@ export default function ClientLogo({ logo, scale = 1 }: { logo: Logo; scale?: nu
     return (
       <span className="clogo-box">
         <span className="clogo combo" role="img" aria-label={logo.alt}>
-          <Image
+          <Img
             src={logo.src}
             alt=""
             width={w}

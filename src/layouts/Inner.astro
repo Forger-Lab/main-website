@@ -1,0 +1,23 @@
+---
+import Base from "./Base.astro";
+import "@/styles/site.css";
+import "@/styles/flags.css";
+import "@/styles/align.css";
+import Footer from "@/components/Footer.astro";
+import type { SeoProps } from "@/lib/seo";
+
+interface Props {
+  seo: SeoProps;
+}
+---
+
+<Base seo={Astro.props.seo}>
+  <div class="inner-shell">
+    <main id="main"><slot /></main>
+    <Footer />
+  </div>
+</Base>
+
+<script>
+  import "@/scripts/inner-page";
+</script>

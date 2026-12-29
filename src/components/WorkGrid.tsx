@@ -1,4 +1,3 @@
-"use client";
 import { useState } from "react";
 import { CASES, MARKETS, type Market } from "@/lib/cases";
 import CaseCard from "./CaseCard";

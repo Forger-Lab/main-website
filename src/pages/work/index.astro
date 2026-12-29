@@ -1,0 +1,35 @@
+---
+import { workIndexSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd.astro";
+import type { SeoProps } from "@/lib/seo";
+import Inner from "@/layouts/Inner.astro";
+import PageHero from "@/components/PageHero.astro";
+import Metrics from "@/components/Metrics.astro";
+import WorkGrid from "@/components/WorkGrid";
+import CtaBand from "@/components/CtaBand.astro";
+
+const seo = {
+  title: "Case Studies",
+  description: "Six engagements across four markets: how SolvoLab turned growth constraints into measurable commercial outcomes.",
+  path: "/work",
+} satisfies SeoProps;
+---
+
+<Inner seo={seo}>
+  <JsonLd data={workIndexSchema()} />
+  <PageHero
+    variant="dark"
+    eyebrow="Client work"
+    lede="Six engagements across the UK & Ireland, Saudi Arabia, the UAE, and Pakistan. Every engagement started with a specific bottleneck."
+  >
+    <Fragment slot="title">Real constraints. Measurable <span class="hero-accent">outcomes</span>.</Fragment>
+  </PageHero>
+  <Metrics />
+  <section class="section tight">
+    <div class="container">
+      <h2 class="sr-only">Client engagements</h2>
+      <WorkGrid client:load />
+    </div>
+  </section>
+  <CtaBand />
+</Inner>

@@ -1,0 +1,66 @@
+---
+import "@/styles/globals.css";
+import "@/styles/header.css";
+import { ClientRouter } from "astro:transitions";
+import { Font } from "astro:assets";
+import Analytics from "@/components/Analytics.astro";
+import Header from "@/components/Header";
+import JsonLd from "@/components/JsonLd.astro";
+import Seo from "@/components/Seo.astro";
+import SiteLoader from "@/components/SiteLoader";
+import { organizationGraph } from "@/lib/schema";
+import type { SeoProps } from "@/lib/seo";
+
+interface Props {
+  seo: SeoProps;
+  /** The home page. Its styles key off a class: `html:has()` made every animation frame recheck the whole page. */
+  home?: boolean;
+}
+
+const { seo, home = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class:list={{ "is-home": home }} transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#140B1E" />
+    {/* The intro plays once per session. Decided before the first paint; see lib/stage.ts */}
+    <script is:inline>
+      try {
+        if (sessionStorage.getItem("solvo:intro")) {
+          document.documentElement.classList.add("intro-seen");
+          window.__solvoStageReady = true;
+        }
+      } catch {}
+    </script>
+    <Seo {...seo} />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon" />
+    <link rel="icon" href="/icon.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" type="image/png" />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-playfair" preload />
+    <Font cssVariable="--font-sansation" preload />
+    <ClientRouter />
+  </head>
+  <body>
+    <JsonLd data={organizationGraph()} />
+    {/* Header, loader, transition bars and the menu's portal target persist across navigation. */}
+    <Header client:load transition:persist="header" path={Astro.url.pathname} />
+    <slot />
+    <SiteLoader client:load transition:persist="site-loader" />
+    {/* Page transition, driven by scripts/page-transition.ts */}
+    <div class="page-bars" aria-hidden="true" transition:persist="page-bars">{Array.from({ length: 15 }, () => <i />)}</div>
+    <div id="mnav-root" transition:persist="mnav-root"></div>
+    <noscript>
+      <style is:inline>.site-loader{display:none!important}html{overflow:auto!important}</style>
+    </noscript>
+    <Analytics />
+    <script>
+      import "@/scripts/magnetic-hover";
+      import "@/scripts/page-transition";
+    </script>
+  </body>
+</html>

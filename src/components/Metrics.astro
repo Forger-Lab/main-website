@@ -1,0 +1,29 @@
+---
+import type { Market } from "@/lib/cases";
+import Flags from "./Flags";
+
+// Figures are exactly as stated in the client brief (PKR converted to USD at ~276.5 PKR/USD, rounded down).
+const METRICS: { to: number; dec: number; pre: string; suf: string; text: string; who: string; market: Market }[] = [
+  { to: 100, dec: 0, pre: "", suf: "%", text: "of ~2,000 class hours reviewed automatically. Not a sample.", who: "Noon Academy", market: "Saudi Arabia" },
+  { to: 20, dec: 0, pre: "", suf: "/day", text: "applications handled hands-free. GDPR-safe, zero office visits.", who: "Vigilant Security", market: "UK & Ireland" },
+  { to: 0.36, dec: 2, pre: "$", suf: "", text: "per lead. About 500 qualified leads on under $200 of ad spend.", who: "Allied College", market: "Pakistan" },
+  { to: 9, dec: 0, pre: "$", suf: "K+", text: "in online tuition, from a standing start, in six months.", who: "ArchiTech Institute", market: "Pakistan" },
+];
+
+const fmt = (v: number, dec: number) =>
+  v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+---
+
+<section class="metrics" aria-label="Results">
+  <div class="container" data-metrics>
+    <div class="grid">
+      {METRICS.map((m) => (
+        <div class="metric glass">
+          <div class="num" data-num data-to={m.to} data-dec={m.dec} data-pre={m.pre} data-suf={m.suf}>{`${m.pre}${fmt(m.to, m.dec)}${m.suf}`}</div>
+          <p>{m.text}</p>
+          <div class="who"><Flags market={m.market} size={16} />{m.who}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

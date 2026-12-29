@@ -1,0 +1,123 @@
+---
+import { CASES, type Case } from "@/lib/cases";
+import { caseStudySchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd.astro";
+import type { GetStaticPaths } from "astro";
+import type { SeoProps } from "@/lib/seo";
+import Inner from "@/layouts/Inner.astro";
+import PageHero from "@/components/PageHero.astro";
+import ClientLogo from "@/components/ClientLogo";
+import CaseVisual from "@/components/CaseVisual";
+import Flags from "@/components/Flags";
+import Reveal from "@/components/Reveal.astro";
+import CtaBand from "@/components/CtaBand.astro";
+
+export const getStaticPaths = (() =>
+  CASES.map((c) => ({ params: { slug: c.slug }, props: { c } }))) satisfies GetStaticPaths;
+
+interface Props {
+  c: Case;
+}
+
+const { c } = Astro.props;
+
+const idx = CASES.findIndex((x) => x.slug === c.slug);
+const next = CASES[(idx + 1) % CASES.length];
+
+const seo = {
+  title: `${c.name} Case Study — ${c.stat.value} ${c.stat.label}`,
+  description: c.summary,
+  path: `/work/${c.slug}`,
+  type: "article",
+  ogImage: { path: `/work/${c.slug}/opengraph-image.png`, alt: "SolvoLab Case Study" },
+  keywords: [c.name, c.sector, c.market, ...c.tags, "SolvoLab case study"],
+} satisfies SeoProps;
+---
+
+<Inner seo={seo}>
+  <JsonLd data={caseStudySchema(c)} />
+  <PageHero
+    eyebrow={`Case study · ${c.sector}`}
+    title={c.title}
+    lede={c.summary}
+  >
+    <div class="logo-stage glass" slot="aside">
+      <ClientLogo logo={c.logo} scale={1.35} />
+      <div class="logo-stage-meta">
+        <Flags market={c.market} size={20} />
+        <span>{c.market}</span>
+        {c.status && <span class="chip accent">{c.status}</span>}
+        {c.sister && <span class="chip soft">{c.sister}</span>}
+      </div>
+    </div>
+  </PageHero>
+
+  <section class="section tight">
+    <div class="container case-top">
+      <Reveal><CaseVisual visual={c.visual} market={c.market} /></Reveal>
+      <Reveal>
+        <aside class="facts glass">
+          <h2>At a glance</h2>
+          <dl>
+            <div><dt>Client</dt><dd>{c.name}</dd></div>
+            <div><dt>Market</dt><dd style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}><Flags market={c.market} size={20} /><span>{c.market}</span></dd></div>
+            <div><dt>Sector</dt><dd>{c.sector}</dd></div>
+            <div><dt>Capabilities</dt><dd class="tagrow">{c.tags.map((t) => <span class="chip soft">{t}</span>)}</dd></div>
+          </dl>
+          <div class="bigstat"><b>{c.stat.value}</b><span>{c.stat.label}</span></div>
+        </aside>
+      </Reveal>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container narrow">
+      <Reveal class="story">
+        <span class="eyebrow">The constraint</span>
+        <p class="story-p">{c.problem}</p>
+      </Reveal>
+    </div>
+  </section>
+
+  <section class="section tight band-warm">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">What we built</span>
+        <h2>The system, piece by piece.</h2>
+      </div>
+      <Reveal class="gives" stagger>
+        {c.built.map((b, n) => (
+          <div class="give glass">
+            <span class="n">0{n + 1}</span>
+            <h3>{b.t}</h3>
+            <p>{b.d}</p>
+          </div>
+        ))}
+      </Reveal>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <Reveal>
+        <div class="panel impact">
+          <span class="eyebrow">The outcome</span>
+          <div class="impact-stat"><b>{c.stat.value}</b><span>{c.stat.label}</span></div>
+          <p>{c.result}</p>
+        </div>
+      </Reveal>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <a href={`/work/${next.slug}`} class="nextcase glass">
+        <span>Next case study</span>
+        <b>{next.name}</b>
+        <i aria-hidden="true">→</i>
+      </a>
+    </div>
+  </section>
+
+  <CtaBand />
+</Inner>

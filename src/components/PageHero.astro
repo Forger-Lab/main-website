@@ -1,0 +1,27 @@
+---
+/**
+ * Hero for inner pages — light-first with selective dark hero moments (#1A1328).
+ * scripts/inner-page.ts stages its entrance.
+ * Slots: `title` (or the prop, when it's plain text), `aside`, and the default slot for actions.
+ */
+interface Props {
+  eyebrow: string;
+  title?: string;
+  lede?: string;
+  variant?: "light" | "dark";
+}
+
+const { eyebrow, title, lede, variant = "light" } = Astro.props;
+---
+
+<section class:list={["phero", { "is-dark": variant === "dark" }]}>
+  <div class="container phero-grid">
+    <div>
+      <span class="eyebrow">{eyebrow}</span>
+      <h1><slot name="title">{title}</slot></h1>
+      {lede && <p class="lede">{lede}</p>}
+      {Astro.slots.has("default") && <div class="phero-actions"><slot /></div>}
+    </div>
+    {Astro.slots.has("aside") && <div class="phero-aside"><slot name="aside" /></div>}
+  </div>
+</section>

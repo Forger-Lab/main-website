@@ -1,0 +1,34 @@
+---
+import { AHREFS_ANALYTICS_KEY, GA_MEASUREMENT_ID } from "@/lib/site";
+---
+
+{/* Production only. Waits for the page to load and go idle; the guard keeps it to once per visit. */}
+{import.meta.env.PROD && (
+  <script is:inline define:vars={{ ga: GA_MEASUREMENT_ID, ahrefs: AHREFS_ANALYTICS_KEY }}>
+    if (!window.__analytics) {
+      window.__analytics = true;
+      const add = (src, data = {}) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        Object.assign(s.dataset, data);
+        document.head.append(s);
+      };
+      const start = () => {
+        if (ga) {
+          window.dataLayer = window.dataLayer || [];
+          // gtag.js expects the raw arguments object
+          // eslint-disable-next-line prefer-rest-params
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag("js", new Date());
+          window.gtag("config", ga);
+          add(`https://www.googletagmanager.com/gtag/js?id=${ga}`);
+        }
+        if (ahrefs) add("https://analytics.ahrefs.com/analytics.js", { key: ahrefs });
+      };
+      const whenIdle = () => (window.requestIdleCallback ?? setTimeout)(start);
+      if (document.readyState === "complete") whenIdle();
+      else window.addEventListener("load", whenIdle, { once: true });
+    }
+  </script>
+)}

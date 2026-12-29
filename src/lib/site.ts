@@ -4,7 +4,7 @@ export const CONTACT_PHONE_TEL = "+13074435744";
 export const WHATSAPP_URL = "https://wa.me/13074435744";
 export const LINKEDIN = "https://www.linkedin.com/company/110093159";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.solvolab.com").replace(/\/+$/, "");
+export const SITE_URL = (__SITE_URL__ || "https://www.solvolab.com").replace(/\/+$/, "");
 export const SITE_NAME = "SolvoLab";
 export const SITE_TAGLINE = "Reliable systems for business growth";
 export const SITE_DESCRIPTION =
@@ -12,8 +12,8 @@ export const SITE_DESCRIPTION =
 export const SITE_LOGO_PATH = "/brand/original/lockup.png";
 export const SITE_MARK_PATH = "/brand/original/mark.png";
 export const SITE_LAST_MODIFIED = "2026-11-28";
-export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID || "G-TF9M22BP03";
-export const AHREFS_ANALYTICS_KEY = process.env.NEXT_PUBLIC_AHREFS_KEY || "GxuSi0MN74HYlQQLdT0WtA";
+export const GA_MEASUREMENT_ID = __GA_ID__ || "G-TF9M22BP03";
+export const AHREFS_ANALYTICS_KEY = __AHREFS_KEY__ || "GxuSi0MN74HYlQQLdT0WtA";
 
 export const STAGES = [
   { key: "attract", label: "Attract", verb: "Get found" },

@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SolvoLab website
 
-## Getting Started
-
-First, run the development server:
+[Astro](https://astro.build) site for solvolab.com, deployed on Vercel. Every page is prerendered; only `/api/contact` runs on demand.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # writes .vercel/output
+npm run check    # types
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env` to use the forms locally.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Layout
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What |
+|---|---|
+| `src/pages/` | Routes, plus sitemap, robots, manifest and social cards |
+| `src/layouts/Base.astro` | `<head>`, header, intro loader. `Inner.astro` adds the footer and inner-page styles |
+| `src/home/` | Home page: one React island driven by `engine.ts` (see `DESIGN.md`) |
+| `src/components/` | `.astro` is static. `.tsx` is an island, or static markup an island also uses |
+| `src/scripts/inner-page.ts` | Smooth scroll and scroll reveals on inner pages |
+| `src/lib/` | Content (`cases.ts`, `services.ts`), SEO, email, Turnstile |
+| `src/middleware.ts` | Turnstile check in front of every `/api/*` route |
+| `integrations/site.ts` | Resizes the PNGs listed in `src/lib/images.ts`; inlines public env vars |
 
-## Learn More
+Navigation is client-side (`ClientRouter`). The header, loader and mobile menu persist between pages, so scripts that touch
+page content must set up on `astro:after-swap` and clean up on `astro:before-swap`.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Redirects live in `astro.config.ts`; security headers in `vercel.json`.

@@ -1,0 +1,66 @@
+---
+import { SERVICES } from "@/lib/services";
+import { CASES, MARKETS } from "@/lib/cases";
+import { AUDIT_EMAIL, LINKEDIN } from "@/lib/site";
+import Button from "./Button.astro";
+import BrandLogo from "./BrandLogo";
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="/" aria-label="SolvoLab home">
+          <BrandLogo />
+        </a>
+        <p>Reliable systems for business growth — strategy, technology, AI, and execution under one roof.</p>
+        <Button href="/contact">Start a conversation</Button>
+        <ul class="foot-contact">
+          <li><a href={`mailto:${AUDIT_EMAIL}`}>{AUDIT_EMAIL}</a></li>
+          <li><a href={LINKEDIN} target="_blank" rel="noopener noreferrer">LinkedIn <i aria-hidden="true">↗</i></a></li>
+        </ul>
+      </div>
+
+      <nav class="foot-col" aria-label="Services">
+        <p class="foot-heading">Services</p>
+        <ul>
+          {SERVICES.map((s) => (<li><a href={`/services/${s.slug}`}>{s.name}</a></li>))}
+          <li><a href="/services">All services</a></li>
+        </ul>
+      </nav>
+
+      <nav class="foot-col" aria-label="Case studies">
+        <p class="foot-heading">Case studies</p>
+        <ul>
+          {CASES.slice(0, 5).map((c) => (<li><a href={`/work/${c.slug}`}>{c.name.replace(" (ACET)", "")}</a></li>))}
+          <li><a href="/work">All case studies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="foot-col" aria-label="Company">
+        <p class="foot-heading">Company</p>
+        <ul>
+          <li><a href="/about">About</a></li>
+          <li><a href="/process">How we work</a></li>
+          <li><a href="/process#faq">FAQ</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="foot-col">
+        <p class="foot-heading">Markets we serve</p>
+        <ul class="foot-markets">
+          {MARKETS.map((m) => (<li>{m}</li>))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <span>© 2026 SolvoLab. All rights reserved.</span>
+      <span class="foot-legal">
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </span>
+    </div>
+  </div>
+</footer>

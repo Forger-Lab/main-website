@@ -1,7 +1,4 @@
-"use client";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import BrandLogo from "./BrandLogo";
 import Liquid from "./Liquid";
 import MobileNav from "./MobileNav";
@@ -55,8 +52,8 @@ function ServiceIcon({ slug }: { slug: string }) {
   }
 }
 
-export default function Header() {
-  const path = usePathname();
+/** `path` is the current page; the router updates it on navigation while the header itself persists. */
+export default function Header({ path }: { path: string }) {
   const [hide, setHide] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -94,26 +91,26 @@ export default function Header() {
     <header className={`header${hide && !open ? " hide" : ""}`}>
       <div className="container">
         <div className="bar glass">
-          <Link className="logo" href="/" aria-label="SolvoLab home" data-scene={path === "/" ? "solvolab" : undefined}>
+          <a className="logo" href="/" aria-label="SolvoLab home" data-scene={path === "/" ? "solvolab" : undefined} data-astro-reload={path === "/" ? "" : undefined}>
             <BrandLogo />
-          </Link>
+          </a>
           <nav aria-label="Primary">
             {NAV.map((n) => (
               <div className={`nav-item${n.menu ? " has-menu" : ""}`} key={n.href}>
-                <Link href={n.href} className={active(n.href) ? "on" : ""}>{n.label}{n.menu && <i aria-hidden="true">▾</i>}</Link>
+                <a href={n.href} className={active(n.href) ? "on" : ""}>{n.label}{n.menu && <i aria-hidden="true">▾</i>}</a>
                 {n.menu && (
                   <div className="dropdown">
                     <span className="dd-edge" aria-hidden="true" />
                     <div className="dd-panel">
                       {SERVICES.map((s, i) => (
                         <div className="dd-row" key={s.slug} style={{ "--i": i } as CSSProperties}>
-                          <Link href={`/services/${s.slug}`} className="liquid-host">
+                          <a href={`/services/${s.slug}`} className="liquid-host">
                             <span className="dd-ico" aria-hidden="true">
                               <Liquid />
                               <ServiceIcon slug={s.slug} />
                             </span>
                             <span><b>{s.name}</b><small>{s.eyebrow}</small></span>
-                          </Link>
+                          </a>
                         </div>
                       ))}
                     </div>

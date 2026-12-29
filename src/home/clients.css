@@ -1,0 +1,333 @@
+/* ==========================================================================
+   Who we work for: the cards (ClientsScene.tsx)
+   Desktop: six tall cards in a row, one open. Portrait phones: a stack.
+   ========================================================================== */
+.mappy-solvo-root .cl-stage {
+  --cl-gap: clamp(8px, 0.95vw, 14px);
+  --cl-pad: clamp(12px, 1.25vw, 20px);
+  --cl-mark: clamp(24px, 2.3vw, 34px);
+  --cl-grow: 2.7; /* how many closed cards wide the open one is */
+  --cl-radius: clamp(16px, 1.6vw, 24px);
+  --cl-stay: 3.8s; /* STAY in ClientsScene.tsx */
+}
+
+/* ---- heading left, who they are right */
+html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root [data-beat="clients-1"] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sl-col-gap);
+}
+html.is-home .mappy-solvo-root .story-beat[data-beat="clients-1"] p.sc-lede {
+  max-width: 44ch;
+  margin: 0;
+  font-family: var(--sl-font-body);
+  font-size: var(--sl-lede-size);
+  font-weight: var(--sl-lede-weight);
+  line-height: 1.5;
+  letter-spacing: var(--sl-lede-track);
+  color: #4B4457;
+}
+html.is-home .mappy-solvo-root .story-beat[data-beat="clients-1"] p.sc-lede strong { color: #1A1328; font-weight: 700; }
+
+/* ---- the row */
+html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root [data-beat="clients-cards"] {
+  display: grid;
+  align-items: center;
+  container-type: size;
+}
+.mappy-solvo-root .cd-grid {
+  display: flex;
+  gap: var(--cl-gap);
+  height: min(100cqh, 540px);
+}
+.mappy-solvo-root .cd-slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  transition: flex-grow var(--slow) var(--ease);
+}
+.mappy-solvo-root .cd-slot.is-open { flex-grow: var(--cl-grow); }
+.mappy-solvo-root .cd-grid.is-arriving { pointer-events: none; }
+.mappy-solvo-root .cd-card {
+  position: relative;
+  display: block;
+  height: 100%;
+  color: #1A1328;
+  text-decoration: none;
+  border-radius: var(--cl-radius);
+}
+.mappy-solvo-root .cd-card:focus-visible { outline: 3px solid #1A1328; outline-offset: 4px; }
+/* ---- the card */
+.mappy-solvo-root .cd-front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--cl-pad);
+  background: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(26, 19, 40, 0.1);
+}
+.mappy-solvo-root .cl-fill {
+  position: absolute;
+  inset: calc(var(--cl-mark) + 2 * var(--cl-pad)) 0 0;
+  background: var(--sl-bright);
+  transform: translateX(101%);
+  transition: transform var(--slow) var(--ease);
+}
+/* The bright travels: it waits on the far side of every card it has passed and on
+   the near side of those still to come, so it always slides on in one direction. */
+.mappy-solvo-root :is(.cd-slot.is-open ~ .cd-slot, .cd-grid.is-arriving .cd-slot) .cl-fill { transform: translateX(-101%); }
+.mappy-solvo-root .cd-slot.is-open .cl-fill { transform: none; }
+
+/* ---- the drawing: tall on a closed card (the bright slides over it), wide on the open one */
+.mappy-solvo-root .cl-art { display: block; overflow: visible; }
+.mappy-solvo-root .cl-art.is-tall {
+  position: absolute;
+  top: calc(var(--cl-mark) + 2 * var(--cl-pad));
+  bottom: calc(var(--cl-pad) + clamp(136px, 11.6vw, 168px));
+  left: var(--cl-pad);
+  width: calc((100cqw - 5 * var(--cl-gap)) / (5 + var(--cl-grow)) - 2 * var(--cl-pad));
+  height: calc(100% - var(--cl-mark) - 3 * var(--cl-pad) - clamp(136px, 11.6vw, 168px));
+  transition: opacity 0.35s var(--ease) 0.3s; /* back once the closing card's text is out of its way */
+}
+.mappy-solvo-root .is-open .cl-art.is-tall { opacity: 0; transition: opacity 0.1s linear 0.3s; }
+.mappy-solvo-root .cl-stagebox { position: relative; flex: 1 1 0; min-height: 0; container-type: size; }
+.mappy-solvo-root .cl-art.is-wide {
+  position: absolute;
+  inset: calc(var(--cl-pad) * 1.6) 0 var(--cl-pad);
+  width: 100%;
+  height: calc(100% - var(--cl-pad) * 2.6);
+  clip-path: inset(-5% 105% -5% -5%);
+}
+.mappy-solvo-root .is-open .cl-art.is-wide {
+  clip-path: inset(-5% -5% -5% -5%);
+  transition: clip-path 0.9s var(--ease) 0.28s;
+}
+@container (max-height: 90px) {
+  .mappy-solvo-root .cl-art.is-wide { display: none; }
+}
+.mappy-solvo-root .cl-art {
+  .ink { fill: #1A1328; }
+  .line, .tick { fill: none; stroke: #1A1328; }
+  .tick { stroke: #FFFFFF; stroke-linecap: round; stroke-linejoin: round; }
+  .soft-line { stroke: #D3CCDB; }
+  .dot { fill: var(--sl-bright); stroke: #1A1328; }
+  .dot[data-state="next"] { fill: #FFFFFF; stroke: #D3CCDB; }
+  .gap { fill: none; stroke: #FFFFFF; }
+  text { fill: #1A1328; font: 600 12px var(--sl-font-body); }
+  .soft { fill: #6A6277; }
+}
+.mappy-solvo-root .cl-art.is-wide {
+  .soft-line { stroke: rgba(26, 19, 40, 0.3); }
+  .dot { fill: #FFFFFF; }
+  .dot[data-state="next"] { fill: var(--sl-bright); stroke: rgba(26, 19, 40, 0.45); }
+  .gap { stroke: var(--sl-bright); }
+  .tick { stroke: var(--sl-bright); }
+  .soft { fill: #1A1328; }
+}
+
+/* a thin line along the top of the bright counts down to the next card */
+.mappy-solvo-root .cl-timer {
+  position: absolute;
+  top: var(--cl-pad);
+  left: calc(-1 * var(--cl-pad));
+  width: calc(100% + 2 * var(--cl-pad));
+  height: 3px;
+  background: #1A1328;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.mappy-solvo-root .is-touring .is-open .cl-timer { animation: cl-timer var(--cl-stay) linear; }
+@keyframes cl-timer { to { transform: scaleX(1); } }
+.mappy-solvo-root .cl-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: var(--cl-mark);
+}
+.mappy-solvo-root .cl-logo {
+  width: auto;
+  height: 100%;
+  min-width: 0;
+  max-width: calc(100% - 34px);
+  object-fit: contain;
+  object-position: left center;
+}
+.mappy-solvo-root .cl-wordmark { font-weight: 700; }
+.mappy-solvo-root .cl-flags { display: inline-flex; flex: none; }
+.mappy-solvo-root .cl-flags svg {
+  display: block;
+  width: auto;
+  height: 13px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(26, 19, 40, 0.12);
+}
+.mappy-solvo-root .cl-flags svg + svg { margin-left: -7px; box-shadow: 0 0 0 1px rgba(26, 19, 40, 0.12), -1.5px 0 0 #FFFFFF; }
+
+.mappy-solvo-root .cl-facts { position: relative; display: block; }
+.mappy-solvo-root .cl-name {
+  display: block;
+  font-size: clamp(12px, 0.95vw, 14px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.mappy-solvo-root .cl-num {
+  display: block;
+  margin-top: 0.16em;
+  font-family: var(--sl-font-display);
+  font-size: clamp(27px, min(2.95vw, 3.25cqw), 46px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.mappy-solvo-root .cl-label {
+  display: block;
+  margin-top: 0.6em;
+  font-size: clamp(12px, 0.95vw, 14px);
+  font-weight: 500;
+  line-height: 1.35;
+  color: #4B4457;
+}
+.mappy-solvo-root .cl-more { display: block; }
+.mappy-solvo-root .cl-story {
+  display: block;
+  font-size: clamp(14px, 1.08vw, 16px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.mappy-solvo-root .cl-go {
+  display: inline-block;
+  margin-top: clamp(12px, 2vh, 20px);
+  padding: 0.75em 1.25em;
+  border-radius: 999px;
+  background: #1A1328;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+
+html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root {
+  .cl-num { transition: font-size var(--slow) var(--ease); }
+  /* the same height on every closed card, so the numbers line up */
+  .cl-label { min-height: 4.05em; transition: min-height var(--slow) var(--ease), color var(--fast) var(--ease); }
+  .is-open .cl-num { font-size: min(clamp(56px, 6.6vw, 100px), 15vh); }
+  .is-open .cl-label { min-height: 1.35em; color: inherit; }
+  .cl-facts { transition: color var(--fast) var(--ease); }
+  .is-open .cl-facts { color: var(--on-bright); }
+  .cl-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows var(--slow) var(--ease), opacity var(--fast) var(--ease);
+  }
+  .is-open .cl-more { grid-template-rows: 1fr; opacity: 1; transition-delay: 0s, 0.16s; }
+  /* already as wide as it will be when open, so the text never re-wraps on the way */
+  .cl-more-in {
+    display: block;
+    overflow: hidden;
+    min-height: 0;
+    width: calc((100cqw - 5 * var(--cl-gap)) * var(--cl-grow) / (5 + var(--cl-grow)) - 2 * var(--cl-pad));
+  }
+  .cl-story { max-width: 40ch; padding-top: clamp(10px, 1.8vh, 18px); }
+  .cl-list { display: none; }
+}
+
+/* ---- portrait phones and tablets: the row becomes a stack that opens downward.
+   Logo and number stay in the strip; name, story and link sit under it. */
+@media (max-width: 900px) and (orientation: portrait) {
+  html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root {
+    .cl-stage { --cl-strip: clamp(44px, 5.9vh, 68px); --cl-gap: clamp(6px, 1vh, 10px); --cl-pad: 16px; --cl-mark: calc(var(--cl-strip) * 0.54); --cl-radius: 16px; }
+    [data-beat="clients-1"] { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .cd-grid { flex-direction: column; height: min(100cqh, 680px); }
+    .cd-slot { flex: 0 0 var(--cl-strip); transition: flex var(--slow) var(--ease); }
+    .cd-slot.is-open { flex-grow: 1; }
+    .cl-art.is-tall { display: none; }
+    /* the drawing sits beside the story where there's room for it */
+    .cl-stagebox { position: absolute; top: var(--cl-strip); right: var(--cl-pad); bottom: 0; width: 44%; }
+    .cl-timer { display: none; }
+    .cl-fill { transform: translateY(101%); }
+    :is(.cd-slot.is-open ~ .cd-slot, .cd-grid.is-arriving .cd-slot) .cl-fill { transform: translateY(-101%); }
+    .cd-slot.is-open .cl-fill { transform: none; }
+    .cd-front { display: block; padding: var(--cl-strip) var(--cl-pad) 0; }
+    .cl-fill { inset: var(--cl-strip) 0 0; }
+    .cl-top { position: absolute; top: calc((var(--cl-strip) - var(--cl-mark)) / 2); left: var(--cl-pad); right: 50%; justify-content: flex-start; }
+    .cl-logo { max-width: 104px; }
+    .cl-facts { position: static; padding-top: 14px; }
+    .cl-name { font-size: 16px; font-weight: 700; position: relative; opacity: 0; transition: opacity var(--fast) var(--ease); }
+    .is-open .cl-name { opacity: 1; }
+    .cl-num, .is-open .cl-num { position: absolute; top: calc(var(--cl-strip) / 2 - 20px); right: var(--cl-pad); margin: 0; font-size: 24px; }
+    .cl-label, .is-open .cl-label { position: absolute; top: calc(var(--cl-strip) / 2 + 6px); right: var(--cl-pad); margin: 0; min-height: 0; font-size: 11.5px; line-height: 1.2; white-space: nowrap; }
+    .cl-more, .is-open .cl-more { position: relative; grid-template-rows: 1fr; }
+    .cl-more-in { width: auto; }
+    .cl-story { padding-top: 6px; font-size: 14.5px; line-height: 1.45; }
+    .cl-go { margin-top: 12px; }
+  }
+}
+
+/* phones: the label needs the flag's room, and on short ones the open card needs the intro's */
+@media (max-width: 480px) and (orientation: portrait) {
+  html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root {
+    .cl-flags, .cl-stagebox { display: none; }
+    .cl-logo { max-width: 92px; }
+    [data-beat="clients-cards"] { align-items: start; }
+  }
+}
+@media (max-height: 760px) and (max-width: 480px) and (orientation: portrait) {
+  html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root .story-beat[data-beat="clients-1"] p.sc-lede { display: none; }
+  html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root {
+    .cl-facts { padding-top: 10px; }
+    .cl-story { padding-top: 3px; font-size: 13.5px; line-height: 1.4; }
+    .cl-go { margin-top: 9px; padding: 0.65em 1.1em; font-size: 13px; }
+  }
+}
+
+/* ---- short frames: the number and the link matter most */
+@media (max-height: 640px) and (orientation: landscape) {
+  html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root {
+    .is-open .cl-num { font-size: clamp(27px, 13vh, 60px); }
+    .cl-story { display: none; }
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root :is([data-beat="clients-1"] p.sc-lede, .cl-name, .cl-more) { display: none; }
+}
+
+/* ---- reduced motion: the page scrolls normally and the cards are a list, one open at a time */
+html.mobile-cinematic-mode .mappy-solvo-root {
+  .cd-grid { display: none; }
+  .story-beat[data-beat="clients-1"] .sc-title { margin-bottom: 18px; }
+  .cl-list { display: grid; gap: 10px; }
+  .cl-list details {
+    padding: 16px 18px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    box-shadow: inset 0 0 0 1px rgba(26, 19, 40, 0.1);
+    color: #1A1328;
+    transition: background-color var(--fast) var(--ease);
+  }
+  .cl-list details[open] { background: var(--sl-bright); color: var(--on-bright); }
+  .cl-list summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 16px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .cl-list summary::-webkit-details-marker { display: none; }
+  .cl-row-top { display: flex; align-items: center; justify-content: space-between; grid-column: 1 / -1; height: 30px; margin-bottom: 14px; }
+  .cl-list .cl-name { grid-column: 1; font-size: 15px; }
+  .cl-list .cl-label { grid-column: 1; margin-top: 2px; font-size: 13.5px; }
+  .cl-list details[open] .cl-label { color: #1A1328; }
+  .cl-list .cl-num { grid-column: 2; grid-row: 2 / span 2; font-size: 36px; }
+  .cl-list p { margin: 14px 0 0; font-size: 15px; line-height: 1.5; }
+}

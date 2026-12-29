@@ -1,0 +1,11 @@
+---
+/** Wipes in on scroll. With `stagger`, the direct children wipe in one after another. Driven by scripts/inner-page.ts. */
+interface Props {
+  class?: string;
+  stagger?: boolean;
+}
+
+const { class: className, stagger = false } = Astro.props;
+---
+
+<div class={className} data-reveal={stagger ? "stagger" : ""}><slot /></div>

@@ -1,67 +1,30 @@
-import type { Metadata } from "next";
-import { SITE_NAME } from "./site";
+import { SITE_NAME, SITE_URL } from "./site";
 
-export type SeoMetadataOptions = {
+export type OgImage = { path: string; alt: string };
+
+export type SeoProps = {
   title: string;
   description: string;
   path: string;
   type?: "website" | "article";
   keywords?: string[];
+  /** Use `title` as is, without the site name appended. */
   absoluteTitle?: boolean;
   noIndex?: boolean;
-  hasCustomOg?: boolean;
+  ogImage?: OgImage;
 };
 
-const DEFAULT_OG_IMAGE = {
-  url: "/opengraph-image",
-  width: 1200,
-  height: 630,
+export const DEFAULT_OG_IMAGE: OgImage = {
+  path: "/opengraph-image.png",
   alt: "SolvoLab — Reliable systems for business growth",
 };
 
-/** Build consistent page metadata with canonical URL, Open Graph, and Twitter cards. */
-export function buildMetadata({
-  title,
-  description,
-  path,
-  type = "website",
-  keywords,
-  absoluteTitle = false,
-  noIndex = false,
-  hasCustomOg = false,
-}: SeoMetadataOptions): Metadata {
-  const canonicalPath = path === "/" ? "/" : `/${path.replace(/^\/+|\/+$/g, "")}`;
-  const ogTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
+/** Absolute URL without a trailing slash, the canonical form for every page. */
+export function absoluteUrl(path: string): string {
+  const clean = path.replace(/^\/+|\/+$/g, "");
+  return clean ? `${SITE_URL}/${clean}` : SITE_URL;
+}
 
-  return {
-    title: absoluteTitle ? { absolute: title } : title,
-    description,
-    ...(keywords?.length ? { keywords } : {}),
-    alternates: {
-      canonical: canonicalPath,
-    },
-    openGraph: {
-      title: ogTitle,
-      description,
-      url: canonicalPath,
-      siteName: SITE_NAME,
-      locale: "en_US",
-      type,
-      ...(hasCustomOg ? {} : { images: [DEFAULT_OG_IMAGE] }),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: ogTitle,
-      description,
-      ...(hasCustomOg ? {} : { images: [DEFAULT_OG_IMAGE] }),
-    },
-    ...(noIndex
-      ? {
-          robots: {
-            index: false,
-            follow: true,
-          },
-        }
-      : {}),
-  };
+export function fullTitle({ title, absoluteTitle }: Pick<SeoProps, "title" | "absoluteTitle">): string {
+  return absoluteTitle ? title : `${title} | ${SITE_NAME}`;
 }

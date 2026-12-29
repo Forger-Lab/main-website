@@ -1,0 +1,28 @@
+---
+import Base from "@/layouts/Base.astro";
+import JsonLd from "@/components/JsonLd.astro";
+import MappyExperience from "@/home/MappyExperience";
+import { homePageSchema } from "@/lib/schema";
+
+const seo = {
+  title: "SolvoLab | Reliable Systems for Business Growth",
+  description:
+    "SolvoLab helps businesses scale faster by combining conversion-focused websites, SEO, paid social, CRM capture, and automated workflows under one roof.",
+  path: "/",
+  absoluteTitle: true,
+  keywords: [
+    "business growth consultancy",
+    "web development",
+    "SEO",
+    "paid social media",
+    "CRM automation",
+    "AI workflow automation",
+    "SolvoLab",
+  ],
+};
+---
+
+<Base seo={seo} home>
+  <JsonLd data={homePageSchema()} />
+  <MappyExperience client:load />
+</Base>

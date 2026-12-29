@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState, type FormEvent } from "react";
 import { AUDIT_EMAIL } from "@/lib/site";
 import SuccessCheck from "./SuccessCheck";

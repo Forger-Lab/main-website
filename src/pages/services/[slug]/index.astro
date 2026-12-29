@@ -1,0 +1,105 @@
+---
+import { SERVICES, type Service } from "@/lib/services";
+import { caseBySlug } from "@/lib/cases";
+import { serviceDetailSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd.astro";
+import type { GetStaticPaths } from "astro";
+import type { SeoProps } from "@/lib/seo";
+import Inner from "@/layouts/Inner.astro";
+import PageHero from "@/components/PageHero.astro";
+import Reveal from "@/components/Reveal.astro";
+import CaseCard from "@/components/CaseCard";
+import Faq from "@/components/Faq.astro";
+import CtaBand from "@/components/CtaBand.astro";
+import Button from "@/components/Button.astro";
+import ServiceDiagram from "@/components/ServiceDiagram";
+
+export const getStaticPaths = (() =>
+  SERVICES.map((s) => ({ params: { slug: s.slug }, props: { s } }))) satisfies GetStaticPaths;
+
+interface Props {
+  s: Service;
+}
+
+const { s } = Astro.props;
+
+const cases = s.cases.map((c) => caseBySlug(c)!).filter(Boolean);
+
+const seo = {
+  title: s.name,
+  description: s.lede,
+  path: `/services/${s.slug}`,
+  ogImage: { path: `/services/${s.slug}/opengraph-image.png`, alt: "SolvoLab Service" },
+} satisfies SeoProps;
+---
+
+<Inner seo={seo}>
+  <JsonLd data={serviceDetailSchema(s)} />
+  <PageHero
+    eyebrow={`Capabilities · ${s.eyebrow}`}
+    title={s.title}
+    lede={s.lede}
+  >
+    <Fragment slot="aside"><ServiceDiagram slug={s.slug} /></Fragment>
+    <Button href="/contact">Let&apos;s look at the system</Button>
+    <Button href="/work" ghost>See client work</Button>
+  </PageHero>
+
+  <section class="section tight">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">System modules</span>
+        <h2>What the system delivers.</h2>
+      </div>
+      <Reveal class="gives" stagger>
+        {s.gives.map((g, n) => (
+          <div class="give glass">
+            <span class="n">0{n + 1}</span>
+            <h3>{g.t}</h3>
+            <p>{g.d}</p>
+          </div>
+        ))}
+      </Reveal>
+    </div>
+  </section>
+
+  <section class="section tight band-warm">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">Execution sequence</span>
+        <h2>How it rolls out.</h2>
+      </div>
+      <Reveal class="steps3" stagger>
+        {s.steps.map((st, n) => (
+          <div class="step3">
+            <b>0{n + 1}</b>
+            <h3>{st.t}</h3>
+            <p>{st.d}</p>
+          </div>
+        ))}
+      </Reveal>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">Proof</span>
+        <h2>{s.name} in practice.</h2>
+      </div>
+      <Reveal class="ccards" stagger>{cases.map((c) => <CaseCard c={c} />)}</Reveal>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container narrow">
+      <div class="sec-head">
+        <span class="eyebrow">Questions</span>
+        <h2>Straight answers.</h2>
+      </div>
+      <Faq items={s.faqs} />
+    </div>
+  </section>
+
+  <CtaBand />
+</Inner>

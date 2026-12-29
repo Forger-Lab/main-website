@@ -1,24 +1,24 @@
-"use client";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
-import { markStageReady } from "@/lib/stage";
+import { introSeen, markStageReady, rememberIntro } from "@/lib/stage";
 import { MARK_CENTER, MARK_DEFS, MARK_PARTS, MARK_VIEWBOX } from "./loaderMark";
 
 /**
  * Intro sequence. Rendered on the server so it covers the page from the very
  * first paint, then GSAP directs it:
- *   orb → top arm → bottom-right arm → left arm → satellite dots → one spin
+ *   orb → arms → satellite dots, turning once as they assemble
  *   → the mark flies into the header logo slot while the dark backdrop clears
- *   (the nav bar drops in from above meanwhile)
+ *   and the page starts its own entrance underneath (the nav bar drops in from
+ *   above meanwhile)
  *   → the "SOLVOLAB" wordmark slides out from behind the logo while the CTA
  *     arrives on the right → the menu items appear one at a time.
  *
- * It lives in the root layout, so it plays on a full page load only, not on
- * client-side navigation.
+ * It plays once per session: `introSeen` (lib/stage.ts) skips it on later page
+ * loads, and it persists across client-side navigation (see layouts/Base.astro).
  */
 const ORIGIN = `${MARK_CENTER.x} ${MARK_CENTER.y}`;
 const INTRO_SPEED = 1.65;
-const FLIGHT_SPEED = 1.3;
+const FLIGHT_SPEED = 1.8;
 
 export default function SiteLoader() {
   const [done, setDone] = useState(false);
@@ -28,8 +28,14 @@ export default function SiteLoader() {
     const root = rootRef.current;
     if (!root) return;
 
-    const lenis = window.__lenis;
-    lenis?.stop();
+    if (introSeen()) {
+      // Never shown (see styles/globals.css): just take it out of the page.
+      const frame = requestAnimationFrame(() => setDone(true));
+      return () => cancelAnimationFrame(frame);
+    }
+
+    // Lenis may start after this mounts; it holds itself while the loader is up (see scripts/inner-page.ts)
+    window.__lenis?.stop();
 
     const q = gsap.utils.selector(root);
     const bg = q(".site-loader__bg");
@@ -54,9 +60,15 @@ export default function SiteLoader() {
     const showHeader = () => gsap.set(headerParts, { opacity: 1 });
 
     let current: gsap.core.Timeline | null = null;
+    // From here the page can be scrolled and clicked; the header is still filling in.
+    const release = () => {
+      root.dataset.landed = "";
+      window.__lenis?.start();
+    };
     const finish = () => {
-      markStageReady(); // no-op if the landing already cued it
-      lenis?.start();
+      markStageReady(); // no-op if the flight already cued it
+      rememberIntro();
+      release();
       setDone(true);
     };
 
@@ -65,11 +77,11 @@ export default function SiteLoader() {
       gsap.set(glow, { opacity: 1 });
       current = gsap
         .timeline({ onComplete: finish })
-        .add(showHeader, 0.5)
-        .to(root, { autoAlpha: 0, duration: 0.4 }, 0.5);
+        .add(showHeader, 0.25)
+        .to(root, { autoAlpha: 0, duration: 0.3 }, 0.25);
       return () => {
         current?.kill();
-        lenis?.start();
+        window.__lenis?.start();
       };
     }
 
@@ -82,34 +94,19 @@ export default function SiteLoader() {
 
     // Played faster than authored (INTRO_SPEED / FLIGHT_SPEED) so the site feels
     // quicker to load; the beats and their spacing stay the same.
-    const intro = gsap.timeline({ delay: 0.1, onComplete: () => land() }).timeScale(INTRO_SPEED);
+    const intro = gsap.timeline({ onComplete: () => land() }).timeScale(INTRO_SPEED);
     current = intro;
 
-    // 1. Small ball pops up in the centre, the afterglow blooming behind it.
+    // The beats overlap, and the one full turn runs through all of them, so the
+    // mark is whole and level again just as it leaves (about 0.75s).
     gsap.set(glow, { scale: 0.35, opacity: 0 });
-    intro.to(orb, { autoAlpha: 1, scale: 1, duration: 0.55, ease: "back.out(2.4)" });
-    intro.to(glow, { scale: 0.85, opacity: 0.85, duration: 1.1, ease: "power2.out" }, 0);
-
-    // 2–4. Top arm, bottom-right arm, then the left arm.
-    arms.forEach((arm, i) => {
-      intro.to(
-        arm,
-        { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.6, ease: "back.out(1.5)" },
-        i === 0 ? "+=0.05" : "-=0.35",
-      );
-    });
-
-    // 5. Satellite dots on the sides.
-    intro.to(
-      dots,
-      { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(3)", stagger: 0.08 },
-      "-=0.15",
-    );
-
-    // 6. One full rotation around the orb.
-    intro.to(spin, { rotation: 360, duration: 1.1, ease: "power3.inOut" }, "+=0.1");
-    // the glow swells with the spin, peaking as the mark leaves
-    intro.to(glow, { scale: 1.08, opacity: 1, duration: 1.1, ease: "sine.inOut" }, "<");
+    intro
+      .to(orb, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 0)
+      .to(glow, { scale: 1.08, opacity: 1, duration: 1.2, ease: "power2.out" }, 0)
+      .to(spin, { rotation: 360, duration: 1.2, ease: "power2.inOut" }, 0)
+      // top arm, bottom-right arm, left arm
+      .to(arms, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.55, ease: "expo.out", stagger: 0.14 }, 0.15)
+      .to(dots, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "expo.out", stagger: 0.06 }, 0.65);
 
     // ---- Act 2: fly into the header ---------------------------------------
     // Measured only now, after fonts and layout have settled.
@@ -159,7 +156,7 @@ export default function SiteLoader() {
           },
           0,
         )
-        .to(bg, { autoAlpha: 0, duration: 0.9, ease: "power2.inOut" }, 0.2)
+        .to(bg, { autoAlpha: 0, duration: 0.7, ease: "power2.inOut" }, 0)
         // the afterglow opens out and dissolves as the stage clears
         .to(glow, { scale: 1.35, opacity: 0, duration: 0.8, ease: "power2.out" }, 0);
 
@@ -172,8 +169,9 @@ export default function SiteLoader() {
 
       // Touchdown: hand over to the real header logo.
       flight.addLabel("land", 1.15).set(headerMark, { opacity: 1 }, "land").set(svg, { autoAlpha: 0 }, "land");
-      // Cue the page's own entrance (e.g. the hero title) on touchdown.
-      flight.call(markStageReady, undefined, "land+=0.1");
+      flight.call(release, undefined, "land");
+      // Cue the page's own entrance (e.g. the hero title) as the backdrop clears.
+      flight.call(markStageReady, undefined, 0.3);
 
       // Wordmark slides out from behind the logo's right edge…
       if (word && wordText && w) {
@@ -212,7 +210,7 @@ export default function SiteLoader() {
 
     return () => {
       current?.kill();
-      lenis?.start();
+      window.__lenis?.start();
     };
   }, []);
 

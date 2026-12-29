@@ -1,0 +1,51 @@
+/* The chapter visuals (DESIGN.md → Scene visuals): ink, paper and the one
+   bright colour, drawn straight on the stage. No frame, no screenshot. */
+.mappy-solvo-root .scene-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 200px);
+  overflow: visible;
+  pointer-events: none;
+
+  .ink { fill: #1A1328; }
+  .paper { fill: #F7F3EE; }
+  .bright { fill: var(--sl-bright); }
+}
+
+/* ---- Some things shouldn't need doing twice */
+.mappy-solvo-root .xa {
+  .xa-tangle { fill: none; stroke: rgba(211, 204, 219, 0.34); stroke-width: 2; }
+  .xa-lane { fill: none; stroke: var(--sl-bright); stroke-width: 2; opacity: 0.75; }
+  .xa-glass { fill: #22152F; stroke: rgba(255, 255, 255, 0.2); stroke-width: 1.5; }
+  .xa-side { fill: #9F86CC; }
+  .xa-echo-line { fill: none; stroke: var(--sl-bright); stroke-width: 2.5; }
+  .xa-icon { fill: none; stroke: #1A1328; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .xa-check { fill: none; stroke: #1A1328; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+/* ---- the two original animations: framed screens. Their lavender background is part
+   of the file, so the frame makes them a panel. */
+.mappy-solvo-root :is(.website-problem-media, .leads-intro-media).sc-media {
+  overflow: hidden;
+  border-radius: clamp(16px, 1.8vw, 26px);
+  background: #ECE2FA;
+  box-shadow: 0 40px 90px -40px rgba(12, 6, 20, 0.6);
+
+  img { display: block; width: 100%; height: auto; max-height: none; }
+}
+
+/* ---- sizes: beside the copy, then stacked under it */
+.mappy-solvo-root [data-story-overlay="website"] .website-problem-media { width: min(100%, 800px, calc(min(62vh, 560px) * 1152 / 566)); }
+/* this one and the list sit against the right edge of their column, so the heading keeps clear space beside it */
+.mappy-solvo-root [data-story-overlay="leads"] .leads-intro-media { width: min(96%, 760px, calc(min(56vh, 500px) * 1152 / 566)); margin-left: auto; }
+.mappy-solvo-root [data-story-overlay="automate"] .automate-todo-media { width: 88%; max-width: 720px; margin-left: auto; will-change: transform; }
+@media (max-width: 860px) {
+  .mappy-solvo-root [data-story-overlay="leads"] .leads-intro-media { width: min(100%, calc(27dvh * 1152 / 566)); margin-inline: auto; }
+}
+@media (max-width: 780px) {
+  .mappy-solvo-root [data-story-overlay="website"] .website-problem-media { width: min(100%, calc(34dvh * 1152 / 566)); }
+  .mappy-solvo-root [data-story-overlay="automate"] .automate-todo-media { width: 100%; margin-inline: auto; }
+  .mappy-solvo-root [data-story-overlay="automate"] .scene-art { max-height: 31dvh; }
+}
+html.mobile-cinematic-mode .mappy-solvo-root .scene-art.scene-art { max-height: none; }
