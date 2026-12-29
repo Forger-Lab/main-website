@@ -3304,133 +3304,93 @@ html.mappy-solvo-page.mobile-cinematic-mode .mappy-solvo-root .site-footer-inner
   padding-bottom: clamp(24px, 5vw, 36px);
 }
 
-/* ---------- Section rail: binder index tabs ----------
-   Coloured divider tabs sticking out of the page edge, like a ring binder.
-   Each tab wears its section's stage colour (--sr-tab) with a light edge
-   stripe (--sr-edge) so the two dark stages stay apart. Resting tabs peek a
-   sliver; the current one sticks out with its number; hovering the rail
-   shows every number and hovering a tab slides it out to its name. Tabs are
-   sized to their content and translated by (100% − peek), so the peek is the
-   same for every label length. */
+/* ---------- Section rail ----------
+   One plain bar per section on the right edge. The current one is longer;
+   hovering or focusing a bar shows the section's name beside it. */
 .mappy-solvo-root .story-rail {
-  --sr-peek: 18px;
-  --sr-peek-num: 52px;
+  --sr-bar: var(--ink);
   position: fixed;
   right: 0;
   top: 50%;
   z-index: 35;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   pointer-events: none;
   transform: translateY(-50%);
 }
-.mappy-solvo-root .story-rail::before { content: none; }
-/* Only the tabs themselves take the pointer: the list is as wide as their folded-out
-   labels, and would otherwise cover whatever the scene has beside it. */
-.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn { pointer-events: auto; }
+.mappy-solvo-root .story-rail:has([data-dark][aria-current="location"]) { --sr-bar: var(--sl-ink); }
 
 .mappy-solvo-root .sr-list {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.mappy-solvo-root .sr-list li { display: flex; justify-content: flex-end; }
 
-.mappy-solvo-root .story-rail .story-rail-btn {
-  --sr-shift: calc(100% + 24px);
+/* The button is bigger than its bar, so it's easy to hit. */
+.mappy-solvo-root .story-rail-btn {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: max-content;
-  min-height: 42px;
+  display: block;
+  width: 52px;
+  height: 30px;
   margin: 0;
-  padding: 0 22px 0 20px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-right: 0;
-  border-radius: 12px 0 0 12px;
-  background:
-    var(--sr-tab);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    -8px 10px 22px -10px rgba(5, 5, 5, 0.7);
-  color: var(--sr-ink, #FFFFFF);
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
-  overflow: hidden;
-  transform: translate3d(var(--sr-shift), 0, 0);
+  opacity: 0;
+  transform: translateX(16px);
   transition:
-    transform 0.55s var(--ease) calc(var(--i, 0) * 0.05s),
-    box-shadow var(--fast) var(--ease);
+    opacity var(--fast) var(--ease) calc(var(--i, 0) * 0.05s),
+    transform var(--slow) var(--ease) calc(var(--i, 0) * 0.05s);
 }
-/* edge stripe: the coloured lip of the divider */
+.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
 .mappy-solvo-root .story-rail-btn::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--sr-edge);
+  right: 16px;
+  top: calc(50% - 1.5px);
+  width: 32px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sr-bar);
+  opacity: 0.45;
+  transform: scaleX(0.5);
+  transform-origin: right;
+  transition: transform var(--fast) var(--ease), opacity var(--fast) var(--ease), background-color var(--fast) var(--ease);
 }
-.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn {
-  --sr-shift: calc(100% - var(--sr-peek));
-}
-.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn[aria-current="location"],
-.mappy-solvo-root .story-rail[data-visible="true"]:is(:hover, :focus-within) .story-rail-btn {
-  --sr-shift: calc(100% - var(--sr-peek-num));
-}
-.mappy-solvo-root .story-rail[data-visible="true"] .story-rail-btn:is(:hover, :focus-visible) {
-  --sr-shift: 0px;
-  transition-delay: 0s;
-}
-.mappy-solvo-root .story-rail[data-visible="true"]:is(:hover, :focus-within) .story-rail-btn {
-  transition-delay: 0s;
-}
-.mappy-solvo-root .story-rail-btn[aria-current="location"] {
-  border-color: rgba(255, 255, 255, 0.6);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    -10px 12px 28px -12px rgba(0, 0, 0, 0.5);
-}
+.mappy-solvo-root .story-rail-btn:is(:hover, :focus-visible)::before { opacity: 1; transform: scaleX(0.75); }
+.mappy-solvo-root .story-rail-btn[aria-current="location"]::before { opacity: 1; transform: none; }
 .mappy-solvo-root .story-rail-btn:focus-visible { outline: none; }
-.mappy-solvo-root .story-rail-btn:focus-visible .sr-name {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 
-.mappy-solvo-root .sr-num {
-  min-width: 22px;
-  font-family: var(--sl-font-display);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  opacity: 0.7;
-}
-.mappy-solvo-root .story-rail-btn[aria-current="location"] .sr-num { opacity: 1; }
+/* On its own dark chip, so it reads over whatever the scene has there. */
 .mappy-solvo-root .sr-name {
-  font-family: var(--sl-font-body);
-  font-size: 14px;
-  font-weight: 600;
+  position: absolute;
+  right: 58px;
+  top: 50%;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: var(--sl-bg-raised);
+  color: var(--sl-ink);
+  font: 600 14px/1.2 var(--sl-font-body);
   letter-spacing: -0.01em;
   white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(8px, -50%);
+  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
+.mappy-solvo-root .story-rail-btn:is(:hover, :focus-visible) .sr-name {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+.mappy-solvo-root .story-rail-btn:focus-visible .sr-name { outline: 2px solid var(--sl-bright); outline-offset: 2px; }
 
-@media (max-width: 640px) {
-  .mappy-solvo-root .story-rail { --sr-peek: 10px; --sr-peek-num: 42px; }
-  .mappy-solvo-root .story-rail .story-rail-btn { min-height: 34px; padding: 0 16px 0 14px; gap: 10px; }
-  .mappy-solvo-root .sr-num, .mappy-solvo-root .sr-name { font-size: 12px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .mappy-solvo-root .story-rail .story-rail-btn { transition: none; }
+  .mappy-solvo-root :is(.story-rail-btn, .sr-name) { transition: none; }
+  .mappy-solvo-root .story-rail-btn::before { transition: none; }
 }
 
 /* ---------- Hero title scene (HeroTitle.tsx) ---------- */
@@ -4714,7 +4674,7 @@ html.mobile-cinematic-mode .mappy-solvo-root [data-story-overlay="start"] .st-co
     height: 14px;
   }
 
-  /* phones: the nav menu does the job of the section tabs */
+  /* phones: the nav menu does the job of the section rail */
   .mappy-solvo-root .story-rail { display: none; }
 
   html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root [data-story-overlay="start"] .st-card > p { display: none; }

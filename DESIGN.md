@@ -161,12 +161,11 @@ transitions.
 
 ## Section rail
 
-Binder index tabs: coloured divider tabs sticking out of the right page edge. (A film chapter timeline was tried first and rejected as too bland.)
-- Each tab wears its section's stage colour (`--sr-tab`) with a gloss and a light rim, plus a 4px edge stripe (`--sr-edge`). The stripe keeps the two dark stages (01, 05) apart and stops a tab vanishing on its own stage.
-- **Resting:** tabs peek 18px. The current tab sticks out 52px, showing its number, with a glow in its edge colour.
-- **Hover / focus-within the rail:** every tab shows its number. Hover or focus a tab and it slides fully out to its name.
-- Tabs size to their content and translate by `100% − peek`, so every label peeks the same amount. They slide in staggered when the rail appears.
-- No arrows and no light surfaces. Markup: `RAIL_CHAPTERS` in MappyExperience.tsx. The engine sets `aria-current` and `data-visible`.
+One plain bar per section on the right edge, chosen by the user. It replaced the coloured binder tabs, which looked like leftover cards and only showed numbers.
+- **Resting:** short 16px bars at 45%. The current section's bar is 32px and solid.
+- **Hover or keyboard focus:** the bar grows and that section's name fades in beside it, on a small dark chip so it reads over any scene.
+- Bars are ink on the light stages and soft white on the dark ones, or they'd disappear. Set `dark` in `RAIL_CHAPTERS` (MappyExperience.tsx) if a stage's tone changes.
+- No numbers or arrows. The engine sets `aria-current` and `data-visible`.
 
 ## Nav CTA hover
 
@@ -216,7 +215,7 @@ The cinematic engine runs at every width (the native-flow mobile mode is only fo
 - **≤960px:** the Get found chip bands leave absolute positioning and join the grid flow above and below the composition, so they can't slide under the nav.
 - **≤860px:** Get found stacks (its two-line heading needs the full width earliest).
 - **≤780px:** Websites, Deliver faster and Get your free audit stack: copy, then the visual or card. drawings cap their height in `dvh` (`art/art.css`).
-- **≤640px:** the section tabs are hidden (the nav menu covers them). Get found chips go compact. The audit card drops its paragraph and logo strip so the frame fits a 375×667 phone.
+- **≤640px:** the section rail is hidden (the nav menu covers them). Get found chips go compact. The audit card drops its paragraph and logo strip so the frame fits a 375×667 phone.
 - Check every change at 390×844 and 375×667 as well as desktop.
 
 ## Scene status
@@ -231,7 +230,7 @@ The cinematic engine runs at every width (the native-flow mobile mode is only fo
 | Who we work for (clients) | Paper stage, heading top-anchored with `--sl-head-air` under the nav ("work for." in a bright block), one-line intro on the right, own diverging waves. Six tall white cards on the content edges, one open in bright. One card open at a time, on a tour. |
 | Get your free audit (start) | On tokens: dark stage with afterglow, copy left (Sansation heading, "leaking?" accent, hero lede) / audit card right, footer cue centred on the horizon. The card is dark glass (`--sl-card-*`); the email field is glass + gradient rim, the button filled logo gradient; client logos white monochrome (several are black wordmarks); Turnstile on the dark theme. Entrance via `useSceneIntro` (heading → lede → card + cue as `.sc-media`, gentle 3°/2° tilt since it holds a form). |
 | Footer | Not yet restyled. |
-| Section rail (right edge) | Done: binder index tabs (see Section rail). |
+| Section rail (right edge) | Done: bars with names on hover (see Section rail). |
 
 ## File map
 

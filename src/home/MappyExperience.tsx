@@ -485,16 +485,13 @@ function AuditInlineForm({
   );
 }
 
-/** Section rail chapters: names as the hero card writes them, and each
- *  chapter's colour (its stage tone, brightened where the stage is dark). */
-// Binder index tabs: each tab wears its section's stage colour; --sr-edge is
-// the stripe that keeps the two dark stages (website, start) apart.
+/** Section rail chapters: names as the hero card writes them. `dark` stages get light bars. */
 const RAIL_CHAPTERS = [
-  { id: "website", label: "Websites that stand out", tab: "#140B1E", ink: "#FFFFFF", edge: "#FFFFFF" },
-  { id: "leads", label: "Get found", tab: "#F7F3EE", ink: "#1A1328", edge: "#5E3FD1" },
-  { id: "automate", label: "Deliver faster", tab: "#2D1D3D", ink: "#FFFFFF", edge: "#D8C4FC" },
-  { id: "clients", label: "Who we work for", tab: "#ECE6E0", ink: "#1A1328", edge: "#5E3FD1" },
-  { id: "start", label: "Get your free audit", tab: "#140B1E", ink: "#FFFFFF", edge: "#D8C4FC" },
+  { id: "website", label: "Websites that stand out", dark: true },
+  { id: "leads", label: "Get found", dark: false },
+  { id: "automate", label: "Deliver faster", dark: true },
+  { id: "clients", label: "Who we work for", dark: false },
+  { id: "start", label: "Get your free audit", dark: true },
 ] as const;
 
 export default function MappyExperience() {
@@ -670,28 +667,19 @@ export default function MappyExperience() {
         </div>
       </main>
 
-      {/* Section rail: binder index tabs (DESIGN.md → Section rail). Each tab
-          peeks from the right edge in its section's stage colour; the current
-          one sticks out with its number; hover slides a tab out to its name.
+      {/* Section rail (DESIGN.md → Section rail): one bar per section, its name on hover.
           The engine sets aria-current and data-visible. */}
       <nav className="story-rail" data-rail="true" data-visible="false" aria-label="Section navigation">
-          <ol className="sr-list">
-            {RAIL_CHAPTERS.map(({ id, label, tab, ink, edge }, i) => (
-              <li key={id} style={{ "--i": i } as React.CSSProperties}>
-                <button
-                  type="button"
-                  className="story-rail-btn"
-                  data-scene={id}
-                  aria-label={`${String(i + 1).padStart(2, "0")} ${label}`}
-                  style={{ "--sr-tab": tab, "--sr-ink": ink, "--sr-edge": edge } as React.CSSProperties}
-                >
-                  <span className="sr-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="sr-name" aria-hidden="true">{label}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <ol className="sr-list">
+          {RAIL_CHAPTERS.map(({ id, label, dark }, i) => (
+            <li key={id} style={{ "--i": i } as React.CSSProperties}>
+              <button type="button" className="story-rail-btn" data-scene={id} data-dark={dark || undefined}>
+                <span className="sr-name">{label}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       <div className="site-footer-layer" data-home-footer-layer>
         <div
