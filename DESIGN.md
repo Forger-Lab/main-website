@@ -178,9 +178,9 @@ One plain bar per section on the right edge, chosen by the user. It replaced the
 - Bars are ink on the light stages and soft white on the dark ones, or they'd disappear. Set `dark` in `RAIL_CHAPTERS` (MappyExperience.tsx) if a stage's tone changes.
 - No numbers or arrows. The engine sets `aria-current` and `data-visible`.
 
-## Nav CTA hover
+## Button hover
 
-`SweepButton.tsx`, used only for "Start a conversation" in the nav: a round Signal Purple fill sweeps up through the button (0.6s `power2.inOut`) and leaves out of the top. The button leans toward the pointer (up to 12.5px, its label 7.5px more) and springs back with an elastic ease. Reduced motion: the fill swaps, no lean. It opts out of `MagneticHover`. The nav links keep the plain glass tint.
+The hover of every button (`scripts/sweep.ts`, class `.sweep`, React contents `Sweep.tsx`): a round fill sweeps up through the button (0.6s `power2.inOut`) and leaves out of the top. The button leans toward the pointer (up to 12.5px, its label 7.5px more; `data-lean` softens it in forms and tight rows) and springs back with an elastic ease. Bright buttons fill with Signal Purple and white text; dark and outlined ones fill with lavender and ink text. Touch: no fill. Reduced motion: the fill swaps, no lean. Sweep buttons opt out of `MagneticHover`. Text links, nav links and small icon controls (rail bars, slider arrows, menu and close) keep their own hover.
 
 ## Services dropdown (desktop nav)
 
@@ -258,4 +258,4 @@ The cinematic engine runs at every width (the native-flow mobile mode is only fo
 | `src/home/GetFoundLogos.tsx` | Platform chip bands (pop/float + sticky hover). |
 | `src/home/mappy-solvo.css` | Home styles; newest scene styles are appended at the end and win by source order. |
 | `src/components/SiteLoader.tsx` | Intro film. |
-| `src/scripts/magnetic-hover.ts`, `src/components/Liquid.tsx` | Site-wide hover magnet, liquid fill. |
+| `src/scripts/magnetic-hover.ts`, `src/components/Liquid.tsx` | Site-wide hover magnet, liquid fill (Services dropdown icons). |

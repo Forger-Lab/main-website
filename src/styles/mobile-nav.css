@@ -188,6 +188,8 @@
 }
 
 .mnav-cta {
+  --sweep-fill: var(--signal-purple);
+  --sweep-ink: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;

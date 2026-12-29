@@ -1,3 +1,4 @@
+import Sweep from "./Sweep";
 import { useState } from "react";
 import { CASES, MARKETS, type Market } from "@/lib/cases";
 import CaseCard from "./CaseCard";
@@ -10,8 +11,8 @@ export default function WorkGrid() {
     <div className="workgrid">
       <div className="filters" role="group" aria-label="Filter by market">
         {(["All", ...MARKETS] as const).map((x) => (
-          <button key={x} className={m === x ? "on" : ""} aria-pressed={m === x} onClick={() => setM(x)}>
-            {x === "All" ? <span>All markets</span> : <><Flags market={x} size={16} /><span>{x}</span></>}
+          <button key={x} className={m === x ? "sweep on" : "sweep"} data-lean="0.3" aria-pressed={m === x} onClick={() => setM(x)}>
+            <Sweep>{x === "All" ? <span>All markets</span> : <><Flags market={x} size={16} /><span>{x}</span></>}</Sweep>
           </button>
         ))}
       </div>

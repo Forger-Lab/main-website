@@ -139,6 +139,46 @@ p { margin: 0; }
 }
 
 /* ---------- buttons ---------- */
+/* Sweep: the hover of every button (scripts/sweep.ts). The fill is an oversized
+   ellipse, so its edge is curved as it passes through. Dark and outlined buttons
+   fill with --bright; bright ones set the two colours to purple and white. */
+:where(.sweep) {
+  --sweep-fill: var(--bright);
+  --sweep-ink: var(--on-bright);
+  position: relative;
+}
+.sweep {
+  overflow: hidden;
+  isolation: isolate;
+}
+.sweep-fill {
+  position: absolute;
+  z-index: -1;
+  top: -50%;
+  left: -25%;
+  width: 150%;
+  height: 200%;
+  border-radius: 50%;
+  background: var(--sweep-fill);
+  transform: translateY(76%);
+  pointer-events: none;
+}
+.sweep-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  transition: color var(--fast) var(--ease) 0.12s;
+}
+/* !important: over each button's own colours. The background follows once the
+   fill has covered it, so no dark line shows around the edge. */
+.sweep[data-swept] {
+  border-color: var(--sweep-fill) !important;
+  background-color: var(--sweep-fill) !important;
+  transition: background-color 0s 0.55s, border-color var(--fast) var(--ease) !important;
+}
+.sweep[data-swept] .sweep-label { color: var(--sweep-ink); }
+
 .btn {
   position: relative;
   display: inline-flex;
@@ -157,41 +197,18 @@ p { margin: 0; }
   white-space: nowrap;
   transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
-.btn:hover {
-  background: var(--bright);
-  border-color: var(--bright);
-  color: var(--on-bright);
-  transform: translateY(-1px);
-}
 .btn:active { transform: scale(0.985); }
 .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
 }
-.btn:disabled:hover {
-  background: var(--hero-dark);
-  border-color: var(--hero-dark);
-  color: var(--canvas);
-  transform: none;
-}
-.btn .roll { display: block; position: relative; overflow: hidden; height: 1.15em; line-height: 1.15; }
-.btn .roll span { display: block; transition: transform var(--slow) var(--ease); }
-.btn .roll span + span { position: absolute; left: 0; top: 100%; }
-.btn:hover .roll span { transform: translateY(-100%); }
 .btn.ghost {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
 }
-.btn.ghost:hover {
-  background: var(--surface-soft);
-  border-color: var(--accent);
-  color: var(--ink);
-}
 .btn .arrow { width: 1em; height: 1em; flex: none; transition: transform var(--fast) var(--ease); }
-.btn:hover .arrow { transform: translateX(2px); }
-
 /* Back to top, in the top right corner of both footers (Footer.astro, MappyExperience.tsx) */
 .foot-top {
   position: absolute;
@@ -205,11 +222,6 @@ p { margin: 0; }
   border-radius: 50%;
   color: var(--ink);
   transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
-}
-
-.foot-top:hover {
-  background: var(--bright);
-  border-color: var(--bright);
 }
 
 .foot-top svg {
@@ -462,24 +474,6 @@ html:not(.intro-seen):has(.site-loader) .header nav .nav-item { opacity: 0; }
   .liquid > span { animation: none; transition-duration: 0.2s !important; }
 }
 
-/* Nav CTA */
-/* (SweepButton.tsx) The fill is an oversized ellipse, so its edge is curved as
-   it passes through the button. GSAP owns every transform here. */
-.btn--sweep { isolation: isolate; }
-.btn--sweep:is(:hover, :active) { transform: none; }
-.sweep-fill {
-  position: absolute;
-  top: -50%;
-  left: -25%;
-  width: 150%;
-  height: 200%;
-  border-radius: 50%;
-  background: var(--bright);
-  transform: translateY(76%);
-  pointer-events: none;
-}
-.sweep-label { position: relative; }
-
 /* Services dropdown: icon tiles fill with water, keywords take the accent. */
 .header .dropdown .dd-ico {
   position: relative;
@@ -536,15 +530,14 @@ html:not(.intro-seen):has(.site-loader) .header nav .nav-item { opacity: 0; }
 .header .nav-item > a:hover { background: rgba(255, 255, 255, 0.09); color: #FFFFFF; }
 .header .nav-item > a.on { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
 
-/* CTA: solid bright pill; on hover a round Signal Purple fill sweeps up through it. */
-.header .btn--sweep {
+/* CTA: solid bright pill */
+.header .btn {
+  --sweep-fill: var(--signal-purple);
+  --sweep-ink: #FFFFFF;
   border: 0;
   background: var(--bright);
   color: var(--on-bright);
-  transition: color var(--fast) var(--ease);
 }
-.header .btn--sweep .sweep-fill { background: var(--signal-purple); }
-.header .btn--sweep:is(:hover, :focus-visible) { background: var(--bright); color: #FFFFFF; }
 
 .header .burger {
   background: rgba(255, 255, 255, 0.1);

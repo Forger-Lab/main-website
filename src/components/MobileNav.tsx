@@ -1,3 +1,4 @@
+import Sweep from "./Sweep";
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { SERVICES } from "@/lib/services";
@@ -151,8 +152,8 @@ export default function MobileNav({ open, onClose, links, path }: Props) {
               ))}
             </ul>
 
-            <a href="/contact" className="mnav-cta" onClick={onClose}>
-              Start a conversation
+            <a href="/contact" className="mnav-cta sweep" onClick={onClose}>
+              <Sweep>Start a conversation</Sweep>
             </a>
           </div>
 

@@ -1,5 +1,5 @@
 ---
-/** Crisp link button with label-roll hover. Label is duplicated visually, read once by screen readers. */
+/** Link button with the sweep hover (scripts/sweep.ts). */
 interface Props {
   href: string;
   ghost?: boolean;
@@ -10,12 +10,14 @@ interface Props {
 const { href, ghost = false, arrow = true } = Astro.props;
 ---
 
-<a class:list={["btn", { ghost }]} href={href}>
-  <span class="roll" aria-hidden="true"><span><slot /></span><span><slot /></span></span>
-  <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"><slot /></span>
-  {arrow && (
-    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M3 8h10M9 4l4 4-4 4" />
-    </svg>
-  )}
+<a class:list={["btn sweep", { ghost }]} href={href}>
+  <span class="sweep-fill" aria-hidden="true"></span>
+  <span class="sweep-label">
+    <slot />
+    {arrow && (
+      <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8h10M9 4l4 4-4 4" />
+      </svg>
+    )}
+  </span>
 </a>

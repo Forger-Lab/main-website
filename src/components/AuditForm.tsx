@@ -1,3 +1,4 @@
+import Sweep from "./Sweep";
 import { useRef, useState, type FormEvent } from "react";
 import { AUDIT_EMAIL } from "@/lib/site";
 import SuccessCheck from "./SuccessCheck";
@@ -148,13 +149,15 @@ export default function AuditForm() {
         </p>
       ) : null}
 
-      <button type="submit" className="cform-submit" disabled={status === "submitting"}>
-        <span>{status === "submitting" ? "Sending…" : "Submit"}</span>
-        <span className="cform-submit-badge" aria-hidden="true">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 15L15 5M7.5 5H15V12.5" />
-          </svg>
-        </span>
+      <button type="submit" className="cform-submit sweep" data-lean="0.4" disabled={status === "submitting"}>
+        <Sweep>
+          <span>{status === "submitting" ? "Sending…" : "Submit"}</span>
+          <span className="cform-submit-badge" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 15L15 5M7.5 5H15V12.5" />
+            </svg>
+          </span>
+        </Sweep>
       </button>
     </form>
   );

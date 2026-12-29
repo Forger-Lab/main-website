@@ -1,3 +1,4 @@
+import Sweep from "@/components/Sweep";
 import { useRef, type ReactNode } from "react";
 import Img from "@/components/Img";
 import { CLIENT_LOGO_ITEMS } from "./data";
@@ -75,14 +76,16 @@ export default function StartScene({ form }: { form: ReactNode }) {
       <div className="story-beat" data-beat="start-footer-cue">
         <button
           type="button"
-          className="start-footer-cue sc-media"
+          className="start-footer-cue sc-media sweep"
           data-footer-open="true"
           aria-label="Open site footer and navigation links"
         >
-          <span>Explore links &amp; company info</span>
-          <svg viewBox="0 0 20 12" fill="none" aria-hidden="true">
-            <path d="M2 2.5L10 9.5L18 2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Sweep>
+            <span>Explore links &amp; company info</span>
+            <svg viewBox="0 0 20 12" fill="none" aria-hidden="true">
+              <path d="M2 2.5L10 9.5L18 2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Sweep>
         </button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import Sweep from "@/components/Sweep";
 import { useEffect, useRef } from "react";
 import Img from "@/components/Img";
 import AE from "country-flag-icons/react/3x2/AE";
@@ -74,7 +75,7 @@ function CardFront({ c }: { c: Case }) {
         <span className="cl-more">
           <span className="cl-more-in">
             <span className="cl-story">{c.summary}</span>
-            <span className="cl-go">See the case study</span>
+            <span className="cl-go sweep"><Sweep>See the case study</Sweep></span>
           </span>
         </span>
       </span>
@@ -259,7 +260,7 @@ export default function ClientsScene() {
                 <span className="cl-label">{c.stat.label}</span>
               </summary>
               <p>{c.summary}</p>
-              <a href={`/work/${c.slug}`} className="cl-go">See the case study</a>
+              <a href={`/work/${c.slug}`} className="cl-go sweep"><Sweep>See the case study</Sweep></a>
             </details>
           ))}
         </div>

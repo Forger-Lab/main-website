@@ -271,26 +271,19 @@ a:hover>.ccard-link i,
 }
 
 .phero.is-dark .btn {
+  --sweep-fill: var(--signal-purple);
+  --sweep-ink: #FFFFFF;
   background: var(--bright);
   border-color: var(--bright);
   color: var(--on-bright);
 }
 
-.phero.is-dark .btn:hover {
-  background: var(--bright-hover);
-  border-color: var(--bright-hover);
-  color: var(--on-bright);
-}
-
 .phero.is-dark .btn.ghost {
+  --sweep-fill: var(--bright);
+  --sweep-ink: var(--on-bright);
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.176);
   color: var(--canvas);
-}
-
-.phero.is-dark .btn.ghost:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: var(--accent);
 }
 
 /* Hero aside structural cards (Architecture / Method / Flow) */
@@ -671,11 +664,6 @@ a:hover>.ccard-link i,
   font: 600 .84rem/1 var(--sans);
   color: var(--ink-2);
   transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
-}
-
-.filters button:hover {
-  border-color: var(--accent);
-  color: var(--ink);
 }
 
 .filters button.on {
@@ -1702,14 +1690,10 @@ a:hover>.ccard-link i,
 }
 
 .cta-actions .btn {
+  --sweep-fill: var(--signal-purple);
+  --sweep-ink: #FFFFFF;
   background: var(--bright);
   border-color: var(--bright);
-  color: var(--on-bright);
-}
-
-.cta-actions .btn:hover {
-  background: var(--bright-hover);
-  border-color: var(--bright-hover);
   color: var(--on-bright);
 }
 
@@ -1952,13 +1936,6 @@ a:hover>.ccard-link i,
   transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
 
-.cform-submit:hover:not(:disabled) {
-  background: var(--bright);
-  border-color: var(--bright);
-  transform: translateY(-1px);
-  color: var(--on-bright);
-}
-
 .cform-submit:active:not(:disabled) {
   transform: scale(0.99);
 }
@@ -1967,6 +1944,8 @@ a:hover>.ccard-link i,
   opacity: 0.62;
   cursor: not-allowed;
 }
+
+.cform-submit .sweep-label { flex: 1; justify-content: space-between; }
 
 .cform-submit-badge {
   width: 46px;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import BrandLogo from "./BrandLogo";
 import Liquid from "./Liquid";
 import MobileNav from "./MobileNav";
-import SweepButton from "./SweepButton";
+import Sweep from "./Sweep";
 import { SERVICES } from "@/lib/services";
 
 const NAV = [
@@ -119,7 +119,7 @@ export default function Header({ path }: { path: string }) {
               </div>
             ))}
           </nav>
-          <div className="bar-cta"><SweepButton href="/contact">Start a conversation</SweepButton></div>
+          <div className="bar-cta"><a href="/contact" className="btn sweep"><Sweep>Start a conversation</Sweep></a></div>
           <button className={`burger${open ? " open" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}><i /><i /></button>
         </div>
       </div>

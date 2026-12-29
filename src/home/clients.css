@@ -203,6 +203,8 @@ html.is-home:not(.mobile-cinematic-mode) .mappy-solvo-root [data-beat="clients-c
   line-height: 1.5;
 }
 .mappy-solvo-root .cl-go {
+  --sweep-fill: var(--signal-purple);
+  --sweep-ink: #FFFFFF;
   display: inline-block;
   margin-top: clamp(12px, 2vh, 20px);
   padding: 0.75em 1.25em;

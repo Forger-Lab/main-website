@@ -3,7 +3,7 @@ import { gsap } from "@/lib/gsap";
 import { DUR, EASE } from "@/lib/motion";
 import { onStageReady } from "@/lib/stage";
 import { rise } from "./entrances";
-import Liquid from "@/components/Liquid";
+import Sweep from "@/components/Sweep";
 
 /**
  * Hero "How do we do it?" card: one customer, start to finish. A dot leaves the
@@ -289,19 +289,20 @@ export default function HeroCard() {
       </div>
 
       <div className="hc-foot">
-        <button type="button" className="hc-proof" data-scene="clients" data-hub-bubble="clients">
-          <span className="hc-faces" aria-hidden="true">
-            {PROOF_LOGOS.map((src) => (
-              <span key={src} className="hc-face-logo">
-                <img src={src} alt="" width={24} height={24} loading="lazy" />
-              </span>
-            ))}
-          </span>
-          <span className="hc-proof-label">Who we work for</span>
+        <button type="button" className="hc-proof sweep" data-lean="0.6" data-scene="clients" data-hub-bubble="clients">
+          <Sweep>
+            <span className="hc-faces" aria-hidden="true">
+              {PROOF_LOGOS.map((src) => (
+                <span key={src} className="hc-face-logo">
+                  <img src={src} alt="" width={24} height={24} loading="lazy" />
+                </span>
+              ))}
+            </span>
+            <span className="hc-proof-label">Who we work for</span>
+          </Sweep>
         </button>
-        <button type="button" className="hc-audit liquid-host" data-scene="start" data-hub-bubble="start">
-          <Liquid />
-          <span className="hc-audit-label">Get free audit</span>
+        <button type="button" className="hc-audit sweep" data-lean="0.6" data-scene="start" data-hub-bubble="start">
+          <Sweep>Get free audit</Sweep>
         </button>
       </div>
     </nav>

@@ -1,3 +1,4 @@
+import Sweep from "@/components/Sweep";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import Img from "@/components/Img";
 import HeroTitle from "./HeroTitle";
@@ -452,8 +453,8 @@ function AuditInlineForm({
           onFocus={() => setTurnstileEnabled(true)}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <button type="submit" className="audit-inline-submit" disabled={submitting}>
-          {submitting ? "Sending…" : "Get your free audit"}
+        <button type="submit" className="audit-inline-submit sweep" data-lean="0.4" disabled={submitting}>
+          <Sweep>{submitting ? "Sending…" : "Get your free audit"}</Sweep>
         </button>
       </form>
       <TurnstileWidget
@@ -705,10 +706,12 @@ export default function MappyExperience() {
           </button>
 
           <div className="site-footer-inner">
-            <button type="button" className="foot-top" data-scene="solvolab" aria-label="Back to top" title="Back to top">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M8 13V3M4 7l4-4 4 4" />
-              </svg>
+            <button type="button" className="foot-top sweep" data-scene="solvolab" aria-label="Back to top" title="Back to top">
+              <Sweep>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M8 13V3M4 7l4-4 4 4" />
+                </svg>
+              </Sweep>
             </button>
             <div className="site-footer-grid">
               <div className="site-footer-brand">
@@ -719,17 +722,19 @@ export default function MappyExperience() {
                 <p className="site-footer-tagline">
                   Reliable systems for business growth — websites, search, paid acquisition, CRM, and AI automation under one roof.
                 </p>
-                <a className="site-footer-cta" href="/contact">
-                  <span>Start a conversation</span>
-                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path
-                      d="M3.5 8H12.5M8.5 4L12.5 8L8.5 12"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                <a className="site-footer-cta sweep" href="/contact">
+                  <Sweep>
+                    <span>Start a conversation</span>
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path
+                        d="M3.5 8H12.5M8.5 4L12.5 8L8.5 12"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </Sweep>
                 </a>
                 <ul className="site-footer-contact">
                   <li>

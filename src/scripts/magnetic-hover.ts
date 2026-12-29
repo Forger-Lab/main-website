@@ -8,7 +8,7 @@
  * Opt an element out with data-magnetic="off"; opt a non-link in with data-magnetic.
  */
 const TARGETS = "a, button, [data-magnetic]";
-const EXCLUDE = '[data-magnetic="off"], .dropdown a, .mnav a, .skip-link, .physics-stage *';
+const EXCLUDE = '[data-magnetic="off"], .sweep, .dropdown a, .mnav a, .skip-link, .physics-stage *';
 const MAX_W = 320; // bigger things (cards, panels) stay put
 const MAX_H = 100;
 const PULL_X = 10; // max px of travel
