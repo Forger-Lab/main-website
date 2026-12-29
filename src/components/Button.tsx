@@ -1,14 +1,11 @@
 import type { MouseEventHandler, ReactNode } from "react";
 import Link from "next/link";
-import Liquid from "./Liquid";
 
 type Props = {
   children: ReactNode;
   href?: string;
   type?: "button" | "submit";
   ghost?: boolean;
-  /** Hover fills the button with brand-gradient "water" rising from the bottom. */
-  liquid?: boolean;
   /** Show the trailing arrow (default true). */
   arrow?: boolean;
   disabled?: boolean;
@@ -22,16 +19,15 @@ const Arrow = () => (
 );
 
 /** Crisp button with label-roll hover. Label is duplicated visually, read once by screen readers. */
-export default function Button({ children, href, type = "button", ghost, liquid, arrow = true, disabled, onClick }: Props) {
+export default function Button({ children, href, type = "button", ghost, arrow = true, disabled, onClick }: Props) {
   const label = (
     <>
-      {liquid && <Liquid />}
       <span className="roll" aria-hidden="true"><span>{children}</span><span>{children}</span></span>
       <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{children}</span>
       {arrow && <Arrow />}
     </>
   );
-  const cls = `btn${ghost ? " ghost" : ""}${liquid ? " btn--liquid liquid-host" : ""}`;
+  const cls = `btn${ghost ? " ghost" : ""}`;
   if (!href) {
     return <button className={cls} type={type} disabled={disabled} onClick={onClick}>{label}</button>;
   }

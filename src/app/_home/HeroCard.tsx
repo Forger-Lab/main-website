@@ -11,7 +11,7 @@ import Liquid from "@/components/Liquid";
  *   Hovering/focusing a slab takes over; leaving resumes the cycle.
  * - Scroll: each slab carries data-hub-bubble, so the story engine measures it
  *   and opens that chapter out of the slab. When a chapter opens (the hub goes
- *   inert) the matching slab lifts up out of the stack as the chapter expands.
+ *   inert) the matching slab lights up and waits, hidden, for the card to land.
  */
 type Step = {
   id: "website" | "leads" | "automate";
@@ -37,10 +37,11 @@ const STEPS: Step[] = [
       <svg viewBox="0 0 48 48" aria-hidden="true" className="ic-sparkle">
         <path className="i-star" d="M24 9c1.2 7.6 4.4 10.8 12 12-7.6 1.2-10.8 4.4-12 12-1.2-7.6-4.4-10.8-12-12 7.6-1.2 10.8-4.4 12-12Z" />
         <circle className="i-tw fill" cx="10" cy="11" r="2.2" style={tw(0, 1.6)} />
-        <circle className="i-tw fill" cx="38" cy="35" r="2.6" style={tw(-0.4, 1.3)} />
-        <path className="i-tw" d="M37 10v5M34.5 12.5h5" style={tw(-0.9, 1.8)} />
-        {/* only shows while it twinkles */}
-        <path className="i-tw i-extra" d="M10 33v4M8 35h4" style={tw(-1.1, 1.45)} />
+        <circle className="i-tw fill" cx="38" cy="35" r="2.6" style={tw(0.4, 1.3)} />
+        <path className="i-tw" d="M37 10v5M34.5 12.5h5" style={tw(0.9, 1.8)} />
+        {/* only shows while it twinkles. Delays are positive so every light starts from
+            its drawn pose: the slab comes alive without a jump */}
+        <path className="i-tw i-extra" d="M10 33v4M8 35h4" style={tw(0.6, 1.45)} />
       </svg>
     ),
   },
@@ -99,7 +100,7 @@ export default function HeroCard() {
     return () => window.clearTimeout(t);
   }, [active, paused, launching, ready]);
 
-  // Follow the story engine: when a chapter opens, lift its slab; resume on return.
+  // Follow the story engine: when a chapter opens, light its slab; resume on return.
   useEffect(() => {
     const card = ref.current;
     const hub = card?.closest<HTMLElement>("[data-story-overlay]");
@@ -108,7 +109,10 @@ export default function HeroCard() {
       const open = hub.inert;
       setLaunching(open);
       if (open) {
-        const focus = card.querySelector<HTMLElement>('.hc-slab[data-next-step="true"]');
+        // the slab the open chapter came out of (and lands back on), else the next step
+        const focus =
+          card.querySelector<HTMLElement>(".hc-slab[data-launched]") ??
+          card.querySelector<HTMLElement>('.hc-slab[data-next-step="true"]');
         const idx = STEPS.findIndex((s) => s.id === focus?.dataset.hubBubble);
         if (idx >= 0) setActive(idx);
       }

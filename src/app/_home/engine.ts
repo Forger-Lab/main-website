@@ -183,7 +183,12 @@ export function initMappyExperience(): () => void {
     // stands up, then grows into the full section.
     const RISE_IDS: ReadonlySet<SubChapterId> = new Set<SubChapterId>(["website", "leads", "automate"]);
     const RISE_REVEAL = 1.12; // where the rise timeline hands over to the chapter
+    const SLAB_LIFT = 0.09; // how far a highlighted slab floats, × its side (--lift in .hc-slab.is-active)
     let flightIsRise = false;
+    /** undo everything buildRise put on the hub and the overlay */
+    let dropRise: (() => void) | null = null;
+    /** re-aim at the slab before going back: the hub may have moved since */
+    let relocateRise: (() => void) | null = null;
     // Scroll-scrubbed hub <-> website rise. origin 0 = started on the hub.
     // kind "rise": hub <-> website (drives `flight`)
     // kind "view": website intro <-> cta (drives `websiteViewTl`)
@@ -213,13 +218,10 @@ export function initMappyExperience(): () => void {
         overlay.removeAttribute("data-rising");
         overlay.style.removeProperty("transform");
         overlay.style.removeProperty("transform-origin");
-        overlay.style.removeProperty("--rise-skin");
-        overlay.style.removeProperty("--rise-skin-o");
-        overlay.style.removeProperty("--rise-k");
       });
-      solvoOverlay.querySelectorAll<HTMLElement>("[data-hub-bubble]").forEach((el) => {
-        el.style.removeProperty("visibility");
-      });
+      dropRise?.();
+      dropRise = null;
+      relocateRise = null;
     }
 
     function killScrub() {
@@ -987,52 +989,127 @@ export function initMappyExperience(): () => void {
      * section. Returns false if there is nothing to measure.
      */
     function buildRise(tl: GsapTimeline, overlay: HTMLElement, bubble: HTMLElement): boolean {
+      const hero = solvoInner!;
+      const slot = bubble.parentElement;
       const vpRect = viewport!.getBoundingClientRect();
       const W = vpRect.width;
       const H = vpRect.height;
       const side = bubble.offsetWidth;
-      if (!W || !H || !side) return false;
-      const r = bubble.getBoundingClientRect();
+      if (!slot || !W || !H || !side) return false;
       const Q = Math.min(W, H); // the overlay starts clipped to a centred square
       const ix = (W - Q) / 2;
       const iy = (H - Q) / 2;
       const k0 = side / Q;
-      const dx = r.left + r.width / 2 - vpRect.left - W / 2;
-      const dy = r.top + r.height / 2 - vpRect.top - H / 2;
       const kMid = Math.min(H * 0.5, W * 0.42) / Q;
+
+      // The slab's centre, from the frame's centre. Hidden, the slab waits in its
+      // highlighted pose, so this is exactly where the card has to land.
+      const home = { x: 0, y: 0 };
+      const locate = () => {
+        const scaled = hero.style.transform;
+        hero.style.transform = "none"; // the hub sits back a little behind the card
+        const r = bubble.getBoundingClientRect();
+        hero.style.transform = scaled;
+        home.x = r.left + r.width / 2 - vpRect.left - W / 2;
+        home.y = r.top + r.height / 2 - vpRect.top - H / 2;
+      };
+      locate();
+      // It may be picked up while unlit, or still easing between highlights: start
+      // from that pose and ease into the highlighted one, on the clock, not the wheel.
+      const lift = new DOMMatrix(getComputedStyle(bubble).transform).m42;
+      const nudge = lift + side * SLAB_LIFT;
+      home.y -= nudge;
+      const lit = bubble.classList.contains("is-active");
+      const pickup = { v: 1 };
 
       const cs = getComputedStyle(bubble);
       const c1 = cs.getPropertyValue("--c1").trim() || "#F8A6DD";
       const c2 = cs.getPropertyValue("--c2").trim() || "#F062C0";
       const c3 = cs.getPropertyValue("--c3").trim() || "#E0129B";
 
-      const st = { x: dx, y: dy, rx: 60, rz: -45, k: k0, ix, iy, r: 16 / k0, skin: 1 };
+      // The slab's face, worn by the overlay: colour skin, unlit skin, icon.
+      const face = document.createElement("div");
+      face.className = "rise-face";
+      face.setAttribute("aria-hidden", "true");
+      const skin = face.appendChild(document.createElement("div"));
+      skin.className = "rise-skin";
+      skin.style.background = `linear-gradient(135deg, ${c1} 0%, ${c2} 48%, ${c3} 100%)`;
+      const unlit = face.appendChild(document.createElement("div"));
+      unlit.className = "rise-unlit";
+      const icon = face.appendChild(document.createElement("div"));
+      icon.className = "rise-icon";
+      const slabIcon = bubble.querySelector<HTMLElement>(".hc-icon");
+      const slabSvg = slabIcon?.querySelector("svg");
+      if (slabIcon && slabSvg) {
+        icon.style.width = `${slabIcon.offsetWidth / k0}px`;
+        icon.appendChild(slabSvg.cloneNode(true));
+      }
+      overlay.appendChild(face);
+      if (slabSvg) {
+        // the icon may be caught mid-loop: ease every part from there to rest
+        const ease = { duration: 350, easing: "ease-out" };
+        const from = getComputedStyle(slabSvg);
+        icon.firstElementChild!.animate([{ stroke: from.stroke, color: from.color }, {}], ease);
+        const parts = icon.querySelectorAll('[class*="i-"]:not(svg)');
+        slabSvg.querySelectorAll('[class*="i-"]:not(svg)').forEach((part, n) => {
+          const now = getComputedStyle(part);
+          parts[n].animate([{ transform: now.transform, translate: now.translate, opacity: now.opacity }, {}], ease);
+        });
+      }
+      // The slab's glow stays on the hub and dims as the card leaves it.
+      const glow = slot.appendChild(document.createElement("span"));
+      glow.className = "rise-glow";
+      glow.setAttribute("aria-hidden", "true");
+
+      const st = { x: 1, y: 1, rx: 60, rz: -45, k: k0, ix, iy, r: 16 / k0, skin: 1, icon: 1, glow: 1 };
       const draw = () => {
-        const settled = st.k >= 0.9999 && Math.abs(st.x) < 0.01 && Math.abs(st.y) < 0.01;
+        const x = home.x * st.x;
+        const y = home.y * st.y + nudge * pickup.v * st.y;
+        const settled = st.k >= 0.9999 && Math.abs(x) < 0.01 && Math.abs(y) < 0.01;
         overlay.style.transform = settled
           ? ""
-          : `translate3d(${st.x}px, ${st.y}px, 0) rotateX(${st.rx}deg) rotateZ(${st.rz}deg) scale(${st.k})`;
+          : `translate3d(${x}px, ${y}px, 0) rotateX(${st.rx}deg) rotateZ(${st.rz}deg) scale(${st.k})`;
         overlay.style.clipPath = `inset(${st.iy}px ${st.ix}px round ${st.r}px)`;
-        overlay.style.setProperty("--rise-skin-o", String(st.skin));
-        overlay.style.setProperty("--rise-k", String(st.k));
+        face.style.inset = `${st.iy}px ${st.ix}px`; // the face always fills the visible part
+        face.style.borderRadius = `${st.r}px`;
+        face.style.setProperty("--rise-k", String(st.k));
+        skin.style.opacity = String(st.skin);
+        unlit.style.opacity = String(lit ? 0 : pickup.v * st.skin);
+        icon.style.opacity = String(st.icon);
+        icon.style.transform = `translate(-50%, -50%) rotate(${-st.rz}deg)`; // upright to the viewer
+        glow.style.opacity = String(st.glow * (lit ? 1 : 1 - pickup.v));
       };
 
       overlay.setAttribute("data-rising", "");
       overlay.style.transformOrigin = "50% 50%";
-      overlay.style.setProperty("--rise-skin", `linear-gradient(135deg, ${c1} 0%, ${c2} 48%, ${c3} 100%)`);
       overlay.style.zIndex = "3";
       overlay.style.visibility = "visible";
       bubble.style.visibility = "hidden"; // the overlay *is* the slab now
+      bubble.style.transition = "none";
+      bubble.setAttribute("data-launched", "");
       draw();
+      const pickupTween = gsapInstance!.to(pickup, { v: 0, duration: 0.35, ease: "power2.out", onUpdate: draw });
+      relocateRise = () => {
+        locate();
+        draw();
+      };
+      dropRise = () => {
+        pickupTween.kill();
+        face.remove();
+        glow.remove();
+        bubble.removeAttribute("data-launched");
+        bubble.style.removeProperty("visibility");
+        void bubble.offsetWidth; // take the resting pose before transitions come back
+        bubble.style.removeProperty("transition");
+      };
 
-      const hero = solvoInner!;
       hero.style.transformOrigin = "50% 50%";
       tl.fromTo(
         st,
-        { x: dx, y: dy, rx: 60, rz: -45, k: k0, r: 16 / k0 },
+        { x: 1, y: 1, rx: 60, rz: -45, k: k0, r: 16 / k0 },
         {
-          x: dx * 0.55,
-          y: dy * 0.35,
+          x: 0.55,
+          y: 0.35,
           rx: 0,
           rz: 0,
           k: kMid,
@@ -1045,10 +1122,13 @@ export function initMappyExperience(): () => void {
       )
         .fromTo(
           st,
-          { x: dx * 0.55, y: dy * 0.35, k: kMid, ix, iy, r: 26 / kMid },
+          { x: 0.55, y: 0.35, k: kMid, ix, iy, r: 26 / kMid },
           { x: 0, y: 0, k: 1, ix: 0, iy: 0, r: 0, duration: 0.62, ease: "sine.inOut", onUpdate: draw, immediateRender: false },
           0.5
         )
+        // the icon stands up with the card and dissolves into it
+        .fromTo(st, { icon: 1 }, { icon: 0, duration: 0.36, ease: "sine.inOut", onUpdate: draw, immediateRender: false }, 0.14)
+        .fromTo(st, { glow: 1 }, { glow: 0, duration: 0.3, ease: "sine.inOut", onUpdate: draw, immediateRender: false }, 0)
         // as it stands up the colour thins, so the section shows through the card…
         .fromTo(
           st,
@@ -1150,6 +1230,7 @@ export function initMappyExperience(): () => void {
       }
       if (flight && flight.progress() > 0) {
         busy = true;
+        if (flight.progress() === 1) relocateRise?.();
         flight.timeScale(id === "hub" ? 1.1 : 1.4).reverse();
       } else {
         closeLayer();
@@ -1358,6 +1439,7 @@ export function initMappyExperience(): () => void {
           overlay.inert = true;
           overlay.style.overflowY = "hidden";
           flight.eventCallback("onReverseComplete", null);
+          relocateRise?.();
           busy = true;
           scrub = { kind: "rise", origin: 1, target: 1, tl: flight, tween: null };
         } else if (handoff && viewTl && dir > 0 && selected === handoff.from && viewTl.progress() === 0) {

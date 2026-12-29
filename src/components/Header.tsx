@@ -1,11 +1,11 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Button from "./Button";
 import BrandLogo from "./BrandLogo";
 import Liquid from "./Liquid";
 import MobileNav from "./MobileNav";
+import SweepButton from "./SweepButton";
 import { SERVICES } from "@/lib/services";
 
 const NAV = [
@@ -16,39 +16,40 @@ const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
+// pathLength={1} lets the dropdown draw every stroke in with one dash rule
 function ServiceIcon({ slug }: { slug: string }) {
   switch (slug) {
     case "web-development":
       return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="16" rx="2.5" />
-          <path d="M3 9H21M9 13.5L7 15.5L9 17.5M15 13.5L17 15.5L15 17.5M12.8 13L11.2 18" />
+          <rect pathLength={1} x="3" y="4" width="18" height="16" rx="2.5" />
+          <path pathLength={1} d="M3 9H21M9 13.5L7 15.5L9 17.5M15 13.5L17 15.5L15 17.5M12.8 13L11.2 18" />
         </svg>
       );
     case "seo":
       return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20L16.2 16.2" />
+          <circle pathLength={1} cx="11" cy="11" r="7" />
+          <path pathLength={1} d="M20 20L16.2 16.2" />
         </svg>
       );
     case "social-media":
       return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="18" cy="5" r="3" />
-          <circle cx="6" cy="12" r="3" />
-          <circle cx="18" cy="19" r="3" />
-          <path d="M8.6 13.5L15.4 17.5M15.4 6.5L8.6 10.5" />
+          <circle pathLength={1} cx="18" cy="5" r="3" />
+          <circle pathLength={1} cx="6" cy="12" r="3" />
+          <circle pathLength={1} cx="18" cy="19" r="3" />
+          <path pathLength={1} d="M8.6 13.5L15.4 17.5M15.4 6.5L8.6 10.5" />
         </svg>
       );
     default:
       return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="5" cy="12" r="2.5" />
-          <circle cx="12" cy="6" r="2.5" />
-          <circle cx="19" cy="12" r="2.5" />
-          <circle cx="12" cy="18" r="2.5" />
-          <path d="M7.1 10.4L10 7.6M14 7.6L16.9 10.4M7.1 13.6L10 16.4M14 16.4L16.9 13.6" />
+          <circle pathLength={1} cx="5" cy="12" r="2.5" />
+          <circle pathLength={1} cx="12" cy="6" r="2.5" />
+          <circle pathLength={1} cx="19" cy="12" r="2.5" />
+          <circle pathLength={1} cx="12" cy="18" r="2.5" />
+          <path pathLength={1} d="M7.1 10.4L10 7.6M14 7.6L16.9 10.4M7.1 13.6L10 16.4M14 16.4L16.9 13.6" />
         </svg>
       );
   }
@@ -102,21 +103,26 @@ export default function Header() {
                 <Link href={n.href} className={active(n.href) ? "on" : ""}>{n.label}{n.menu && <i aria-hidden="true">▾</i>}</Link>
                 {n.menu && (
                   <div className="dropdown">
-                    {SERVICES.map((s) => (
-                      <Link key={s.slug} href={`/services/${s.slug}`} className="liquid-host">
-                        <span className="dd-ico" aria-hidden="true">
-                          <Liquid />
-                          <ServiceIcon slug={s.slug} />
-                        </span>
-                        <span><b>{s.name}</b><small>{s.eyebrow}</small></span>
-                      </Link>
-                    ))}
+                    <span className="dd-edge" aria-hidden="true" />
+                    <div className="dd-panel">
+                      {SERVICES.map((s, i) => (
+                        <div className="dd-row" key={s.slug} style={{ "--i": i } as CSSProperties}>
+                          <Link href={`/services/${s.slug}`} className="liquid-host">
+                            <span className="dd-ico" aria-hidden="true">
+                              <Liquid />
+                              <ServiceIcon slug={s.slug} />
+                            </span>
+                            <span><b>{s.name}</b><small>{s.eyebrow}</small></span>
+                          </Link>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
             ))}
           </nav>
-          <div className="bar-cta"><Button href="/contact" liquid arrow={false}>Start a conversation</Button></div>
+          <div className="bar-cta"><SweepButton href="/contact">Start a conversation</SweepButton></div>
           <button className={`burger${open ? " open" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}><i /><i /></button>
         </div>
       </div>

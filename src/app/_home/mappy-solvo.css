@@ -4871,8 +4871,7 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   transform: translateY(var(--lift)) rotateX(60deg) rotateZ(-45deg);
   transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.mappy-solvo-root .hero-card .hc-slab.is-active { --lift: calc(var(--s) * -0.09); }
-.mappy-solvo-root .hero-card.is-launching .hc-slab.is-active { --lift: calc(var(--s) * -0.2); }
+.mappy-solvo-root .hero-card .hc-slab.is-active { --lift: calc(var(--s) * -0.09); } /* SLAB_LIFT in engine.ts */
 
 .mappy-solvo-root .hero-card .hc-face {
   position: absolute;
@@ -4926,6 +4925,12 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
 /* Websites: the star breathes, the small lights twinkle out of step */
 .mappy-solvo-root .hero-card .hc-slab.is-live .i-star { animation: hc-star 2.2s ease-in-out infinite; }
 .mappy-solvo-root .hero-card .hc-slab.is-live .i-tw { animation: hc-twinkle var(--t, 1.6s) ease-in-out var(--d, 0s) infinite; }
+.mappy-solvo-root .hero-card .hc-slab.is-live .i-extra { animation-name: hc-twinkle-extra; }
+@keyframes hc-twinkle-extra {
+  0%, 30%, 100% { transform: scale(0.15) rotate(45deg); opacity: 0; }
+  55% { transform: scale(1.45) rotate(90deg); opacity: 1; }
+  75% { transform: scale(0.8) rotate(90deg); opacity: 0.85; }
+}
 @keyframes hc-star {
   0%, 100% { transform: scale(1) rotate(0deg); }
   35% { transform: scale(0.84) rotate(-8deg); }
@@ -5158,18 +5163,57 @@ html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story
   will-change: transform, clip-path;
   backface-visibility: hidden;
 }
-html:has(.mappy-solvo-root):not(.mobile-cinematic-mode) .mappy-solvo-root .story-overlay[data-rising]::after {
-  content: "";
+/* What the overlay wears so nothing changes when it stands in for the slab
+   (buildRise in engine.ts). Keep in step with .hc-face / .hc-icon above.
+   Sizes are divided by --rise-k to stay constant on screen while scaled. */
+.mappy-solvo-root .rise-face {
+  position: absolute;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mappy-solvo-root :is(.rise-skin, .rise-unlit) {
   position: absolute;
   inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  background: var(--rise-skin);
-  opacity: var(--rise-skin-o, 0);
-  /* the slab's light rim, kept at a constant on-screen width while scaled */
+  border-radius: inherit;
+}
+.mappy-solvo-root .rise-skin {
   box-shadow:
-    inset 0 0 0 calc(1.5px / var(--rise-k, 1)) rgba(255, 255, 255, 0.38),
-    inset 0 0 calc(60px / var(--rise-k, 1)) rgba(255, 255, 255, 0.16);
+    inset 0 0 0 calc(1.5px / var(--rise-k, 1)) rgba(255, 255, 255, 0.35),
+    inset 0 0 0 calc(2.5px / var(--rise-k, 1)) rgba(255, 255, 255, 0.2);
+}
+.mappy-solvo-root .rise-unlit {
+  background:
+    linear-gradient(135deg, rgba(110, 40, 160, 0.42), rgba(60, 18, 96, 0.5)),
+    var(--sl-bg-raised);
+  box-shadow: inset 0 0 0 calc(1.5px / var(--rise-k, 1)) rgba(179, 116, 222, 0.5);
+}
+.mappy-solvo-root .rise-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: #fff;
+}
+.mappy-solvo-root .rise-icon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mappy-solvo-root .rise-icon svg .fill { fill: currentColor; stroke: none; }
+.mappy-solvo-root .rise-icon svg [class*="i-"] { transform-box: fill-box; transform-origin: 50% 50%; }
+.mappy-solvo-root .rise-icon .i-extra { opacity: 0; }
+.mappy-solvo-root .hero-card .rise-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 70px var(--g);
+  transform: translateY(calc(var(--s) * -0.09)) rotateX(60deg) rotateZ(-45deg);
+  pointer-events: none;
 }
 
 /* ==========================================================================

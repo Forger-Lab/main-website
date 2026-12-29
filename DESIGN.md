@@ -30,7 +30,7 @@ before using a one-off value in a section.
 | Supporting copy | `--sl-lede-*`: smaller than the heading suggests (19px @1440), open leading 1.6, `--sl-ink-2`, max 38ch. |
 | Surfaces | Dark glass cards (`--sl-card-*`). Inputs: glass fill + gradient rim (`--sl-glass-fill`, `--sl-rim`). |
 | Primary action in a section | Filled logo gradient (`--sl-logo-gradient`), white text, pink glow. |
-| Nav | Smoky glass bar, white text; CTA is dark glass with gradient rim and a liquid fill on hover. |
+| Nav | Smoky glass bar, white text; CTA is dark glass with gradient rim and a sweeping gradient fill on hover. |
 | Service tones | Website pink, Get found violet-blue, Deliver faster orchid (`--sl-tone-*`). Use the service's tone for that scene's waves, glows and highlights. |
 | Stage run | Hero / Website dark → Get found magenta `#C92EAE` → Deliver faster blue-violet `#5E3FD1` → Who we work for brand violet `#8D00BA`. Coloured stages use white headings, a white rule, and a light accent gradient (`--sc-accent`) instead of the logo gradient. |
 | Coloured stages | A scene may keep its own stage colour (Get found stays magenta #C92EAE, the user likes it). Add depth with soft light/plum pools, keep the type tokens, and set `--sc-accent` to a gradient that reads on that colour (Get found: deep plum). Highlight blocks there are deep plum with white text. |
@@ -76,6 +76,13 @@ The three "Show up at the right moment" cards are a pile on a table, not a carou
 - **Back:** the top card is picked up (rises 28px, scales 1.05, tips), then thrown off the way it came (`power3.in`). The pile rises back under it.
 - **Pile pose:** the top card is nearly straight, so it stays readable. Cards underneath sit 12px higher per depth, slightly smaller and more rotated, so their edges peek out.
 - The engine treats each throw as one beat (`leadTimer` 560ms). Swipes during a throw are queued. Reduced motion keeps the plain CSS stack.
+
+### Hero slab → chapter: one object, no swap you can see
+The chapter overlay stands in for the slab (`buildRise` in engine.ts), so it must look identical at the moment they trade places, both ways.
+- **The overlay wears the slab's face** (`.rise-face`): same gradient box, rim and icon, all at constant on-screen size. The slab's glow stays on the hub (`.rise-glow`) and dims as the card leaves. If you restyle `.hc-face` or `.hc-icon`, restyle `.rise-*` too.
+- **The icon stands up with the card and dissolves into it** (0.14 → 0.5 of the rise). It never just disappears.
+- **Pick-up:** an unlit slab, or one caught mid-lift or mid-twinkle, eases into the highlighted pose over 0.35s on the clock, not the wheel.
+- **Landing:** the hidden slab waits in its highlighted pose (0.09 × side), where the card lands. Icon loops start from the drawn pose.
 
 ### Hero card icons come alive under the pointer
 The highlighted slab's icon animates (`.is-live`): it follows the idle highlight cycle, and hovering or focusing a slab (or its label) moves it there. Held during the card's entrance and while a chapter is opening. Pure CSS keyframes on parts of the inline SVGs; per-part timing via `--d` / `--t`; off under reduced motion.
@@ -136,6 +143,17 @@ Binder index tabs: coloured divider tabs sticking out of the right page edge. (A
 - **Hover / focus-within the rail:** every tab shows its number. Hover or focus a tab and it slides fully out to its name.
 - Tabs size to their content and translate by `100% − peek`, so every label peeks the same amount. They slide in staggered when the rail appears.
 - No arrows and no light surfaces. Markup: `RAIL_CHAPTERS` in MappyExperience.tsx. The engine sets `aria-current` and `data-visible`.
+
+## Nav CTA hover
+
+`SweepButton.tsx`, used only for "Start a conversation" in the nav: a round logo-gradient fill sweeps up through the button (0.6s `power2.inOut`) and leaves out of the top. The button leans toward the pointer (up to 12.5px, its label 7.5px more) and springs back with an elastic ease. Reduced motion: the fill swaps, no lean. It opts out of `MagneticHover`. The nav links keep the plain glass tint.
+
+## Services dropdown (desktop nav)
+
+Opens on hover or keyboard focus. CSS transitions only (`src/app/header.css`), so quick in/out reverses mid-way.
+- **The pour:** the panel unrolls from the bar through a `clip-path` ellipse, so its bottom edge is bowed and flattens as it lands (0.7s). It's the mobile nav's bend, scaled down. 2px of logo gradient trace the bow, then fade.
+- **Rows** rise out of their own masks (50ms stagger), and each icon's strokes draw in just behind (`pathLength={1}` in `Header.tsx`; new icons need it too). The caret flips.
+- **Close:** 0.3s, no stagger. Reduced motion is a plain fade.
 
 ## Mobile nav
 
