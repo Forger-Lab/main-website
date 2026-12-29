@@ -6,6 +6,8 @@ type Props = {
   href?: string;
   type?: "button" | "submit";
   ghost?: boolean;
+  /** Show the trailing arrow (default true). */
+  arrow?: boolean;
   disabled?: boolean;
   onClick?: MouseEventHandler<HTMLElement>;
 };
@@ -17,12 +19,12 @@ const Arrow = () => (
 );
 
 /** Crisp button with label-roll hover. Label is duplicated visually, read once by screen readers. */
-export default function Button({ children, href, type = "button", ghost, disabled, onClick }: Props) {
+export default function Button({ children, href, type = "button", ghost, arrow = true, disabled, onClick }: Props) {
   const label = (
     <>
       <span className="roll" aria-hidden="true"><span>{children}</span><span>{children}</span></span>
       <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{children}</span>
-      <Arrow />
+      {arrow && <Arrow />}
     </>
   );
   const cls = `btn${ghost ? " ghost" : ""}`;

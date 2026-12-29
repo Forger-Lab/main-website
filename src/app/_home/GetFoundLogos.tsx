@@ -1,6 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { gsap, setupGsap } from "@/lib/gsap";
+
+// Sticky hover: inside RANGE px of a chip it clings to the cursor (PULL of the
+// offset, up to MAX px) and swells a little; let go and it springs back.
+const STICK_RANGE = 56;
+const STICK_PULL = 0.42;
+const STICK_MAX = 22;
 
 type PlatformId =
   | "google"
@@ -266,6 +273,55 @@ export function GetFoundLogoBand({ band }: { band: "top" | "bottom" }) {
     };
   }, [band]);
 
+  useEffect(() => {
+    const bandEl = bandRef.current;
+    if (!bandEl) return;
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!canHover || reduced) return;
+    setupGsap();
+    const chips = Array.from(bandEl.querySelectorAll<HTMLElement>(".leads-platform-chip"));
+    const held = new Set<HTMLElement>();
+    const clamp = gsap.utils.clamp(-STICK_MAX, STICK_MAX);
+
+    const onMove = (e: PointerEvent) => {
+      if (bandEl.dataset.visible !== "true" || bandEl.offsetParent === null) return;
+      chips.forEach((chip) => {
+        const face = chip.firstElementChild as HTMLElement | null;
+        if (!face) return;
+        // measure the outer chip: it doesn't move with the face, so no feedback loop
+        const r = chip.getBoundingClientRect();
+        const inside =
+          e.clientX > r.left - STICK_RANGE && e.clientX < r.right + STICK_RANGE &&
+          e.clientY > r.top - STICK_RANGE && e.clientY < r.bottom + STICK_RANGE;
+        if (inside) {
+          held.add(chip);
+          chip.classList.add("is-held");
+          gsap.to(face, {
+            x: clamp((e.clientX - (r.left + r.width / 2)) * STICK_PULL),
+            y: clamp((e.clientY - (r.top + r.height / 2)) * STICK_PULL),
+            scale: 1.08,
+            duration: 0.4,
+            ease: "power3.out",
+            overwrite: "auto",
+          });
+        } else if (held.has(chip)) {
+          held.delete(chip);
+          chip.classList.remove("is-held");
+          gsap.to(face, { x: 0, y: 0, scale: 1, duration: 1.1, ease: "elastic.out(1, 0.35)", overwrite: "auto" });
+        }
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      chips.forEach((chip) => {
+        const face = chip.firstElementChild;
+        if (face) gsap.killTweensOf(face);
+      });
+    };
+  }, []);
+
   const items = band === "top" ? TOP_PLATFORMS : BOTTOM_PLATFORMS;
 
   return (
@@ -281,8 +337,11 @@ export function GetFoundLogoBand({ band }: { band: "top" | "bottom" }) {
           className={`leads-platform-chip is-${item.slot}`}
           style={{ "--pop-delay": `${delays[item.id] ?? 0}ms` } as CSSProperties}
         >
-          <PlatformIcon id={item.id} />
-          <span>{item.name}</span>
+          {/* the face carries the look and the sticky hover; the outer chip keeps the CSS pop/float */}
+          <span className="lpc-face">
+            <PlatformIcon id={item.id} />
+            <span>{item.name}</span>
+          </span>
         </span>
       ))}
     </div>

@@ -53,29 +53,96 @@
   font-weight: 600;
 }
 
+/* Services dropdown: the panel pours out of the bar behind a bowed edge that
+   flattens as it lands (the mobile nav's bend), then the rows rise out of their
+   masks and the icons draw. All transitions, so a quick in/out turns round
+   mid-way instead of restarting. */
 .dropdown {
+  --dd-in: .7s cubic-bezier(.3, .6, .2, 1);
+  --dd-out: .3s;
   position: absolute;
   top: calc(100% + .55rem);
   left: 0;
   min-width: 16rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dd-out) ease-in, visibility 0s var(--dd-out);
+}
+
+.dd-panel {
+  position: relative;
   padding: .5rem;
   border-radius: 16px;
   display: grid;
   gap: .15rem;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(6px);
-  transition: opacity .22s var(--ease), transform .22s var(--ease), visibility .22s;
   background: var(--surface);
   border: 1.5px solid var(--line);
   box-shadow: var(--shadow-pop);
+  clip-path: ellipse(55% 0% at 50% 0%);
+  transition: clip-path var(--dd-out) ease-in;
 }
 
-.has-menu:hover .dropdown,
-.has-menu:focus-within .dropdown {
+/* 2px of logo gradient showing past the panel's edge while it is still bowed */
+.dd-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: var(--sl-logo-gradient);
+  clip-path: ellipse(55% 0% at 50% 0%);
+  transition: clip-path var(--dd-out) ease-in, opacity 0s var(--dd-out);
+}
+
+.dd-row {
+  overflow: clip;
+  border-radius: 12px;
+}
+
+.dd-row>a {
+  transform: translateY(105%);
+}
+
+.dd-row .dd-ico svg>* {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s var(--dd-out);
+}
+
+.nav-item>a i {
+  transition: transform .4s var(--ease);
+}
+
+.has-menu:is(:hover, :focus-within)>a i {
+  transform: rotate(180deg);
+}
+
+.has-menu:is(:hover, :focus-within) .dropdown {
   opacity: 1;
   visibility: visible;
+  transition: opacity .12s, visibility 0s;
+}
+
+/* the open ellipse overshoots the box so the drop shadow isn't cut off */
+.has-menu:is(:hover, :focus-within) .dd-panel {
+  clip-path: ellipse(200% 125% at 50% 0%);
+  transition: clip-path var(--dd-in);
+}
+
+.has-menu:is(:hover, :focus-within) .dd-edge {
+  clip-path: ellipse(200% calc(125% + 2px) at 50% 0%);
+  opacity: 0;
+  transition: clip-path var(--dd-in), opacity .25s linear .3s;
+}
+
+.has-menu:is(:hover, :focus-within) .dd-row>a {
   transform: none;
+  transition:
+    background-color .18s var(--ease),
+    transform .65s var(--ease) calc(70ms + var(--i) * 50ms);
+}
+
+.has-menu:is(:hover, :focus-within) .dd-row .dd-ico svg>* {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset .7s ease-out calc(200ms + var(--i) * 50ms);
 }
 
 .dropdown a {
@@ -85,7 +152,13 @@
   padding: .55rem .7rem;
   border-radius: 12px;
   color: var(--ink);
-  transition: background-color .18s var(--ease);
+  /* closing: rows hold still and reset once the panel is gone */
+  transition: background-color .18s var(--ease), transform 0s var(--dd-out);
+}
+
+.dropdown a:focus-visible {
+  outline-offset: -3px;
+  border-radius: 12px;
 }
 
 .dropdown a:hover {
@@ -169,46 +242,30 @@
   transform: rotate(-45deg);
 }
 
-.mmenu {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  padding: 6.2rem var(--gutter) 2.5rem;
-  background-color: var(--canvas);
-  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
-  background-size: 28px 28px;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity .28s var(--ease), visibility .28s;
-  overflow-y: auto;
-}
+/* Reduced motion: everything is in place, it just fades */
+@media (prefers-reduced-motion: reduce) {
+  .has-menu .dropdown .dd-panel {
+    clip-path: none;
+    transition: none;
+  }
 
-.mmenu.open {
-  opacity: 1;
-  visibility: visible;
-}
+  .has-menu .dropdown .dd-edge {
+    display: none;
+  }
 
-.mmenu nav {
-  display: grid;
-  gap: .25rem;
-}
+  .has-menu .dropdown .dd-row>a {
+    transform: none;
+    transition: none;
+  }
 
-.mmenu nav>a:not(.btn) {
-  font: 700 1.45rem/1.25 var(--display);
-  color: var(--ink);
-  padding: .45rem 0;
-}
+  .has-menu .dropdown .dd-ico svg>* {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
 
-.mmenu nav>a.sub {
-  font-size: 1.02rem;
-  font-weight: 600;
-  padding-left: 1rem;
-  color: var(--ink-2);
-}
-
-.mmenu .btn {
-  margin-top: 1.4rem;
-  justify-self: start;
+  .has-menu>a i {
+    transition: none;
+  }
 }
 
 @media (max-width: 1120px) {

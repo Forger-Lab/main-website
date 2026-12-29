@@ -12,7 +12,9 @@ export default function BrandLogo() {
         sizes="30px"
         priority
       />
-      <span className="wordmark">SOLVOLAB</span>
+      <span className="wordmark">
+        <span className="wordmark__text">SOLVOLAB</span>
+      </span>
     </>
   );
 }

@@ -1,0 +1,234 @@
+/* ---------- Mobile nav (src/components/MobileNav.tsx) ----------
+   A dark panel from the right edge on the hero stage colours (DESIGN.md →
+   Mobile nav). Basic open/close for now; the curved-edge entrance comes next. */
+.mnav {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--sl-font-body);
+}
+.mnav[data-open="true"] { pointer-events: auto; }
+
+.mnav-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 3, 14, 0.55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.4s var(--sl-ease);
+}
+.mnav[data-open="true"] .mnav-scrim { opacity: 1; }
+
+.mnav-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(100%, 480px);
+  color: var(--sl-ink);
+  /* glows stay off the leading edge so it meets the curve without a seam */
+  background:
+    radial-gradient(70% 45% at 100% 0%, rgba(141, 0, 186, 0.32), transparent 70%),
+    radial-gradient(60% 40% at 75% 104%, rgba(244, 0, 150, 0.2), transparent 72%),
+    var(--sl-bg);
+  transform: translate3d(calc(100% + var(--mnav-edge-w)), 0, 0); /* GSAP takes over after mount */
+  will-change: transform;
+  --mnav-edge-w: clamp(90px, 26vw, 160px);
+}
+/* the bend: a strip on the panel's leading edge, filled in the panel colour.
+   GSAP morphs its path from a bulge to a straight line as the panel lands. */
+.mnav-edge {
+  position: absolute;
+  top: 0;
+  right: calc(100% - 1px);
+  width: var(--mnav-edge-w);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mnav-edge path { fill: var(--sl-bg); }
+.mnav-edge .mnav-rim {
+  fill: none;
+  stroke: url(#mnav-rim);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px rgba(244, 0, 150, 0.6));
+}
+
+.mnav-scroll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + clamp(80px, 12dvh, 100px)) clamp(24px, 7vw, 44px) calc(env(safe-area-inset-bottom) + clamp(18px, 3dvh, 28px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* close: round, logo gradient, where the burger sits */
+.mnav-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 18px);
+  right: clamp(18px, 5vw, 28px);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sl-logo-gradient);
+  box-shadow: var(--sl-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  cursor: pointer;
+  z-index: 2;
+}
+.mnav-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.mnav-close:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+
+.mnav-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+.mnav-eyebrow {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: var(--sl-eyebrow-weight);
+  letter-spacing: var(--sl-eyebrow-track);
+  text-transform: uppercase;
+  color: var(--sl-ink-3);
+}
+
+.mnav-links,
+.mnav-services,
+.mnav-socials {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mnav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: clamp(20px, 4.5dvh, 44px);
+}
+.mnav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+  font-family: var(--sl-font-display);
+  font-size: clamp(26px, min(9.5vw, 5dvh), 46px);
+  font-weight: var(--sl-display-weight);
+  line-height: 1.12;
+  letter-spacing: var(--sl-heading-track);
+  color: var(--sl-ink);
+  text-decoration: none;
+}
+.mnav-label {
+  transition: transform 0.4s var(--sl-ease), color 0.3s;
+}
+.mnav-link:is(:hover, :focus-visible) .mnav-label { transform: translateX(8px); }
+.mnav-link:focus-visible { outline: none; }
+.mnav-link:focus-visible .mnav-label { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.mnav-link[aria-current="page"] .mnav-label {
+  background: var(--sl-logo-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.mnav-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sl-logo-gradient);
+  box-shadow: 0 0 14px rgba(244, 0, 150, 0.7);
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.3s, transform 0.4s var(--sl-ease);
+}
+.mnav-link[aria-current="page"] .mnav-dot,
+.mnav-link:is(:hover, :focus-visible) .mnav-dot { opacity: 1; transform: none; }
+
+.mnav-services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+.mnav-services a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: var(--sl-glass-fill) padding-box, linear-gradient(135deg, rgba(179, 116, 222, 0.45), rgba(244, 0, 150, 0.3)) border-box;
+  font-size: clamp(13px, 3.5vw, 14px);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--sl-ink-2);
+  text-decoration: none;
+  transition: color 0.2s, box-shadow 0.3s var(--sl-ease);
+}
+.mnav-services a:is(:hover, :focus-visible, [aria-current="page"]) {
+  color: #FFFFFF;
+  box-shadow: 0 0 22px -8px rgba(244, 0, 150, 0.7);
+  outline: none;
+}
+
+.mnav-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(16px, 3.5dvh, 36px);
+  min-height: 50px;
+  border-radius: 999px;
+  background: var(--sl-logo-gradient);
+  box-shadow: var(--sl-glow);
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+}
+.mnav-cta:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+
+.mnav-foot {
+  margin-top: clamp(20px, 4dvh, 48px);
+  padding-top: 18px;
+  border-top: 1px solid var(--sl-hairline);
+}
+.mnav-foot .mnav-eyebrow { margin-bottom: 10px; }
+.mnav-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.mnav-socials a {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sl-ink-2);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.mnav-socials a:is(:hover, :focus-visible) { color: #FFFFFF; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mnav-scrim { transition: none; }
+}
