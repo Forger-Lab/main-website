@@ -2,8 +2,8 @@ import { gsap } from "@/lib/gsap";
 import { DUR, EASE } from "@/lib/motion";
 
 /**
- * How things arrive on the home page: they fade in while rising a little.
- * Nothing is clipped, wiped or masked. (Inner pages: scripts/entrances.ts.)
+ * How things arrive, on the home page and the inner pages: they fade in while rising a little.
+ * Nothing is clipped, wiped or masked.
  */
 type Timeline = gsap.core.Timeline;
 

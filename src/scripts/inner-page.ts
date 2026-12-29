@@ -1,7 +1,8 @@
 import Lenis from "lenis";
 import { ScrollTrigger, setupGsap } from "@/lib/gsap";
 import { introSeen, onStageReady } from "@/lib/stage";
-import { action, copy, field, hidePanels, label, panel, restoreText, title } from "./entrances";
+import { DUR, EASE } from "@/lib/motion";
+import { hide, rise } from "@/home/entrances";
 
 declare global {
   interface Window {
@@ -30,31 +31,31 @@ function smoothScroll() {
   };
 }
 
-/** Seconds after the page is uncovered. The page starts empty; the heading leads and panels come last. */
-const HERO = { title: 0.1, text: 0.55, action: 1, panel: 0.85, rest: 1.15 };
+/** Seconds after the page is uncovered. Reads top to bottom, then across to the side panel. */
+const HERO = { text: 0.05, action: 0.3, panel: 0.3, rest: 0.45 };
+
+/** Fades elements up into place, then hands `transform` and `transition` back to the stylesheet so hover styles work. */
+function arriveUp(tl: gsap.core.Timeline, els: HTMLElement[], at: number) {
+  if (!els.length) return;
+  gsap.set(els, { transition: "none" }); // CSS transitions on cards and buttons would drag behind the tween
+  const end = rise(tl, els, at);
+  tl.set(els, { clearProps: "transform,transition" }, end);
+  // the accent rule under headings
+  const ruled = els.filter((el) => el.matches("h1, h2"));
+  if (ruled.length) tl.fromTo(ruled, { "--rule": 0 }, { "--rule": 1, duration: DUR.base, ease: EASE.out, clearProps: "--rule" }, at + 0.25);
+}
 
 /** The top of the page, built paused so everything is out of sight before it's uncovered. */
 function hero(root: HTMLElement) {
   const tl = gsap.timeline({ paused: true });
-  all("h1", root).forEach((el) => title(tl, el, HERO.title));
-  all(".eyebrow", root).slice(0, 1).forEach((el) => label(tl, el, HERO.text));
-  all(".lede, .contact-sub", root).forEach((el) => copy(tl, el, HERO.text));
-  const buttons = all(".phero-actions > *", root);
-  if (buttons.length) action(tl, buttons, HERO.action);
-  const fields = all(".cform > *", root);
-  if (fields.length) field(tl, fields, HERO.text + 0.15);
+  const text = [...all(".eyebrow", root).slice(0, 1), ...all("h1, .lede, .contact-sub", root)];
+  const actions = all(".phero-actions > *, .cform > *", root);
   const panels = all(".phero-aside > *, .contact-card", root);
-  if (panels.length) panel(tl, panels, HERO.panel);
+  hide([...text, ...actions, ...panels]);
+  arriveUp(tl, text, HERO.text);
+  arriveUp(tl, actions, HERO.action);
+  arriveUp(tl, panels, HERO.panel);
   return tl;
-}
-
-/** A label, heading and paragraph further down the page. Split only when it comes into view, at its real width. */
-function heading(root: HTMLElement, at: number) {
-  const tl = gsap.timeline();
-  gsap.set(root, { opacity: 1 });
-  all("h2", root).forEach((el) => title(tl, el, at));
-  all(".eyebrow", root).forEach((el) => label(tl, el, at + 0.3));
-  all(":scope > p, :scope > div:first-child > p", root).forEach((el) => copy(tl, el, at + 0.35));
 }
 
 /** Result figures count up from zero as their cards arrive. */
@@ -134,16 +135,18 @@ function enter() {
   const mm = gsap.matchMedia();
 
   mm.add(MOTION_OK, (context) => {
-    cleanups.push(smoothScroll(), restoreText);
+    cleanups.push(smoothScroll());
 
     const heroes = all(".phero, .contact-page").map(hero);
-    const heads = all(".sec-head, .story");
-    const groups = all("[data-reveal]").filter((el) => !el.classList.contains("story"));
-    const panelsOf = (el: HTMLElement) => (el.dataset.reveal === "stagger" ? Array.from(el.children) : [el.firstElementChild ?? el]);
-    const metrics = all("[data-metrics]");
-    const legal = all(".legal-box");
-    if (heads.length) gsap.set(heads, { opacity: 0 });
-    hidePanels([...groups.flatMap(panelsOf), ...metrics.flatMap((el) => all(".metric", el)), ...legal]);
+    // each block's parts fade up one after another when the block scrolls into view
+    const partsOf = (el: HTMLElement) =>
+      el.matches('.sec-head, .story, [data-reveal="stagger"]') ? (Array.from(el.children) as HTMLElement[]) : [(el.firstElementChild as HTMLElement | null) ?? el];
+    const blocks = [
+      ...all(".sec-head, [data-reveal]").map((el) => ({ el, parts: partsOf(el) })),
+      ...all("[data-metrics]").map((el) => ({ el, parts: all(".metric", el) })),
+      ...all(".legal-box").map((el) => ({ el, parts: [el] })),
+    ];
+    hide(blocks.flatMap((block) => block.parts));
 
     /** Runs `play` once when `trigger` scrolls into view; what's already in view waits for the hero. */
     const inView = (trigger: HTMLElement, startedAt: number, play: (delay: number) => void) =>
@@ -159,20 +162,12 @@ function enter() {
       context.add(() => {
         const now = gsap.ticker.time;
         heroes.forEach((tl) => tl.play());
-        heads.forEach((el) => inView(el, now, (delay) => heading(el, delay)));
-        groups.forEach((el) =>
+        blocks.forEach(({ el, parts }) =>
           inView(el, now, (delay) => {
-            panel(gsap.timeline(), panelsOf(el), delay);
-            all(".panel", el).forEach((box) => heading(box, delay + 0.35));
+            arriveUp(gsap.timeline(), parts, delay);
+            countUp(el, delay + 0.1);
           }),
         );
-        metrics.forEach((el) =>
-          inView(el, now, (delay) => {
-            panel(gsap.timeline(), all(".metric", el), delay);
-            countUp(el, delay + 0.2);
-          }),
-        );
-        legal.forEach((el) => inView(el, now, (delay) => panel(gsap.timeline(), [el], delay)));
         all("[data-viz]").forEach(caseVisual);
       });
     });
@@ -187,14 +182,8 @@ function enter() {
   };
 }
 
-/** Text is measured line by line, so wait for the fonts (already there on every page after the first). */
-function arrive() {
-  if (document.fonts.status === "loaded") enter();
-  else void document.fonts.ready.then(enter);
-}
-
-arrive();
-document.addEventListener("astro:after-swap", arrive);
+enter();
+document.addEventListener("astro:after-swap", enter);
 document.addEventListener("astro:before-swap", () => {
   undo?.();
   undo = null;

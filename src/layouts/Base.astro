@@ -47,12 +47,10 @@ const { seo, home = false } = Astro.props;
   </head>
   <body>
     <JsonLd data={organizationGraph()} />
-    {/* Header, loader, transition bars and the menu's portal target persist across navigation. */}
+    {/* Header, loader and the menu's portal target persist across navigation. */}
     <Header client:load transition:persist="header" path={Astro.url.pathname} />
     <slot />
     <SiteLoader client:load transition:persist="site-loader" />
-    {/* Page transition, driven by scripts/page-transition.ts */}
-    <div class="page-bars" aria-hidden="true" transition:persist="page-bars">{Array.from({ length: 15 }, () => <i />)}</div>
     <div id="mnav-root" transition:persist="mnav-root"></div>
     <noscript>
       <style is:inline>.site-loader{display:none!important}html{overflow:auto!important}</style>
@@ -60,7 +58,6 @@ const { seo, home = false } = Astro.props;
     <Analytics />
     <script>
       import "@/scripts/magnetic-hover";
-      import "@/scripts/page-transition";
     </script>
   </body>
 </html>

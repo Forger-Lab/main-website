@@ -80,7 +80,7 @@ parallax.
 
 - GSAP for everything (`@/lib/gsap`). Eases and durations come from `src/lib/motion.ts` (arriving `expo.out`, travelling `power3.inOut`, leaving `power2.in`, following the cursor `power3.out`). CSS uses `--ease` with `--fast` or `--slow`. No bounce or elastic, except the magnetic buttons' release.
 - **Choreography order within a scene:** heading → supporting copy → secondary elements (chips, media, forms).
-- **Entrances:** on the home page everything fades in while rising 24px (`src/home/entrances.ts`): heading lines, then copy, then the visual. Inner pages have their own moves (`src/scripts/entrances.ts`).
+- **Entrances:** everywhere, things fade in while rising 24px (`rise` in `src/home/entrances.ts`): heading, then copy, then the visual.
 - **Interactivity:** letters near the cursor lift and lean toward it (hero: field 170px, lift 10px, tilt 7°; sections a touch softer). Media tilts gently toward the cursor. Magnetic hover on links and buttons site-wide.
 - **Who we work for (`ClientsScene.tsx`):** the six cards fade in one after another (`rise`), then the first one opens. No deck, no flipping: the user didn't like the old card deal.
 - **Sticky chips:** floating chips (Get found platforms) cling to the cursor within 56px (42% of the offset, up to 22px), swell to 1.08, and ease back on release. The CSS pop/float lives on the outer chip, the sticky motion on the inner `.lpc-face`, so they never fight.
@@ -143,8 +143,8 @@ transitions.
 
 ### Nothing runs ahead of its entrance
 - `useSceneIntro` fires `mappy:scene-settled` (`detail.id`) when a scene's entrance timeline completes, or straight away on an instant arrival (deep link, rail). Idle loops and media start from that event, never from `scene-arrive`.
-- **Between pages** (`src/scripts/page-transition.ts`): 15 vertical `--hero-dark` bars (8 below 981px) close left to right (0.54s `expo.out`, starts spread over 0.3s). The next page swaps in behind them, then they open toward the right (0.3s, 20ms apart). Page entrances wait for `onStageReady`, so they play as the bars open. Off with reduced motion.
-- **Inner page entrances** (`src/scripts/entrances.ts`, timing in `inner-page.ts`): the page opens empty and fills in order. Every kind of element has its own side, on arrival and on scroll: headings slide in letter by letter from the left (3× wide, snapping to shape), labels rise from below, copy drops from above line by line, form lines uncover from the left, buttons pop, and cards and panels wipe in from their top-right corner. New sections should use the same moves.
+- **Between pages:** no transition. The next page swaps in at once (the user had the closing bars removed) and its entrance plays.
+- **Inner page entrances** (`src/scripts/inner-page.ts`): the same quiet `rise` as the home page, on whole elements, 90ms apart; the hero plays on arrival, later blocks once as they scroll into view. No letter splitting, stretching, clipping or corner wipes: the user didn't like them.
 - **Scene visuals.**
   - **Websites and Get found** use the original animations (`public/gifs/`, played by `SceneGif.tsx`), by user request: the line drawings that replaced them were too plain. Their lavender background is part of the file (`search-and-phone-lavender.gif` is the original with its magenta background recoloured), so each sits in a rounded frame as a panel. The poster holds until `scene-settled`, then the GIF plays from its first frame.
   - **Deliver faster, the bolt** (`art/FasterArt.tsx`): tasks tumble in along a tangle, go into a slab, and leave in straight lanes, ticked off. Tasks never cover the slab or each other. `useSceneLoop` holds the first frame until `scene-settled` and rests while its view is hidden. Reduced motion shows one still.
