@@ -1,6 +1,7 @@
 import type gsapType from "gsap";
 import { CHAPTER_IDS, type ChapterId } from "./data";
 import { setHubCovered } from "./hubCover";
+import { createWheelGesture } from "./wheelGesture";
 
 type GsapTimeline = ReturnType<typeof gsapType.timeline>;
 
@@ -141,40 +142,10 @@ export function initMappyExperience(): () => void {
     let footerOpen = false;
     let hashRaf = 0;
     let wheelAccum = 0;
-    let wheelLockedUntil = 0;
-    // When the current chain of lock extensions began. A gesture may hold the
-    // lock for at most WHEEL_LOCK_CAP: momentum tails get swallowed, but a user
-    // who keeps scrolling (long strokes, back-to-back swipes, touchpads that
-    // stream evenly) still moves on about once per second instead of getting stuck.
-    let wheelLockAnchor = 0;
-    const WHEEL_LOCK_CAP = 900;
-    // Strongest delta in the current chain. Momentum only decays, so past the
-    // cap a delta must still be a good share of this to count as real scrolling.
-    let wheelChainPeak = 0;
-    const lockWheel = (now: number, ms: number) => {
-      if (now >= wheelLockedUntil) {
-        wheelLockAnchor = now;
-        wheelChainPeak = 0;
-      }
-      wheelLockedUntil = Math.max(wheelLockedUntil, now + ms);
-    };
-    let lastWheelTime = 0;
-    let lastWheelDelta = 0;
-    let lastWheelDir = 0;
-    // New-swipe detection. Momentum only ever decays, so a real new swipe shows up
-    // as deltas climbing well above the trough the tail had sunk to. The swipe that
-    // just moved the story can't count twice: it has to fade (re-arm) first.
-    let wheelArmed = true;
-    let wheelRise = 0;
-    let wheelTrough = Infinity;
-    const disarmWheel = () => {
-      wheelArmed = false;
-      wheelRise = 0;
-      wheelTrough = Infinity;
-    };
+    const gesture = createWheelGesture();
     // A real swipe that lands while a transition is playing isn't dropped: it is
     // held here and performed the moment the story is free again.
-    let queuedStep: { dir: number; at: number; mag: number } | null = null;
+    let queuedStep: { dir: number; at: number } | null = null;
     let queueRaf = 0;
     const QUEUE_TTL = 1100;
 
@@ -1115,10 +1086,7 @@ export function initMappyExperience(): () => void {
       if (!s) return;
       killScrub();
       wheelAccum = 0;
-      const gesturePeak = wheelChainPeak;
-      wheelLockedUntil = 0; // a fresh chain starts with this commit
-      lockWheel(performance.now(), 320); // swallow the trackpad's momentum tail
-      wheelChainPeak = gesturePeak; // …measured against the swipe that drove the scrub
+      gesture.moving();
       const h = s.handoff;
       const target = end === 1 ? h.to : h.from;
       if (selected !== target) markSelected(target);
@@ -1139,10 +1107,10 @@ export function initMappyExperience(): () => void {
     }
 
     /** Returns true when the wheel event drove a scrubbed transition. */
-    function handleScrub(dy: number, dir: number, now: number, fresh: boolean): boolean {
+    function handleScrub(dy: number, dir: number): boolean {
       if (!gsapInstance) return false;
       if (!scrub) {
-        if (busy || (now < wheelLockedUntil && !fresh)) return false;
+        if (busy) return false;
         // a view hand-off can start once its scene has fully opened
         const handoff = HANDOFFS.find((h) => h.id === shown && (selected === h.from || selected === h.to));
         const viewTl =
@@ -1168,6 +1136,7 @@ export function initMappyExperience(): () => void {
         s.origin === 0 && s.target >= VIEW_HANDOFF ? 1 : s.origin === 1 && s.target <= 1 - VIEW_HANDOFF ? 0 : null;
       if (end !== null) {
         s.committing = true;
+        gesture.spend(); // its momentum must not move on from the view it opens
         s.target = end;
         s.tween?.kill();
         const remaining = Math.abs(end - s.tl.progress());
@@ -1210,46 +1179,21 @@ export function initMappyExperience(): () => void {
 
       const dir = dy > 0 ? 1 : -1;
       const now = performance.now();
-      const mag = Math.abs(dy);
-      const lastMag = Math.abs(lastWheelDelta);
       // when the wheel turned, not when we got to it: a slow frame must not make one swipe look like two
-      const at = event.timeStamp;
-      const gap = at - lastWheelTime;
-
-      // track the gesture's shape: re-arm on a pause, a reversal, or the swipe fading
-      if (gap > 150 || dir !== lastWheelDir) {
-        wheelArmed = true;
-        wheelRise = 0;
-        wheelTrough = mag;
-      } else if (mag < lastMag * 0.92) {
-        wheelArmed = true;
-        wheelRise = 0;
-        wheelTrough = Math.min(wheelTrough, mag);
-      } else if (mag > lastMag * 1.12 + 1) {
-        wheelRise++;
-      }
-      // intent: a pause or reversal that isn't a straggling tail event (momentum's
-      // last events arrive irregularly but weak), or, once re-armed, deltas
-      // climbing well above the trough the tail had sunk to
-      const tailLike = mag < 4 || (now < wheelLockedUntil && mag < wheelChainPeak * 0.45);
-      const intent =
-        ((gap > 150 || dir !== lastWheelDir) && !tailLike) ||
-        (wheelArmed && wheelRise >= 2 && mag > wheelTrough * 2.5 + 8);
+      const fresh = gesture.feed(dy, event.timeStamp);
+      if (fresh) wheelAccum = 0;
 
       if (scrub) {
         // mid-scrub, every wheel tick belongs to the scrub…
         event.preventDefault();
-        lastWheelTime = at;
-        lastWheelDelta = dy;
-        lastWheelDir = dir;
-        wheelChainPeak = Math.max(wheelChainPeak, mag);
-        if (scrub.committing && intent && mag >= 6) {
+        if (scrub.committing) gesture.moving();
+        if (scrub.committing && fresh && Math.abs(dy) >= 6) {
           // …except a new swipe while the second view plays itself in: hurry it, then go on
-          queueStep(dir, now, mag);
+          queueStep(dir, now);
           scrub.tween?.timeScale(2.4);
           return;
         }
-        handleScrub(dy, dir, now, false);
+        handleScrub(dy, dir);
         return;
       }
 
@@ -1264,64 +1208,42 @@ export function initMappyExperience(): () => void {
 
       event.preventDefault();
 
-      const held = now < wheelLockedUntil;
-      if (held) wheelChainPeak = Math.max(wheelChainPeak, Math.abs(dy));
-      const capped = held && now - wheelLockAnchor > WHEEL_LOCK_CAP;
-      lastWheelTime = at;
-      lastWheelDelta = dy;
-      lastWheelDir = dir;
-
-      // Gate: decide whether this event is part of a gesture that already moved
-      // the story (swallow it) or real intent to move again.
       if (busy) {
         // an animation is playing: momentum belongs to the gesture that started it,
         // but a real new swipe is remembered and performed when the story is free
         wheelAccum = 0;
-        lockWheel(now, 140);
-        if (intent && mag >= 6 && !leavingHub()) queueStep(dir, now, mag);
+        gesture.moving();
+        if (leavingHub()) gesture.spend();
+        else if (fresh) queueStep(dir, now);
         return;
       }
-      if (held && !intent) {
-        // a dying momentum tail never counts; sustained scrolling (past the cap,
-        // still strong relative to the chain's peak) does
-        const tail = mag < 4 || mag < wheelChainPeak * 0.45;
-        if (tail || !capped) {
-          lockWheel(now, 110);
-          wheelAccum = 0;
-          return;
-        }
+      if (!gesture.free) {
+        wheelAccum = 0;
+        return;
       }
 
-      if (handleScrub(dy, dir, now, true)) {
-        wheelLockedUntil = 0; // the scrub owns the wheel until it commits
-        wheelChainPeak = mag;
-        disarmWheel();
+      if (handleScrub(dy, dir)) {
         queuedStep = null;
         return;
       }
 
-      if (gap > 200 || (wheelAccum !== 0 && Math.sign(wheelAccum) !== dir)) {
-        wheelAccum = 0;
-      }
+      if (wheelAccum !== 0 && Math.sign(wheelAccum) !== dir) wheelAccum = 0;
       wheelAccum += dy;
       if (Math.abs(wheelAccum) < 24) return;
 
       wheelAccum = 0;
-      takeWheelStep(dir, now, mag);
+      takeWheelStep(dir);
     };
 
-    function takeWheelStep(dir: number, now: number, mag: number) {
+    function takeWheelStep(dir: number) {
       queuedStep = null;
-      wheelLockedUntil = 0; // a fresh chain starts with this step
-      lockWheel(now, 260);
-      wheelChainPeak = mag;
-      disarmWheel();
+      gesture.spend();
       select(selected + dir);
     }
 
-    function queueStep(dir: number, now: number, mag: number) {
-      queuedStep = { dir, at: now, mag };
-      disarmWheel(); // this swipe is spoken for
+    function queueStep(dir: number, now: number) {
+      queuedStep = { dir, at: now };
+      gesture.spend(); // this swipe is spoken for
       if (!queueRaf) queueRaf = requestAnimationFrame(flushQueuedStep);
     }
 
@@ -1342,7 +1264,7 @@ export function initMappyExperience(): () => void {
         queuedStep = null;
         return;
       }
-      takeWheelStep(q.dir, now, q.mag);
+      takeWheelStep(q.dir);
     }
 
     let touchState: {
@@ -1418,7 +1340,6 @@ export function initMappyExperience(): () => void {
       const dx = touch.clientX - st.startX;
       const dy = touch.clientY - st.startY;
       const dir = dy < 0 ? 1 : -1;
-      const now = performance.now();
 
       if (canOverlayScrollInDir(getActiveOverlay(), dir)) {
         return;
@@ -1427,10 +1348,8 @@ export function initMappyExperience(): () => void {
       if (Math.abs(dy) < 40 || Math.abs(dy) <= Math.abs(dx) * 1.2) return;
 
       if ((selected === 0 && dir < 0) || (selected === last && dir > 0)) return;
-      if (busy || now < wheelLockedUntil) return;
+      if (busy) return;
 
-      wheelLockedUntil = 0;
-      lockWheel(now, 260);
       select(selected + dir);
     };
 
@@ -1603,6 +1522,7 @@ export function initMappyExperience(): () => void {
       window.removeEventListener("popstate", onHash);
       window.cancelAnimationFrame(hashRaf);
       window.cancelAnimationFrame(queueRaf);
+      gesture.destroy();
       clearLeadTimer();
       websiteChange?.kill();
       leadsChange?.kill();

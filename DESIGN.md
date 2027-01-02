@@ -143,10 +143,9 @@ transitions.
   - Website intro → Website CTA (**hybrid**): the scroll drives the intro copy and screen drifting up and dissolving; once ~42% through (`VIEW_HANDOFF`, intro gone) the CTA *performs* its own arrival in about a second: lines rise one by one, bright highlights sweep in, then the form (`getWebsiteViewTl`). Same in reverse. **Rule: things leaving can be scrubbed; text arriving should play at its own pace once triggered**, so reading never hangs on the wheel.
 - Clicks, keyboard and the section rail play the same timelines at normal speed.
 - **Input rules (wheel gate in `onWheel`):** one deliberate gesture = one step.
-  - While an animation plays, every wheel event extends a short pause; the gesture that started it can't also trigger the next step.
-  - Trackpad momentum is recognised by *decay*: once a step fires, deltas below 45% of that gesture's peak (or under 4px) are ignored, however irregularly they arrive. This is how a 2–4s momentum tail never skips a card.
-  - A gesture can hold the pause for at most 0.9s (`WHEEL_LOCK_CAP`). Someone who keeps scrolling (long strokes, back-to-back swipes, touchpads that stream evenly as on Linux) steps through about once per second and **never gets stuck**.
-  - A fresh swipe is recognised by a pause (>150ms), a direction change, or the wheel speeding up again (×1.5).
+  - `wheelGesture.ts` decides where one gesture ends and the next begins. A gesture that moves the story is *spent*: its momentum, jitter and events the browser merged during a slow frame are ignored.
+  - A new gesture starts after a real pause (>260ms, not counting time the page was stuck), a change of direction, or a clear new push once the old one has faded below half its peak. Weak stragglers never count.
+  - Someone who keeps scrolling evenly moves on about 0.6s after each view lands (`DWELL`) and **never gets stuck**.
   - Regression check: continuous stream, momentum swipes and mouse notches must each advance exactly as above (cards 1 → 2 → 3 → next scene).
 - **Stacked views are pinned to the frame** (`height: 100%` on the stage): a taller second view must never stretch the shared grid cell and push the first one off-centre.
 - **Every scene is one frame.** A scene never scrolls internally: its overlay clips overflow (`overflow: hidden`), and the engine treats clipped overlays as non-scrollable, so every wheel tick goes to the story (next view, next card, next scene). Flying elements past the edge get clipped, never scrolled to.
@@ -165,10 +164,9 @@ transitions.
 - **Hero card:** the highlight cycle and its progress pip are held (`.is-holding`) until the card's entrance timeline completes, then start on node 1.
 
 **Every real swipe counts (wheel intent, engine.ts `onWheel`).** Previously a second swipe could be swallowed for up to ~2s: during a view hand-off's commit, and then again by the momentum gate (it needed a >140ms gap, which a streaming momentum tail never has).
-- **New swipe vs momentum:** momentum only decays. After a step the gesture is disarmed, and it re-arms once its deltas fade (or after a pause or reversal). A re-armed stream that climbs well above the trough it sank to (`2 rises`, `> trough × 2.5 + 8`) is a new swipe and passes straight through.
-- **Pauses and reversals:** these count as intent only if the event isn't a weak straggler (tail-like: below 4, or below 45% of the chain's peak).
+- **New swipe vs momentum:** see the input rules above. The earlier detector re-armed on a single dip in speed, so one jittery swipe could take two steps, mostly in the last sections, where steps are not scrubbed.
 - **Nothing is dropped:** a new swipe during a transition (`busy`) or a hand-off commit is queued (`queueStep`, 1.1s TTL) and performed the moment the story is free. During a commit it also speeds the rest of the second view's arrival up 2.4×, so skimming a section stays quick.
-- **Tested** with synthetic trackpad swipes (ramp plus decaying tail every 16ms) and mouse notches: one long swipe is still exactly one step, and two swipes 450–900ms apart are two steps (the old engine dropped the second).
+- **Tested** with synthetic trackpad swipes (ramp plus decaying tail every 16ms) and mouse notches, including jittery swipes and slow 170ms flicks: one gesture is exactly one step, and two swipes 450–900ms apart are two steps (the old engine dropped the second).
 
 ## Section rail
 
